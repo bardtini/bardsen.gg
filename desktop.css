@@ -1,0 +1,3144 @@
+/* ==========================================================================
+   Bardsen 98 — desktop.css
+   Self-contained Windows 98 Desktop Stylesheet complementing 98.css
+   Zero external dependencies | Accessible | Mobile Single-Window Shell
+   ========================================================================== */
+
+:root {
+  --win-silver: #c0c0c0;
+  --win-light: #dfdfdf;
+  --win-white: #ffffff;
+  --win-grey: #808080;
+  --win-dark: #0a0a0a;
+  --win-navy: #000080;
+  --win-navy-end: #1084d0;
+  --win-teal: #008080;
+  --win-green: #00ff00;
+  --win-yellow-tip: #ffffe1;
+  --win-bevel-window:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #dfdfdf,
+    inset -2px -2px #808080,
+    inset 2px 2px #ffffff;
+  --win-bevel-raised:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff,
+    inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf;
+  --win-bevel-pressed:
+    inset -1px -1px #ffffff,
+    inset 1px 1px #0a0a0a,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #808080;
+  --win-bevel-sunken:
+    inset -1px -1px #ffffff,
+    inset 1px 1px #808080,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #0a0a0a;
+  --win-bevel-cell:
+    inset -1px -1px #ffffff,
+    inset 1px 1px #808080;
+  --font-ui: "Pixelated MS Sans Serif", Arial, sans-serif;
+  --font-body: "MS Sans Serif", Arial, sans-serif;
+  --font-mono: "Lucida Console", "Courier New", Consolas, monospace;
+}
+
+/* ==========================================================================
+   1. Base Reset, Utilities & 98.css Pitfall Fixes
+   ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Restore visible keyboard focus rings stripped by 98.css */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: 1px;
+}
+
+.title-bar-controls button:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -3px;
+}
+
+input[type="email"]:focus-visible,
+input[type="number"]:focus-visible,
+input[type="password"]:focus-visible,
+input[type="search"]:focus-visible,
+input[type="tel"]:focus-visible,
+input[type="text"]:focus-visible,
+input[type="url"]:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 1px dotted #000080;
+  outline-offset: 1px;
+}
+
+menu[role="tablist"] > li > a:focus-visible,
+menu[role="tablist"] > li > button:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -2px;
+}
+
+/* Fix 98.css invisible transparent-text buttons under Forced Colors / High Contrast */
+@media (forced-colors: active) {
+  button,
+  input[type="reset"],
+  input[type="submit"] {
+    color: ButtonText;
+    text-shadow: none;
+    border: 1px solid ButtonText;
+  }
+
+  .title-bar {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .live-pill,
+  .rarity-badge {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Prevent text selection on retro chrome */
+.title-bar,
+.taskbar,
+.start-btn,
+.start-menu,
+.context-menu,
+.desktop-shortcut,
+.app-icon,
+button,
+legend,
+.menu-bar,
+menu[role="tablist"],
+.pack-sealed {
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Crisp Pixel-Art SVG Icon Helpers */
+.px-icon,
+.px-icon-sm,
+.px-icon-md,
+.px-icon-lg,
+.px-icon-xl {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  shape-rendering: crispEdges;
+}
+
+.px-icon-sm {
+  width: 14px;
+  height: 14px;
+}
+
+.px-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.px-icon-md {
+  width: 24px;
+  height: 24px;
+}
+
+.px-icon-lg {
+  width: 32px;
+  height: 32px;
+}
+
+.px-icon-xl {
+  width: 48px;
+  height: 48px;
+}
+
+/* Fix 98.css 111-121 @media (not(hover)) sticky pressed buttons on touch screens */
+@media (not(hover)) {
+  .menu-trigger:not(:disabled):hover,
+  .menu-dropdown-item:not(:disabled):hover,
+  .start-menu-item:not(:disabled):hover,
+  .context-menu-item:not(:disabled):hover,
+  .desktop-shortcut:not(:disabled):hover,
+  .tray-btn:not(:disabled):hover,
+  .tray-clock:not(:disabled):hover,
+  .tab-btn:not(:disabled):hover,
+  menu[role="tablist"] > li > button:not(:disabled):hover,
+  .pack-rip-strip:not(:disabled):hover {
+    box-shadow: none;
+  }
+
+  .filter-btn:not(:disabled):not(.active):hover,
+  .hero-cta-btn:not(:disabled):hover,
+  .spotlight-copy-btn:not(:disabled):hover {
+    box-shadow: var(--win-bevel-raised);
+  }
+}
+
+/* ==========================================================================
+   2. Body, Wallpapers & CRT Mode
+   ========================================================================== */
+
+body {
+  background-color: var(--win-teal);
+  font-family: var(--font-ui);
+  margin: 0;
+  padding: 14px 14px 44px;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Classic Win98 Wallpapers */
+body[data-wallpaper="teal"] {
+  background-color: #008080;
+  background-image: none;
+}
+
+body[data-wallpaper="teal-dither"] {
+  background-color: #008080;
+  background-image:
+    linear-gradient(45deg, #007272 25%, transparent 25%),
+    linear-gradient(-45deg, #007272 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #007272 75%),
+    linear-gradient(-45deg, transparent 75%, #007272 75%);
+  background-size: 4px 4px;
+  background-position:
+    0 0,
+    0 2px,
+    2px -2px,
+    -2px 0;
+}
+
+body[data-wallpaper="grid"] {
+  background-color: #006c75;
+  background-image:
+    linear-gradient(to right, rgba(0, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+body[data-wallpaper="rivets"] {
+  background-color: #2b3a4a;
+  background-image:
+    radial-gradient(#4c647d 1px, transparent 1px),
+    radial-gradient(#17202a 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    1px 1px;
+}
+
+body[data-wallpaper="midnight"] {
+  background-color: #1b2838;
+  background-image: none;
+}
+
+body[data-wallpaper="slate"] {
+  background-color: #3a6ea5;
+  background-image: none;
+}
+
+body[data-wallpaper="black"] {
+  background-color: #121212;
+  background-image: none;
+}
+
+/* Optional CRT Scanlines, Vignette & 180ms Power-On Flash */
+body.crt-mode::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9500;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.13) 2px,
+    rgba(0, 0, 0, 0.13) 3px
+  );
+}
+
+body.crt-mode::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9501;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 64%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+}
+
+@keyframes crt-power-on {
+  0% {
+    opacity: 0.95;
+    background: #ffffff;
+    transform: scaleY(0.03);
+  }
+  55% {
+    opacity: 0.65;
+    background: rgba(200, 255, 255, 0.6);
+    transform: scaleY(0.45);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+body.crt-mode.crt-flash::after {
+  animation: crt-power-on 180ms ease-out;
+}
+
+/* ==========================================================================
+   3. Desktop Tiled Layout, Window Chrome & 4-Layer Bevels
+   ========================================================================== */
+
+.desktop {
+  display: flex;
+  gap: 14px;
+  max-width: 1420px;
+  margin: 0 auto;
+  height: 100%;
+  position: relative;
+}
+
+.col-left {
+  flex: 1.22;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 350px;
+  height: 100%;
+  min-height: 0;
+}
+
+.col-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 350px;
+  height: 100%;
+  min-height: 0;
+}
+
+.col-left.is-empty,
+.col-right.is-empty,
+.window.is-hidden {
+  display: none;
+}
+
+.desktop.is-single .col-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.window-flex {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* Pin Dialup cleanly when sharing col-right with Explorer or other open windows */
+.col-right[data-count="2"] #dialup-window {
+  flex: 0 0 288px;
+  max-height: 52%;
+}
+
+.col-right[data-count="3"] #dialup-window,
+.col-right[data-count="4"] #dialup-window {
+  flex: 0 0 236px;
+  max-height: 44%;
+}
+
+/* Subtle 100ms Win98 Window-Appear Micro-Animation */
+@keyframes win-appear {
+  from {
+    opacity: 0.72;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.window.is-appearing {
+  animation: win-appear 100ms ease-out;
+}
+
+/* Authentic Title Bar with 16x16 Pixel Icon Alignment */
+.title-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.title-bar-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 6px;
+  padding-right: 4px;
+}
+
+.title-bar-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title-bar-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.title-bar-controls {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.window-body-flex {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 4px;
+  min-height: 0;
+}
+
+/* True 98.css 4-Layer Sunken Panels & Status Cells */
+.explorer-view {
+  background: var(--win-white);
+  border: none;
+  box-shadow: var(--win-bevel-sunken);
+  padding: 12px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.explorer-view legend {
+  background: var(--win-white);
+  font-weight: bold;
+  color: var(--win-navy);
+  padding: 0 5px;
+}
+
+.dialup-panel {
+  background: var(--win-white);
+  border: none;
+  box-shadow: var(--win-bevel-sunken);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.status-bar {
+  margin-top: 4px;
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.status-cell {
+  border: none;
+  box-shadow: var(--win-bevel-cell);
+  padding: 2px 6px;
+  font-size: 11px;
+  background: var(--win-silver);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-box-log {
+  background: #000000;
+  color: var(--win-green);
+  font-family: var(--font-mono);
+  padding: 4px 6px;
+  font-size: 11px;
+  margin-top: 5px;
+  border: none;
+  box-shadow: var(--win-bevel-sunken);
+  flex-shrink: 0;
+}
+
+/* Fix 98.css readonly input background inside Address Bars */
+.address-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+
+.address-bar-label {
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.address-bar input[readonly] {
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+  background-color: var(--win-white);
+  color: #000000;
+}
+
+/* Compact Progress Indicator Override (fixes 98.css hardcoded width: 100%) */
+.progress-indicator.segmented > .progress-indicator-bar {
+  width: var(--progress, 100%);
+  transition: width 180ms ease-out;
+}
+
+.progress-indicator.is-compact {
+  height: 16px;
+  padding: 2px;
+  background: var(--win-white);
+  box-shadow: var(--win-bevel-cell);
+}
+
+.progress-indicator.segmented.is-compact > .progress-indicator-bar {
+  background-image: linear-gradient(90deg, var(--win-navy) 8px, transparent 0 2px);
+  background-size: 10px 100%;
+}
+
+/* ==========================================================================
+   4. Working Menu Bars, Dropdowns & Right-Click Desktop Context Menu
+   ========================================================================== */
+
+.menu-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px;
+  font-size: 11px;
+  border-bottom: 1px solid var(--win-grey);
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+
+.menu-bar--flush {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.menu-item-wrap {
+  position: relative;
+}
+
+.menu-trigger,
+.menu-trigger:active,
+.menu-dropdown-item,
+.menu-dropdown-item:active,
+.context-menu-item,
+.context-menu-item:active {
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #000000;
+  text-shadow: none;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.menu-trigger {
+  padding: 2px 6px;
+}
+
+.menu-trigger u,
+.menu-dropdown-item u {
+  border-bottom-color: currentColor;
+}
+
+.menu-trigger:hover,
+.menu-trigger:focus-visible,
+.menu-trigger[aria-expanded="true"] {
+  background: var(--win-navy);
+  color: var(--win-white);
+  box-shadow: none;
+  text-shadow: none;
+  outline: none;
+}
+
+.menu-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 164px;
+  max-width: calc(100vw - 24px);
+  padding: 3px;
+  background: var(--win-silver);
+  box-shadow: var(--win-bevel-window);
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-dropdown-item,
+.context-menu-item {
+  width: 100%;
+  padding: 4px 10px;
+  text-align: left;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+}
+
+.menu-dropdown-item:hover,
+.menu-dropdown-item:focus-visible,
+.context-menu-item:hover,
+.context-menu-item:focus-visible {
+  background: var(--win-navy);
+  color: var(--win-white);
+  box-shadow: none;
+  text-shadow: none;
+  outline: none;
+}
+
+.menu-shortcut {
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: 10px;
+  opacity: 0.78;
+}
+
+.menu-divider {
+  height: 0;
+  margin: 3px 4px;
+  border-top: 1px solid var(--win-grey);
+  border-bottom: 1px solid var(--win-white);
+}
+
+/* Desktop Right-Click Context Menu */
+#context-menu,
+.context-menu {
+  position: fixed;
+  min-width: 184px;
+  max-width: calc(100vw - 12px);
+  padding: 3px;
+  background: var(--win-silver);
+  box-shadow: var(--win-bevel-window);
+  z-index: 2500;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   5. Tabbed ReadMe.txt (#notepad-window) + Device Manager + Hardware Bars
+   ========================================================================== */
+
+.tabs-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+menu[role="tablist"] {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  padding-top: 2px;
+  overflow: visible;
+  z-index: 3;
+}
+
+/* Support both <a> and <button> inside 98.css tablist items */
+menu[role="tablist"] > li > a,
+menu[role="tablist"] > li > button,
+menu[role="tablist"] > li > button:active {
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #000000;
+  text-shadow: none;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  padding: 5px 10px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+menu[role="tablist"] > li[aria-selected="true"] > a,
+menu[role="tablist"] > li[aria-selected="true"] > button {
+  font-weight: bold;
+  color: var(--win-navy);
+}
+
+.window[role="tabpanel"] {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.tabpanel-body {
+  background: var(--win-white);
+  box-shadow: var(--win-bevel-sunken);
+  padding: 14px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* About / Overview Layout */
+.about-content {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.profile-column {
+  width: 158px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+}
+
+.profile-pic {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  padding: 3px;
+  background: var(--win-white);
+  box-shadow: var(--win-bevel-sunken);
+  filter: saturate(1.12) contrast(1.04);
+  flex-shrink: 0;
+  display: block;
+  margin: 0 auto;
+}
+
+/* 4-Button Hero CTA Rail (and legacy donation-links compatibility) */
+.hero-cta-rail,
+.donation-links {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.hero-cta-btn,
+.donation-link,
+button.hero-cta-btn,
+button.donation-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 25px;
+  padding: 3px 7px;
+  color: #000000;
+  background: var(--win-silver);
+  border: none;
+  box-shadow: var(--win-bevel-raised);
+  text-shadow: none;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.hero-cta-btn--primary {
+  color: var(--win-navy);
+}
+
+.hero-cta-btn:hover,
+.donation-link:hover,
+button.hero-cta-btn:hover,
+button.donation-link:hover {
+  background: var(--win-navy);
+  color: var(--win-white);
+  text-shadow: none;
+}
+
+.hero-cta-btn:active,
+.donation-link:active,
+button.hero-cta-btn:active,
+button.donation-link:active {
+  box-shadow: var(--win-bevel-pressed);
+  text-shadow: none;
+  padding: 4px 6px 2px 8px;
+}
+
+/* ReadMe Typography (overrides 98.css 5rem h1!) */
+.about-text {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.62;
+  color: #000000;
+}
+
+.about-text h1 {
+  margin: 0 0 6px;
+  color: var(--win-navy);
+  font-family: var(--font-ui);
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+  border-bottom: 2px solid var(--win-navy);
+  padding-bottom: 4px;
+}
+
+.about-text h2 {
+  margin: 0 0 8px;
+  color: var(--win-navy);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 700;
+  border-bottom: 1px solid var(--win-silver);
+  padding-bottom: 3px;
+}
+
+.about-text h3 {
+  margin: 12px 0 4px;
+  color: var(--win-navy);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.about-tagline {
+  margin: 0 0 10px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #333333;
+  line-height: 1.45;
+}
+
+.about-text p {
+  margin: 0 0 12px;
+}
+
+.about-text p:last-child {
+  margin-bottom: 0;
+}
+
+.about-text b,
+.about-text strong {
+  color: var(--win-navy);
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+/* Compact "Currently" Status Strip */
+.currently-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 9px;
+  margin-bottom: 12px;
+  background: #f4f4ef;
+  box-shadow: var(--win-bevel-cell);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.currently-label {
+  font-weight: bold;
+  color: var(--win-navy);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.currently-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #000000;
+}
+
+.currently-dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  flex-shrink: 0;
+  background: #00aa00;
+  box-shadow: 0 0 0 1px #000000;
+}
+
+/* Device Manager Tree-View & Segmented Hardware Bars */
+.device-manager-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+ul.tree-view.device-manager-tree {
+  padding: 10px;
+  line-height: 1.65;
+  font-size: 11px;
+}
+
+ul.tree-view details > summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--win-navy);
+  display: list-item;
+}
+
+.tree-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.spec-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.spec-bar-card {
+  background: #f4f4f0;
+  box-shadow: var(--win-bevel-cell);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.spec-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+}
+
+.spec-bar-label {
+  font-weight: bold;
+  color: var(--win-navy);
+}
+
+.spec-bar-value {
+  color: #222222;
+  font-size: 10px;
+}
+
+/* ==========================================================================
+   6. Explorer: Search, Filter Bar, Spotlight Network Places & App Grid
+   ========================================================================== */
+
+.explorer-search {
+  flex-shrink: 0;
+  background: var(--win-silver);
+  padding: 4px 6px;
+  border: none;
+  box-shadow: var(--win-bevel-raised);
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.explorer-search label {
+  color: var(--win-navy);
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.explorer-search input {
+  flex: 1;
+  min-width: 0;
+  background: var(--win-white);
+}
+
+/* 1-Tap Category Filter Bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px;
+  margin-bottom: 5px;
+  background: var(--win-silver);
+  box-shadow: var(--win-bevel-cell);
+  flex-shrink: 0;
+}
+
+.filter-btn,
+.filter-btn:active {
+  min-width: 0;
+  min-height: 22px;
+  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--win-silver);
+  border: none;
+  box-shadow: var(--win-bevel-raised);
+  color: #000000;
+  text-shadow: none;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.filter-btn:hover {
+  color: var(--win-navy);
+}
+
+.filter-btn.active,
+.filter-btn[aria-pressed="true"] {
+  font-weight: bold;
+  color: var(--win-navy);
+  background-color: var(--win-light);
+  background-image:
+    linear-gradient(
+      45deg,
+      #fff 25%,
+      transparent 25%,
+      transparent 75%,
+      #fff 75%,
+      #fff
+    ),
+    linear-gradient(
+      45deg,
+      #fff 25%,
+      transparent 25%,
+      transparent 75%,
+      #fff 75%,
+      #fff
+    );
+  background-size: 2px 2px;
+  background-position:
+    0 0,
+    1px 1px;
+  box-shadow: var(--win-bevel-pressed);
+}
+
+/* Explorer Spotlight ("Featured Network Places") */
+.spotlight-section {
+  margin-bottom: 12px;
+}
+
+.spotlight-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--win-navy);
+}
+
+.spotlight-header-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.spotlight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.spotlight-card {
+  background: #f2f2ee;
+  box-shadow: var(--win-bevel-raised);
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.spotlight-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.spotlight-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.spotlight-title {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--win-navy);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spotlight-title:hover {
+  text-decoration: underline;
+}
+
+.spotlight-desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 1.45;
+  color: #222222;
+}
+
+.spotlight-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.spotlight-copy-btn,
+.spotlight-open-btn {
+  min-width: 0;
+  min-height: 22px;
+  padding: 2px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--win-silver);
+  border: none;
+  box-shadow: var(--win-bevel-raised);
+  color: #000000;
+  text-shadow: none;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.spotlight-copy-btn:hover,
+.spotlight-open-btn:hover {
+  background: var(--win-navy);
+  color: var(--win-white);
+}
+
+.spotlight-copy-btn:active,
+.spotlight-open-btn:active {
+  box-shadow: var(--win-bevel-pressed);
+  text-shadow: none;
+}
+
+/* Live Telemetry Badge Pills */
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 1.3;
+  background: var(--win-silver);
+  color: #000000;
+  box-shadow: var(--win-bevel-cell);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.live-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--win-grey);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.live-pill--online {
+  background: #000000;
+  color: var(--win-green);
+}
+
+.live-pill--online::before {
+  background: var(--win-green);
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.live-pill--live {
+  background: #800000;
+  color: var(--win-white);
+}
+
+.live-pill--live::before {
+  background: #ff0000;
+  animation: live-pulse 1.2s steps(2, end) infinite;
+}
+
+.live-pill--checking {
+  background: var(--win-navy);
+  color: var(--win-white);
+}
+
+.live-pill--checking::before {
+  background: #00ffff;
+}
+
+.live-pill--offline {
+  background: var(--win-silver);
+  color: #404040;
+}
+
+/* Fieldsets & App Icon Grid */
+fieldset {
+  margin-bottom: 12px;
+  padding: 10px 8px 8px;
+}
+
+fieldset:last-of-type {
+  margin-bottom: 4px;
+}
+
+legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: bold;
+  color: var(--win-navy);
+  padding: 0 5px;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+}
+
+.app-icon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 6px 4px;
+  text-decoration: none;
+  color: #000000;
+  font-size: 11px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.app-icon-graphic {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.app-icon b {
+  padding: 1px 3px;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.app-icon:hover,
+.app-icon:focus-visible {
+  outline: 1px dotted #000000;
+}
+
+.app-icon:hover b,
+.app-icon:focus-visible b {
+  background-color: var(--win-navy);
+  color: var(--win-white);
+}
+
+/* Live Badge Corner Pip on App Icons (e.g. Twitch LIVE) */
+.app-icon-badge {
+  position: absolute;
+  top: -3px;
+  right: -8px;
+  padding: 0 3px;
+  font-size: 8px;
+  font-weight: bold;
+  background: #ff0000;
+  color: #ffffff;
+  border: 1px solid #000000;
+  line-height: 1.2;
+}
+
+/* Authentic Win98 Yellow Tooltip */
+.app-icon[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  background: var(--win-yellow-tip);
+  color: #000000;
+  border: 1px solid #000000;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: normal;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  z-index: 40;
+  transition: opacity 80ms ease;
+}
+
+.app-icon[data-tooltip]:hover::after,
+.app-icon[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Search Empty State */
+.explorer-empty {
+  padding: 28px 14px;
+  text-align: center;
+  color: #404040;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.explorer-empty-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.explorer-empty-hint {
+  color: var(--win-grey);
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   7. Dialup Me v2.1 (#dialup-window)
+   ========================================================================== */
+
+.dialup-window {
+  font-family: var(--font-body);
+}
+
+.dialup-window input,
+.dialup-window textarea,
+.dialup-window select,
+.dialup-window button {
+  font-family: var(--font-body);
+}
+
+.dialup-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 5px;
+  margin: 0;
+}
+
+.dialup-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dialup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dialup-field--grow {
+  flex: 1;
+  min-height: 0;
+}
+
+.dialup-field label {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--win-navy);
+}
+
+.dialup-field input,
+.dialup-field select {
+  width: 100%;
+  font-size: 12px;
+}
+
+.dialup-field select {
+  height: 23px;
+  padding: 2px 26px 2px 4px;
+  color: #000000;
+}
+
+.dialup-field textarea {
+  width: 100%;
+  flex: 1;
+  min-height: 46px;
+  resize: none;
+  font-size: 12px;
+  padding: 4px;
+  margin: 0;
+}
+
+.dialup-progress {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.dialup-submit,
+.dialup-window button[type="submit"] {
+  width: 100%;
+  font-family: var(--font-ui);
+  font-weight: bold;
+  font-size: 11px;
+  min-height: 25px;
+  padding: 3px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #000000;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+.dialup-submit:disabled,
+.dialup-window button[type="submit"]:disabled {
+  cursor: not-allowed;
+  color: var(--win-grey);
+  text-shadow: 1px 1px 0 var(--win-white);
+}
+
+.dialup-trust-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid var(--win-light);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: #404040;
+  flex-shrink: 0;
+}
+
+.dialup-trust-strip a {
+  color: var(--win-navy);
+  font-weight: bold;
+}
+
+/* Formspree Honeypot */
+.hp-field {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+/* ==========================================================================
+   8. Bardsen-DOS Console (#cmd-window) & Matrix Mode
+   ========================================================================== */
+
+.cmd-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000000;
+  color: #c0c0c0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.48;
+  padding: 10px 12px;
+  overflow-y: auto;
+  box-shadow: var(--win-bevel-sunken);
+  cursor: text;
+}
+
+.cmd-screen:focus-within {
+  outline: 1px dotted #00ff00;
+  outline-offset: -4px;
+}
+
+.cmd-output {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cmd-line {
+  margin: 0 0 2px;
+}
+
+.cmd-line--accent {
+  color: var(--win-green);
+}
+
+.cmd-line--cyan {
+  color: #00ffff;
+}
+
+.cmd-line--warn {
+  color: #ffff00;
+}
+
+.cmd-line--error {
+  color: #ff5555;
+}
+
+.cmd-line--muted {
+  color: var(--win-grey);
+}
+
+.cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.cmd-prompt {
+  color: var(--win-green);
+  font-weight: bold;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cmd-input,
+input.cmd-input {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  line-height: 1.4;
+  background-color: transparent;
+  color: var(--win-white);
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  caret-color: var(--win-green);
+}
+
+input.cmd-input:focus,
+input.cmd-input:focus-visible {
+  outline: none;
+  background-color: transparent;
+}
+
+.cmd-matrix-canvas {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  z-index: 6;
+  background: #000000;
+  display: block;
+}
+
+.cmd-matrix-hint {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  z-index: 7;
+  background: rgba(0, 0, 0, 0.85);
+  color: var(--win-green);
+  border: 1px solid #008000;
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   9. PackRipper98.exe (#packripper-window) — Booster Rip & 3D Holo Cards
+   ========================================================================== */
+
+.pack-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px;
+  margin-bottom: 6px;
+  background: var(--win-silver);
+  box-shadow: var(--win-bevel-cell);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.pack-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  background: var(--win-white);
+  box-shadow: var(--win-bevel-cell);
+  color: #000000;
+}
+
+.pack-stat-chip strong {
+  color: var(--win-navy);
+}
+
+.pack-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 10px;
+  min-height: 260px;
+}
+
+/* Sealed Pixel-Foil Booster Pack */
+.pack-sealed {
+  --rip-progress: 0;
+  position: relative;
+  width: 176px;
+  height: 252px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    135deg,
+    #000080 0%,
+    #0000ff 28%,
+    #800080 54%,
+    #008080 82%,
+    #000080 100%
+  );
+  border: 2px solid #000000;
+  box-shadow:
+    inset 2px 2px rgba(255, 255, 255, 0.35),
+    inset -2px -2px rgba(0, 0, 0, 0.45),
+    4px 4px 0 rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 150ms ease;
+  overflow: visible;
+}
+
+.pack-sealed:hover {
+  transform: translateY(-2px);
+}
+
+.pack-sealed::after {
+  content: "";
+  position: absolute;
+  inset: 22px 0;
+  pointer-events: none;
+  background: linear-gradient(
+    120deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 46%,
+    rgba(0, 255, 255, 0.25) 54%,
+    transparent 76%
+  );
+}
+
+.pack-crimp-top,
+.pack-crimp-bottom {
+  height: 20px;
+  width: 100%;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #dfdfdf 0px,
+    #dfdfdf 3px,
+    #808080 3px,
+    #808080 5px
+  );
+}
+
+.pack-crimp-top {
+  border-bottom: 2px dashed #ffff00;
+}
+
+.pack-crimp-bottom {
+  margin-top: auto;
+  border-top: 2px solid #000000;
+}
+
+/* Clickable / Draggable Rip Strip */
+.pack-rip-strip {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: linear-gradient(90deg, #ffff00, #ffd000, #ffff00);
+  color: #000000;
+  text-shadow: none;
+  border: none;
+  border-bottom: 2px dashed #000000;
+  box-shadow: none;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  cursor: grab;
+  transform: translateX(calc(var(--rip-progress, 0) * 65%))
+    rotate(calc(var(--rip-progress, 0) * -10deg));
+  opacity: calc(1 - var(--rip-progress, 0) * 0.7);
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+.pack-rip-strip:active {
+  cursor: grabbing;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+@keyframes pack-tear-off {
+  0% {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(130%) translateY(-18px) rotate(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pack-burst {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.06);
+    filter: brightness(1.65);
+  }
+  100% {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+.pack-sealed.is-ripping .pack-rip-strip {
+  animation: pack-tear-off 260ms ease-in forwards;
+}
+
+.pack-sealed.is-ripped {
+  animation: pack-burst 280ms ease-out forwards;
+}
+
+.pack-art-badge {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.pack-art-title {
+  padding: 3px 8px;
+  background: #ffff00;
+  color: #000080;
+  border: 2px solid #000000;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.pack-art-sub {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+.pack-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 5-Card Reveal Grid & Pure-CSS 3D Holographic Foil Tilt */
+.pack-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+  gap: 10px;
+  width: 100%;
+  perspective: 900px;
+}
+
+.holo-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  --foil-opacity: 0;
+  position: relative;
+  aspect-ratio: 5 / 7;
+  min-height: 172px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  background: #f5f5ef;
+  border: 2px solid #000000;
+  box-shadow:
+    inset 1px 1px #ffffff,
+    inset -1px -1px #808080,
+    2px 2px 0 rgba(0, 0, 0, 0.35);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 130ms ease-out, box-shadow 130ms ease-out;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: #000000;
+}
+
+.holo-card:hover {
+  --foil-opacity: 1;
+  box-shadow:
+    inset 1px 1px #ffffff,
+    inset -1px -1px #808080,
+    4px 6px 0 rgba(0, 0, 0, 0.42);
+  z-index: 4;
+}
+
+/* Pure-CSS Rainbow Holographic Foil Overlay */
+.holo-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: calc(var(--foil-opacity) * 0.62);
+  background-image: linear-gradient(
+    118deg,
+    transparent 12%,
+    rgba(255, 0, 255, 0.5) 28%,
+    rgba(255, 255, 0, 0.52) 42%,
+    rgba(0, 255, 255, 0.56) 56%,
+    rgba(0, 128, 255, 0.5) 70%,
+    transparent 86%
+  );
+  background-size: 220% 220%;
+  background-position: var(--mx) var(--my);
+  mix-blend-mode: color-dodge;
+  transition: opacity 150ms ease;
+}
+
+/* Specular Glare Spot Following Pointer (--mx, --my) */
+.holo-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: calc(var(--foil-opacity) * 0.55);
+  background: radial-gradient(
+    circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.16) 32%,
+    transparent 65%
+  );
+  transition: opacity 150ms ease;
+}
+
+.holo-card.rarity-common::before {
+  opacity: calc(var(--foil-opacity) * 0.16);
+}
+
+.holo-card.rarity-uncommon {
+  background: #eef7ee;
+  border-color: #005000;
+}
+
+.holo-card.rarity-uncommon::before {
+  opacity: calc(var(--foil-opacity) * 0.28);
+}
+
+.holo-card.rarity-rare {
+  background: #eaf0ff;
+  border-color: #000080;
+}
+
+.holo-card.rarity-rare::before {
+  opacity: calc(var(--foil-opacity) * 0.48);
+}
+
+.holo-card.rarity-holo {
+  background: linear-gradient(155deg, #f3e6ff 0%, #e0ffff 50%, #fff0fb 100%);
+  border-color: #800080;
+  --foil-opacity: 0.52;
+}
+
+.holo-card.rarity-holo:hover {
+  --foil-opacity: 1;
+}
+
+@keyframes gold-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.holo-card.rarity-secret {
+  background: linear-gradient(135deg, #fff5b8 0%, #ffd84d 45%, #fff9d6 75%, #f0c020 100%);
+  border-color: #806000;
+  --foil-opacity: 0.72;
+}
+
+.holo-card.rarity-secret:hover {
+  --foil-opacity: 1;
+}
+
+.holo-card.rarity-secret::before {
+  opacity: calc(var(--foil-opacity) * 0.85);
+  animation: gold-shimmer 4s linear infinite;
+}
+
+/* Card Back (Face-Down State Before Flip) */
+.holo-card.is-facedown {
+  background: repeating-linear-gradient(
+    45deg,
+    #000080 0px,
+    #000080 6px,
+    #1040a0 6px,
+    #1040a0 12px
+  );
+  color: #ffff00;
+  align-items: center;
+  justify-content: center;
+}
+
+.holo-card.is-facedown > * {
+  visibility: hidden;
+}
+
+.holo-card.is-facedown::after {
+  content: "98";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffff00;
+  text-shadow: 2px 2px 0 #000000;
+  opacity: 1;
+  background: none;
+}
+
+.holo-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: bold;
+  position: relative;
+  z-index: 2;
+}
+
+.holo-card-name {
+  color: #000000;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.holo-card-num {
+  color: #555555;
+  font-size: 9px;
+  flex-shrink: 0;
+}
+
+.holo-card-art {
+  flex: 1;
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #008080 0%, #000080 100%);
+  box-shadow: var(--win-bevel-sunken);
+  position: relative;
+  z-index: 2;
+}
+
+.holo-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+  z-index: 2;
+}
+
+.holo-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+}
+
+.holo-card-value {
+  font-weight: bold;
+  color: #006600;
+  white-space: nowrap;
+}
+
+.card-new-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 5;
+  padding: 1px 4px;
+  background: #ff0000;
+  color: #ffff00;
+  border: 1px solid #000000;
+  font-family: var(--font-ui);
+  font-size: 8px;
+  font-weight: bold;
+}
+
+/* Rarity Badges */
+.rarity-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: bold;
+  text-transform: uppercase;
+  border: 1px solid #000000;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.rarity-badge--common {
+  background: #c0c0c0;
+  color: #000000;
+}
+
+.rarity-badge--uncommon {
+  background: #008000;
+  color: #ffffff;
+}
+
+.rarity-badge--rare {
+  background: #0000ff;
+  color: #ffffff;
+}
+
+.rarity-badge--holo {
+  background: #800080;
+  color: #ffff00;
+}
+
+.rarity-badge--secret {
+  background: #ffff00;
+  color: #000000;
+}
+
+/* Binder Grid & Valuation Bar */
+.binder-valuation-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  background: #f4f4ef;
+  box-shadow: var(--win-bevel-cell);
+  font-family: var(--font-ui);
+  font-size: 11px;
+}
+
+.binder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 8px;
+  perspective: 900px;
+}
+
+.binder-slot--empty {
+  aspect-ratio: 5 / 7;
+  min-height: 160px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  background: #e4e4e0;
+  border: 1px dashed var(--win-grey);
+  color: #606060;
+  font-family: var(--font-ui);
+  font-size: 10px;
+}
+
+.binder-count-badge {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  z-index: 5;
+  padding: 1px 4px;
+  background: var(--win-navy);
+  color: var(--win-white);
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: bold;
+}
+
+/* ==========================================================================
+   10. Desktop Shortcuts, Start Menu & Taskbar + Living System Tray
+   ========================================================================== */
+
+.desktop-shortcuts {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 14px;
+  padding: 6px;
+  width: 100%;
+}
+
+.desktop-shortcut,
+.desktop-shortcut:hover,
+.desktop-shortcut:active,
+.desktop-shortcut:focus {
+  width: 86px;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: var(--win-white);
+  text-shadow: none;
+  cursor: pointer;
+}
+
+.desktop-shortcut-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.55));
+}
+
+.desktop-shortcut-label {
+  font-size: 11px;
+  line-height: 1.25;
+  padding: 1px 4px;
+  color: var(--win-white);
+  text-shadow: 1px 1px 0 #000000;
+  text-align: center;
+  word-break: break-word;
+}
+
+.desktop-shortcut:hover .desktop-shortcut-label,
+.desktop-shortcut:focus-visible .desktop-shortcut-label {
+  background: var(--win-navy);
+  outline: 1px dotted #ffff00;
+  text-shadow: none;
+}
+
+/* Start Menu Popup */
+.start-menu {
+  position: fixed;
+  bottom: 30px;
+  left: 2px;
+  width: 252px;
+  max-width: calc(100vw - 4px);
+  max-height: calc(100vh - 38px);
+  max-height: calc(100dvh - 38px);
+  display: flex;
+  flex-direction: row;
+  padding: 3px;
+  z-index: 1000;
+}
+
+.start-sidebar {
+  width: 26px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, var(--win-navy) 0%, var(--win-navy-end) 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.start-sidebar-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: var(--win-white);
+  font-weight: bold;
+  font-size: 15px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.start-sidebar-text span {
+  font-weight: normal;
+  color: var(--win-light);
+}
+
+.start-menu-items {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+}
+
+.start-menu-item,
+.start-menu-item:active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  padding: 4px 10px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #000000;
+  text-shadow: none;
+  text-decoration: none;
+  text-align: left;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.start-menu-item:hover,
+.start-menu-item:focus-visible {
+  background: var(--win-navy);
+  color: var(--win-white);
+  box-shadow: none;
+  text-shadow: none;
+  outline: none;
+}
+
+.wallpaper-submenu {
+  background: #b8b8b8;
+  margin: 2px 4px;
+  padding: 2px 0;
+  box-shadow: var(--win-bevel-cell);
+  display: flex;
+  flex-direction: column;
+}
+
+.wp-swatch {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border: 1px solid #000000;
+  display: inline-block;
+}
+
+.wp-check {
+  margin-left: auto;
+  font-weight: bold;
+}
+
+/* Taskbar */
+.taskbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  background: var(--win-silver);
+  border-top: 2px solid var(--win-white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 2px 4px;
+  z-index: 999;
+}
+
+.taskbar-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.taskbar .vertical-bar {
+  height: 20px;
+  flex-shrink: 0;
+  margin: 0 1px;
+}
+
+.start-btn,
+.start-btn:active {
+  min-width: 0;
+  min-height: 22px;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  color: #000000;
+  text-shadow: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.taskbar-app,
+.taskbar-app:active {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 96px;
+  max-width: 164px;
+  min-height: 22px;
+  flex: 0 1 150px;
+  overflow: hidden;
+  padding: 2px 7px;
+  text-align: left;
+  color: #000000;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+.taskbar-app-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.start-btn.open,
+.taskbar-app.active {
+  font-weight: bold;
+  background-color: var(--win-light);
+  background-image:
+    linear-gradient(
+      45deg,
+      #fff 25%,
+      transparent 25%,
+      transparent 75%,
+      #fff 75%,
+      #fff
+    ),
+    linear-gradient(
+      45deg,
+      #fff 25%,
+      transparent 25%,
+      transparent 75%,
+      #fff 75%,
+      #fff
+    );
+  background-size: 2px 2px;
+  background-position:
+    0 0,
+    1px 1px;
+  box-shadow: var(--win-bevel-pressed);
+}
+
+.taskbar-app.is-closed {
+  display: none;
+}
+
+/* Living Win98 System Tray */
+.tray-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  padding: 1px 4px;
+  background: var(--win-silver);
+  box-shadow: var(--win-bevel-cell);
+  flex-shrink: 0;
+}
+
+.tray-btn,
+.tray-btn:active,
+.tray-clock,
+.tray-clock:active {
+  min-width: 20px;
+  min-height: 20px;
+  padding: 1px 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #000000;
+  text-shadow: none;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tray-clock {
+  padding: 1px 6px;
+}
+
+.tray-btn:hover,
+.tray-btn[aria-expanded="true"],
+.tray-btn.is-active,
+.tray-clock:hover,
+.tray-clock[aria-expanded="true"] {
+  box-shadow: var(--win-bevel-cell);
+  background: #d4d4d4;
+}
+
+/* Twin-Monitor 56K Modem LED Blinking States (works both on button & standalone LED spans) */
+@keyframes modem-blink {
+  0%,
+  100% {
+    --modem-tx: #00ff00;
+    --modem-rx: #00ff00;
+    opacity: 1;
+  }
+  50% {
+    --modem-tx: #008080;
+    --modem-rx: #008080;
+    opacity: 0.45;
+  }
+}
+
+.tray-modem-btn {
+  --modem-tx: #008080;
+  --modem-rx: #008080;
+}
+
+.tray-modem-btn.modem-led-tx {
+  --modem-tx: #00ff00;
+}
+
+.tray-modem-btn.modem-led-rx {
+  --modem-rx: #00ff00;
+}
+
+.modem-led-dot {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  background: #004400;
+  border: 1px solid #000000;
+}
+
+.modem-led-dot.modem-led-tx,
+.modem-led-dot.modem-led-rx,
+span.modem-led-tx,
+span.modem-led-rx {
+  background: var(--win-green);
+}
+
+.modem-led-tx.is-blinking,
+.modem-led-rx.is-blinking {
+  animation: modem-blink 360ms steps(2, end) infinite;
+}
+
+/* Tray Popovers (#modem-popover & #clock-popover) */
+#modem-popover,
+#clock-popover,
+.tray-popover {
+  position: fixed;
+  bottom: 32px;
+  right: 4px;
+  width: 264px;
+  max-width: calc(100vw - 8px);
+  z-index: 1050;
+}
+
+.tray-popover-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.modem-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  padding: 6px 8px;
+  background: var(--win-white);
+  box-shadow: var(--win-bevel-sunken);
+  font-family: var(--font-ui);
+  font-size: 11px;
+}
+
+.modem-stats-val {
+  font-weight: bold;
+  color: var(--win-navy);
+  text-align: right;
+}
+
+.popover-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Clock Popover Mini Calendar & Dual Timezones */
+.clock-zones {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--win-white);
+  box-shadow: var(--win-bevel-sunken);
+}
+
+.clock-zone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.clock-zone-label {
+  color: #404040;
+}
+
+.clock-zone-time {
+  font-weight: bold;
+  color: var(--win-navy);
+}
+
+.mini-cal {
+  background: var(--win-white);
+  box-shadow: var(--win-bevel-sunken);
+  padding: 6px;
+}
+
+.mini-cal-title {
+  text-align: center;
+  font-weight: bold;
+  color: var(--win-navy);
+  margin-bottom: 4px;
+}
+
+.mini-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  text-align: center;
+  font-size: 10px;
+}
+
+.mini-cal-head {
+  font-weight: bold;
+  color: #404040;
+  padding: 2px 0;
+  border-bottom: 1px solid var(--win-silver);
+}
+
+.mini-cal-day {
+  padding: 2px 0;
+  color: #000000;
+}
+
+.mini-cal-day.is-today {
+  background: var(--win-navy);
+  color: var(--win-white);
+  font-weight: bold;
+}
+
+.mini-cal-day.is-muted {
+  color: var(--win-grey);
+}
+
+/* ==========================================================================
+   11. About Modal, BSOD Fullscreen Overlay & Idle Screensaver Canvas
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1100;
+}
+
+.modal-window {
+  width: 100%;
+  max-width: 360px;
+}
+
+.about-modal-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.about-modal-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.about-modal-meta {
+  color: #555555;
+  margin-top: 2px;
+}
+
+.about-modal-copy {
+  margin: 8px 0 12px;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Classic Win98 BSOD Fullscreen Overlay */
+#bsod-overlay,
+.bsod-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0000aa;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: pointer;
+  overflow-y: auto;
+}
+
+.bsod-inner {
+  max-width: 660px;
+  width: 100%;
+}
+
+.bsod-center {
+  text-align: center;
+}
+
+.bsod-badge {
+  display: inline-block;
+  background: #c0c0c0;
+  color: #0000aa;
+  font-weight: bold;
+  padding: 2px 10px;
+  margin-bottom: 20px;
+}
+
+@keyframes bsod-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.bsod-cursor {
+  display: inline-block;
+  width: 9px;
+  height: 14px;
+  background: #ffffff;
+  vertical-align: -2px;
+  margin-left: 4px;
+  animation: bsod-blink 800ms steps(2, end) infinite;
+}
+
+/* Idle Starfield / Flying Windows Screensaver Canvas */
+#screensaver-overlay,
+.screensaver-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  background: #000000;
+  overflow: hidden;
+  cursor: none;
+}
+
+.screensaver-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.screensaver-hint {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   12. Reduced Motion Accessibility
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .holo-card {
+    transform: none !important;
+  }
+
+  body.crt-mode.crt-flash::after {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   13. Mobile <= 960px Single-Window Focus Shell (Zero Nested Scroll Traps)
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  body {
+    padding: 8px 8px 46px;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .desktop {
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    height: calc(100vh - 54px);
+    height: calc(100dvh - 54px);
+    overflow: hidden;
+  }
+
+  .col-left,
+  .col-right {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    gap: 0;
+  }
+
+  /* Single active window fills 100% of mobile viewport cleanly */
+  .window.window-flex,
+  #explorer-window,
+  #notepad-window,
+  #dialup-window,
+  #cmd-window,
+  #packripper-window,
+  .col-right[data-count="2"] #dialup-window,
+  .col-right[data-count="3"] #dialup-window,
+  .col-right[data-count="4"] #dialup-window {
+    width: 100%;
+    flex: 1 1 0;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .window.is-mobile-inactive {
+    display: none;
+  }
+
+  /* Title bar: crisp 16x14 buttons with invisible 32x32 touch hitboxes */
+  .title-bar {
+    min-height: 28px;
+    padding: 4px 4px 4px 5px;
+    overflow: visible;
+  }
+
+  .title-bar-controls {
+    gap: 8px;
+    padding-right: 4px;
+  }
+
+  .title-bar-controls button {
+    position: relative;
+    padding: 0;
+    width: 16px;
+    height: 14px;
+    min-width: 16px;
+    min-height: 14px;
+  }
+
+  .title-bar-controls button::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 32px;
+    height: 32px;
+    transform: translate(-50%, -50%);
+  }
+
+  /* 16px inputs kill iOS Safari auto-zoom */
+  input[type="email"],
+  input[type="number"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="text"],
+  input[type="url"],
+  select,
+  textarea,
+  input.cmd-input {
+    font-size: 16px;
+    height: auto;
+    min-height: 32px;
+    line-height: 1.3;
+  }
+
+  input.cmd-input {
+    min-height: 26px;
+  }
+
+  .dialup-submit,
+  .dialup-window button[type="submit"],
+  .filter-btn,
+  .spotlight-copy-btn,
+  .spotlight-open-btn {
+    min-height: 32px;
+  }
+
+  .dialup-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* Breathable side-by-side avatar + 2x2 action rail in Notepad */
+  .about-content {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .profile-column {
+    position: static;
+    width: 100%;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .profile-pic {
+    width: 96px;
+    height: 96px;
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .hero-cta-rail,
+  .donation-links {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .hero-cta-btn,
+  .donation-link,
+  button.hero-cta-btn,
+  button.donation-link {
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  .about-text {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .about-text h1 {
+    font-size: 18px;
+  }
+
+  /* Explorer mobile polish */
+  .explorer-view,
+  .tabpanel-body {
+    padding: 10px;
+  }
+
+  .app-grid {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 6px;
+  }
+
+  .app-icon {
+    min-height: 66px;
+    padding: 7px 3px;
+  }
+
+  .app-icon[data-tooltip]::after {
+    display: none;
+  }
+
+  .desktop-shortcuts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    overflow-y: auto;
+    height: 100%;
+  }
+
+  /* PackRipper mobile cards */
+  .pack-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .binder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Thumb-friendly 38px Win98 Taskbar */
+  .taskbar {
+    height: 38px;
+    padding: 3px 4px;
+    gap: 3px;
+  }
+
+  .taskbar-left {
+    flex: 1;
+    min-width: 0;
+    gap: 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .taskbar-left::-webkit-scrollbar {
+    display: none;
+  }
+
+  .taskbar .vertical-bar {
+    height: 24px;
+  }
+
+  .start-btn,
+  .start-btn:active {
+    height: 30px;
+    min-height: 30px;
+    padding: 2px 7px;
+    flex-shrink: 0;
+  }
+
+  .taskbar-app,
+  .taskbar-app:active {
+    height: 30px;
+    min-height: 30px;
+    flex: 1 1 0;
+    min-width: 44px;
+    max-width: none;
+    padding: 2px 5px;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .tray-group {
+    height: 30px;
+    padding: 2px 4px;
+    gap: 2px;
+  }
+
+  .tray-btn,
+  .tray-btn:active,
+  .tray-clock,
+  .tray-clock:active {
+    min-width: 24px;
+    min-height: 24px;
+  }
+
+  .start-menu {
+    bottom: 40px;
+    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
+  }
+
+  #modem-popover,
+  #clock-popover,
+  .tray-popover {
+    bottom: 40px;
+    right: 4px;
+    max-width: calc(100vw - 8px);
+  }
+
+  .status-box-log {
+    padding: 4px 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Extra-narrow phone adjustments */
+@media (max-width: 560px) {
+  .spotlight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-pic {
+    width: 84px;
+    height: 84px;
+  }
+
+  .hero-cta-rail,
+  .donation-links {
+    grid-template-columns: 1fr;
+  }
+
+  .taskbar-app-label {
+    font-size: 10px;
+  }
+
+  #bsod-overlay,
+  .bsod-overlay {
+    font-size: 12px;
+    padding: 16px;
+  }
+}

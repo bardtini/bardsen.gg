@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 — Windows 98 Fatal Exception | Bardsen.gg</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#0000AA;color:#FFF;font:16px/1.6 "Lucida Console",Consolas,"Courier New",monospace;display:flex;align-items:center;justify-content:center;padding:24px;cursor:pointer;user-select:none}
+main{max-width:680px;width:100%}
+.hdr{text-align:center;margin:0 0 28px}
+.pill{display:inline-block;background:#C0C0C0;color:#0000AA;font-weight:700;padding:2px 12px;letter-spacing:1px}
+p{margin:0 0 18px}
+.path{background:#000080;padding:2px 6px;word-break:break-all;color:#FFFF55}
+ul{list-style:none;padding:0;margin:0 0 28px}
+li{margin:0 0 10px;padding-left:20px;text-indent:-20px}
+.cta{text-align:center;margin:28px 0 0}
+.btn{display:inline-block;background:#C0C0C0;color:#0000AA;text-decoration:none;font-weight:700;padding:8px 20px;border:2px solid #FFF;border-right-color:#000;border-bottom-color:#000;outline-offset:4px}
+.btn:hover{background:#FFF;color:#0000AA}
+.btn:focus-visible{outline:2px solid #FFFF55;background:#FFF}
+.hint{text-align:center;margin:22px 0 0;opacity:.92}
+.blink{display:inline-block;width:10px;height:1em;background:#FFF;vertical-align:-2px;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.blink{animation:none}}
+@media (max-width:520px){body{font-size:14px;padding:18px}}
+</style>
+</head>
+<body>
+<main role="main">
+  <div class="hdr"><span class="pill">Windows</span></div>
+  <p>A fatal exception 0E has occurred at 0028:C0040404 in VXD BARDSEN(98). The requested page <span id="p" class="path">/</span> could not be found and the current application will be terminated.</p>
+  <ul>
+    <li>*  Press any key or click anywhere to return to the Bardsen 98 desktop.</li>
+    <li>*  Press CTRL+ALT+DEL to restart your computer. You will lose any unsaved information in all applications.</li>
+  </ul>
+  <div class="cta"><a id="home" class="btn" href="/">Return to Desktop (/)</a></div>
+  <p class="hint">Press any key to continue <span class="blink" aria-hidden="true"></span></p>
+</main>
+<script>
+(function(){
+  var el=document.getElementById("p");
+  if(el){el.textContent=location.pathname||"/";}
+  function go(){location.assign("/");}
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    var k=e.key;
+    if(k==="Tab"||k==="Shift"||k==="Control"||k==="Alt"||k==="Meta")return;
+    e.preventDefault();
+    go();
+  });
+  document.addEventListener("click",function(e){
+    if(e.target&&e.target.closest&&e.target.closest("a"))return;
+    go();
+  });
+})();
+</script>
+</body>
+</html>
