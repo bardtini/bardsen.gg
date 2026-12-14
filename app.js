@@ -378,53 +378,41 @@
   syncCrtUI();
 
   /* ========================================================================
-     5. Tabbed ReadMe.txt + URL Hash Deep-Linking (#overview/#homelab/#rig/#gaming)
+     5. Single-Page ReadMe.txt + URL Hash Section Jump (#rig/#hosting/#gaming)
      ======================================================================== */
-  const VALID_TABS = ["overview", "homelab", "rig", "gaming"];
-  const readmeTabItems = Array.from(
-    document.querySelectorAll('#readme-tabs menu[role="tablist"] > li'),
-  );
+  const README_SECTION_MAP = {
+    overview: "notepad-body",
+    homelab: "section-hosting",
+    hosting: "section-hosting",
+    rig: "section-rig",
+    gaming: "section-gaming",
+  };
 
-  function selectReadmeTab(tabId, updateHash = true) {
-    const target = VALID_TABS.includes(tabId) ? tabId : "overview";
-    readmeTabItems.forEach((li) => {
-      const isSelected = li.dataset.tab === target;
-      li.setAttribute("aria-selected", String(isSelected));
-      const panel = $(`panel-${li.dataset.tab}`);
-      if (panel) panel.hidden = !isSelected;
-    });
+  function jumpToReadmeSection(sectionKey, updateHash = false) {
+    const body = $("notepad-body");
+    if (!body) return;
+    const key = String(sectionKey || "overview").toLowerCase();
+    if (key === "overview") {
+      body.scrollTop = 0;
+    } else {
+      const targetEl = $(README_SECTION_MAP[key] || "");
+      if (targetEl && typeof targetEl.scrollIntoView === "function") {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
     if (updateHash && history.replaceState) {
-      const newHash = target === "overview" ? "" : `#${target}`;
+      const newHash = key === "overview" ? "" : `#${key}`;
       if (location.hash !== newHash) {
         history.replaceState(null, "", newHash || location.pathname);
       }
     }
   }
 
-  readmeTabItems.forEach((li, idx) => {
-    const btn = li.querySelector("button");
-    if (!btn) return;
-    btn.addEventListener("click", () => {
-      selectReadmeTab(li.dataset.tab, true);
-      sfx.click();
-    });
-    btn.addEventListener("keydown", (e) => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      e.preventDefault();
-      const dir = e.key === "ArrowRight" ? 1 : -1;
-      const next =
-        readmeTabItems[(idx + dir + readmeTabItems.length) % readmeTabItems.length];
-      selectReadmeTab(next.dataset.tab, true);
-      const nb = next.querySelector("button");
-      if (nb) nb.focus();
-    });
-  });
-
   function applyHashTab() {
     const h = location.hash.replace("#", "").toLowerCase();
-    if (VALID_TABS.includes(h)) {
-      selectReadmeTab(h, false);
+    if (h && README_SECTION_MAP[h]) {
       openWindow("notepad-window");
+      jumpToReadmeSection(h, false);
     }
   }
   window.addEventListener("hashchange", applyHashTab);
@@ -724,7 +712,7 @@
     winState.order = [...DEFAULT_ORDER];
     winState.activeId = "notepad-window";
     winState.maximizedId = null;
-    selectReadmeTab("overview", true);
+    jumpToReadmeSection("overview", true);
     activeCategory = "all";
     filterBtns.forEach((b) => {
       const on = b.dataset.filter === "all";
@@ -787,12 +775,12 @@
     bootPostLog.textContent = "";
 
     const postLines = [
-      "Host System : Dell PowerEdge R730 (2x Xeon E5-2680 v3) / RX 9070 XT",
+      "Workstation : AMD Ryzen 5 / Radeon RX 9070 XT",
       'Displays    : 27" OLED G6 (360 Hz) + 24" onn. FHD (180 Hz)',
       "Audio Bus   : MOTU M2 Studio DAC + Shure SM7B + FiiO FH3",
-      "Memory Test : 131072K OK (128 GB ECC DDR4)",
+      "Memory Test : 32768K OK (Dual-Channel DDR4)",
       "Primary IDE : BARDSEN-OS 98 SE [C:\\BARDSEN] ... OK",
-      "Network     : Bardsen Hosting (bardsen.org) / SMP (connect.bardsen.org) ... READY",
+      "Network     : Bardsen Hosting (Debian Linux) / SMP (connect.bardsen.org) ... READY",
       "",
       "Starting Bardsen Windows 98...",
     ];
@@ -1049,8 +1037,8 @@
       else if (act === "launch-screensaver" && window.BardsenScreensaver) {
         window.BardsenScreensaver.start();
       } else if (act === "open-rig") {
-        selectReadmeTab("rig", true);
         openWindow("notepad-window");
+        jumpToReadmeSection("rig", true);
       }
     });
   });
@@ -1829,7 +1817,7 @@
     "whoami",
     "neofetch",
     "specs",
-    "idrac",
+    "hosting",
     "docker",
     "ping",
     "ow",
@@ -1859,7 +1847,7 @@
   function cmdBanner() {
     cmdPrint("Bardsen-DOS Version 98.2 [Build 2026]", "cmd-line--cyan");
     cmdPrint("(C) Copyright Daniel Baardsen // bardsen.gg", "cmd-line--muted");
-    cmdPrint('Type "help" for commands, or try "neofetch", "idrac", "ping smp", "matrix", "bsod".');
+    cmdPrint('Type "help" for commands, or try "neofetch", "hosting", "ping smp", "ow", "matrix", "bsod".');
     cmdPrint("");
   }
   cmdBanner();
@@ -1877,7 +1865,7 @@
     matrixCanvas.height = Math.max(160, Math.floor(rect.height - 4));
     const cols = Math.floor(matrixCanvas.width / 12);
     const drops = Array(cols).fill(1);
-    const chars = "01BARDSEN98R730TESLAP40$#%";
+    const chars = "01BARDSEN98LINUXSMP$#%";
     let lastT = 0;
 
     function tick(t) {
@@ -1919,7 +1907,7 @@
     stopMatrix();
     bsodMessageEl.textContent =
       reason ||
-      "A fatal exception 0E has occurred at 0028:C0011E36 in VXD BARDTINI(01) + 00010E36. Tesla P40 overcurrent tripped PSU1.";
+      "A fatal exception 0E has occurred at 0028:C0011E36 in VXD BARDTINI(01) + 00010E36. Overclocked 56K dialup modem exceeded 56,000 bps.";
     bsodOverlay.hidden = false;
     sfx.bsod();
   }
@@ -1945,9 +1933,9 @@
 
     if (cmd === "help" || cmd === "?") {
       cmdPrint("Commands:", "cmd-line--cyan");
-      cmdPrint("  neofetch / specs   Show workstation & homelab overview");
-      cmdPrint("  idrac              Dell PowerEdge R730 simulated telemetry");
-      cmdPrint("  docker ps          List running homelab containers");
+      cmdPrint("  neofetch / specs   Show workstation & Linux hosting overview");
+      cmdPrint("  hosting            Bardsen Hosting & Debian Linux status");
+      cmdPrint("  docker ps          List running Linux services");
       cmdPrint("  ping smp           Ping Bardsen SMP (connect.bardsen.org)");
       cmdPrint("  ow                 Show live Overwatch 2 stats (Danyul#11965)");
       cmdPrint("  games / links      List active games or site links");
@@ -1967,26 +1955,24 @@
       cmdPrint("  | __  |( _ )  daniel@bardsen.gg", "cmd-line--cyan");
       cmdPrint("  | __ -|/ _ \\  ------------------------");
       cmdPrint("  |_____|\\___/  OS:      Bardsen 98 SE (Static Web)");
-      cmdPrint("                Host:    Dell PowerEdge R730 (Unraid)");
-      cmdPrint("                Homelab: 2x Xeon E5-2680 v3 | 128 GB ECC | 2x Tesla P40");
+      cmdPrint("                Hosting: Bardsen Hosting (Debian Linux / bardsen.org)");
       cmdPrint('                Rig:     RX 9070 XT | 27" OLED G6 360Hz + 24" onn. 180Hz');
+      cmdPrint("                Laptop:  Razer Blade 14 (Ryzen 9 / RTX 3070)");
       cmdPrint("                Audio:   MOTU M2 + Shure SM7B + FiiO FH3");
       cmdPrint("                Input:   Razer Viper V3 Pro + Keychron K2 HE");
-    } else if (cmd === "idrac") {
-      cmdPrint("[iDRAC8] Dell PowerEdge R730 — System Health: OK", "cmd-line--accent");
-      cmdPrint("  CPU1/CPU2 Temp : 44 C / 46 C   | Fans: 3,120 RPM (Quiet)");
-      cmdPrint("  Tesla P40 #0   : 39 C | 24 GB  | llama.cpp Ready");
-      cmdPrint("  Tesla P40 #1   : 41 C | 24 GB  | Hermes Sandbox");
-      cmdPrint("  Array Storage  : 8x4 TB (32 TB) + 2 TB NVMe Cache");
-      cmdPrint("  PSU1 / PSU2    : Wall AC / UPS Protected — Nominal");
+    } else if (cmd === "hosting") {
+      cmdPrint("[BARDSEN HOSTING] Debian Linux Infrastructure — ONLINE", "cmd-line--accent");
+      cmdPrint("  Portal         : https://bardsen.org");
+      cmdPrint("  Minecraft SMP  : connect.bardsen.org (Survival / No P2W)");
+      cmdPrint("  Core Stack     : Debian Linux · Docker · Caddy · Pelican · Tailscale");
+      cmdPrint("  AI & Bots      : Self-hosted AI agents & Discord services");
     } else if (cmd === "docker" && arg.startsWith("ps")) {
       cmdPrint("CONTAINER        IMAGE                     STATUS", "cmd-line--cyan");
-      cmdPrint("plex             lscr.io/plex:latest       Up 42 days");
-      cmdPrint("immich-server    ghcr.io/immich:release    Up 42 days");
-      cmdPrint("wireguard        lscr.io/wireguard         Up 42 days");
-      cmdPrint("rustdesk-hbbs    rustdesk/rustdesk-server  Up 42 days");
+      cmdPrint("caddy-edge       caddy:2-alpine            Up 42 days (bardsen.org)");
+      cmdPrint("pelican-panel    ghcr.io/pelican-dev/panel Up 42 days");
       cmdPrint("bardsen-smp      paper:26.3                Up 19 days (connect.bardsen.org)");
-      cmdPrint("llama-cpp        local/qwen3.8             Up 7 days (48 GB VRAM)");
+      cmdPrint("tailscale        tailscale/tailscale       Up 42 days");
+      cmdPrint("ai-agent         local/openclaw-agent      Up 12 days");
     } else if (cmd === "ping") {
       const target = arg === "smp" || !arg ? "connect.bardsen.org" : arg;
       cmdPrint(`Pinging ${target} with 32 bytes of data:`);
@@ -2231,7 +2217,7 @@
           double-click or Shift/Alt+drag still selects text normally!)
      ======================================================================== */
   const DRAG_SCROLL_SELECTOR =
-    ".explorer-view, .tabpanel-body, .dialup-panel, .cmd-screen";
+    ".explorer-view, .notepad-body, .tabpanel-body, .dialup-panel, .cmd-screen, .pr-panel";
   let dragPane = null;
   let dragPointerId = null;
   let dragStartY = 0;

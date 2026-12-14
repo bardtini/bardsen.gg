@@ -25,7 +25,7 @@
   const MOUSE_WAKE_DELTA_PX = 14;
   const SWIPE_THRESHOLD_PX = 48;
   const DOUBLE_TAP_MS = 340;
-  const HINT_FADE_DELAY_MS = 3800;
+  const HINT_FADE_DELAY_MS = 2400;
 
   const JOINT_STYLES = [
     { id: "mixed", label: "Mixed" },
@@ -33,16 +33,18 @@
     { id: "balls", label: "Ball Joints" },
   ];
 
-  // Authentic Win98 OpenGL 3D Pipes enamel & metallic palette
+  // Authentic Windows 98 / NT 4.0 OpenGL 3D Pipes (sspipes.scr) vibrant solid glossy palette
   const PIPE_PALETTE = [
-    { name: "Teal", rgb: [0.02, 0.72, 0.74], texMode: 0, hex: ["#99ffff", "#00b8b8", "#004747"] },
-    { name: "Royal Blue", rgb: [0.12, 0.42, 0.96], texMode: 0, hex: ["#99ccff", "#1e6eff", "#001f7a"] },
-    { name: "Crimson", rgb: [0.90, 0.14, 0.22], texMode: 0, hex: ["#ff99aa", "#e0243c", "#5c0010"] },
-    { name: "Gold", rgb: [0.96, 0.75, 0.12], texMode: 2, hex: ["#fff299", "#e6b800", "#664d00"] },
-    { name: "Emerald", rgb: [0.08, 0.78, 0.34], texMode: 0, hex: ["#99ffbb", "#00c452", "#00471c"] },
-    { name: "Purple", rgb: [0.72, 0.20, 0.92], texMode: 0, hex: ["#f0a3ff", "#b829e6", "#4a0066"] },
-    { name: "Chrome", rgb: [0.84, 0.88, 0.92], texMode: 2, hex: ["#ffffff", "#c2ccd6", "#48525c"] },
-    { name: "Copper", rgb: [0.88, 0.46, 0.22], texMode: 2, hex: ["#ffd0b0", "#d96c30", "#592408"] },
+    { name: "Classic Red", rgb: [0.88, 0.14, 0.14], hex: ["#ff7a7a", "#e02424", "#5c0808"] },
+    { name: "Cobalt Blue", rgb: [0.14, 0.38, 0.94], hex: ["#7ca8ff", "#2461f0", "#081c5c"] },
+    { name: "Kelly Green", rgb: [0.12, 0.74, 0.24], hex: ["#7aff94", "#1fbd3d", "#074a14"] },
+    { name: "Bright Yellow", rgb: [0.92, 0.80, 0.10], hex: ["#fff480", "#ebcc1a", "#665504"] },
+    { name: "Aqua Cyan", rgb: [0.10, 0.78, 0.84], hex: ["#80f5ff", "#1ac7d6", "#054d54"] },
+    { name: "Magenta", rgb: [0.78, 0.18, 0.84], hex: ["#f28aff", "#c72ed6", "#4f0a57"] },
+    { name: "Bright Orange", rgb: [0.94, 0.44, 0.10], hex: ["#ffaa6e", "#f0701a", "#662804"] },
+    { name: "Silver Chrome", rgb: [0.78, 0.82, 0.86], hex: ["#f0f5fa", "#c7d1db", "#4a525c"] },
+    { name: "Teal", rgb: [0.06, 0.62, 0.66], hex: ["#6ee6ed", "#0f9ea8", "#033e42"] },
+    { name: "Coral Pink", rgb: [0.92, 0.32, 0.56], hex: ["#ff94be", "#eb528f", "#611333"] },
   ];
 
   const CANDY_CANE_COLORS = [
@@ -51,11 +53,6 @@
     { rgb: [0.94, 0.10, 0.16], hex: ["#ffffff", "#ee2233", "#6e000a"] },
     { rgb: [0.08, 0.72, 0.36], hex: ["#ffffff", "#12b85c", "#044d24"] },
     { rgb: [0.14, 0.44, 0.96], hex: ["#ffffff", "#2470f5", "#08246b"] },
-  ];
-
-  const TEAPOT_METALS = [
-    { rgb: [0.98, 0.78, 0.16], texMode: 2, hex: ["#fff4aa", "#f5c428", "#6b4c00"] },
-    { rgb: [0.90, 0.94, 0.98], texMode: 2, hex: ["#ffffff", "#d0dae4", "#4a5460"] },
   ];
 
   // 6 cardinal lattice directions + right-handed orthonormal bases (by = dir, det = +1)
@@ -77,10 +74,14 @@
     { bx: [-1, 0, 0], by: [0, 0, -1], bz: [0, -1, 0] },
   ];
 
-  const R_PIPE = 0.25;
-  const R_BEND = 0.5;
-  const R_BALL_JOINT = 0.36;
-  const R_END_CAP = 0.39;
+  // Authentic chunky Win98 sspipes.scr proportions & wide-angle perspective constants
+  const R_PIPE = 0.31;
+  const R_BEND = 0.50;
+  const R_BALL_JOINT = 0.43;
+  const R_END_CAP = 0.43;
+  const PIPE_FOV_DEG = 64;
+  const PIPE_NEAR = 0.4;
+  const PIPE_FAR = 90.0;
 
   /* ==========================================================================
      1. Minimal Column-Major Mat4 & Vec3 Math
@@ -537,23 +538,29 @@
      ========================================================================== */
   function createPipeSimState() {
     return {
-      gx: 16,
+      gx: 20,
       gy: 12,
-      gz: 16,
+      gz: 14,
       grid: null,
       usedCells: 0,
       totalSegments: 0,
-      maxSegments: 340,
+      maxSegments: 380,
+      targetPipes: 7,
+      completedPipes: 0,
+      spawnCooldown: 0,
       pipes: [],
       phase: "build", // "build" | "pause" | "wipe"
       phaseTimer: 0,
-      wipeStyle: 0, // 0 = vertical venetian blinds, 1 = horizontal blinds, 2 = vertical curtain
       jointStyleIdx: 0, // 0 = mixed, 1 = elbows, 2 = balls
+      candyMode: false, // Default OFF (authentic solid glossy pipes; toggle with X)
       orbitEnabled: false,
       forceTeapot: false,
-      camAzimuth: 0.65,
-      camElevation: 0.34,
-      camDist: 20.5,
+      colorDeck: [],
+      lastPaletteIdx: -1,
+      camAzimuth: 0,
+      camElevation: 0,
+      camRoll: 0,
+      camDist: 10.2,
       camBaseScale: 1.0,
     };
   }
@@ -581,26 +588,39 @@
     );
   }
 
-  function pickPipeAppearance(activePipes) {
-    const isCandyCane = Math.random() < 0.18;
-    if (isCandyCane) {
+  function refillColorDeck(sim) {
+    const deck = [];
+    for (let i = 0; i < PIPE_PALETTE.length; i++) deck.push(i);
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = deck[i];
+      deck[i] = deck[j];
+      deck[j] = tmp;
+    }
+    if (deck.length > 1 && deck[deck.length - 1] === sim.lastPaletteIdx) {
+      const swapIdx = Math.floor(Math.random() * (deck.length - 1));
+      const tmp = deck[deck.length - 1];
+      deck[deck.length - 1] = deck[swapIdx];
+      deck[swapIdx] = tmp;
+    }
+    sim.colorDeck = deck;
+  }
+
+  function pickPipeAppearance(sim) {
+    if (sim.candyMode) {
       const cc =
         CANDY_CANE_COLORS[
           Math.floor(Math.random() * CANDY_CANE_COLORS.length)
         ];
       return { rgb: cc.rgb, texMode: 1.0, hex: cc.hex, paletteIdx: -1 };
     }
-    const usedIdx = new Set(activePipes.map((p) => p.paletteIdx));
-    let choice = Math.floor(Math.random() * PIPE_PALETTE.length);
-    for (let tries = 0; tries < 10; tries++) {
-      const candidate = Math.floor(Math.random() * PIPE_PALETTE.length);
-      if (!usedIdx.has(candidate)) {
-        choice = candidate;
-        break;
-      }
+    if (!sim.colorDeck || sim.colorDeck.length === 0) {
+      refillColorDeck(sim);
     }
+    const choice = sim.colorDeck.pop();
+    sim.lastPaletteIdx = choice;
     const p = PIPE_PALETTE[choice];
-    return { rgb: p.rgb, texMode: p.texMode, hex: p.hex, paletteIdx: choice };
+    return { rgb: p.rgb, texMode: 0.0, hex: p.hex, paletteIdx: choice };
   }
 
   function pickTurnJoint(sim) {
@@ -608,20 +628,13 @@
       sim.forceTeapot = false;
       return "teapot";
     }
-    if (Math.random() < 1 / 40) {
+    if (Math.random() < 1 / 45) {
       return "teapot";
     }
     const style = JOINT_STYLES[sim.jointStyleIdx].id;
     if (style === "elbows") return "elbow";
     if (style === "balls") return "ball";
-    return Math.random() < 0.65 ? "elbow" : "ball";
-  }
-
-  function pickTeapotAppearance(pipe) {
-    const r = Math.random();
-    if (r < 0.46) return TEAPOT_METALS[0]; // Gleaming Gold
-    if (r < 0.78) return TEAPOT_METALS[1]; // Gleaming Chrome
-    return { rgb: pipe.rgb, texMode: pipe.texMode === 1.0 ? 0.0 : pipe.texMode, hex: pipe.hex };
+    return Math.random() < 0.62 ? "elbow" : "ball";
   }
 
   function getFreeNeighbors(sim, pos) {
@@ -638,15 +651,119 @@
   }
 
   function computeCameraDistance(sim, aspect) {
-    const fovY = (46 * Math.PI) / 180;
+    const fovY = (PIPE_FOV_DEG * Math.PI) / 180;
     const tanHalfY = Math.tan(fovY * 0.5);
     const tanHalfX = tanHalfY * Math.max(0.35, aspect);
     const halfX = (sim.gx - 1) * 0.5;
     const halfY = (sim.gy - 1) * 0.5;
     const halfZ = (sim.gz - 1) * 0.5;
-    const needY = halfY / tanHalfY + halfZ;
-    const needX = halfX / tanHalfX + halfZ;
-    return Math.max(needY, needX) * 0.91 * sim.camBaseScale;
+
+    // Wide-angle Win98 sspipes.scr edge-to-edge framing close to the front face
+    const needY = (halfY / tanHalfY) * 0.78 + halfZ * 0.35;
+    const needX = (halfX / tanHalfX) * 0.66 + halfZ * 0.35;
+
+    // Exact maximum projection of the 3D lattice box along current camera ray (prevents near-plane clipping)
+    const cosEl = Math.cos(sim.camElevation);
+    const dx = Math.abs(Math.sin(sim.camAzimuth) * cosEl);
+    const dy = Math.abs(Math.sin(sim.camElevation));
+    const dz = Math.abs(Math.cos(sim.camAzimuth) * cosEl);
+    const maxProj = dx * halfX + dy * halfY + dz * halfZ;
+    const safeNearDist = maxProj + R_END_CAP + PIPE_NEAR + 0.32;
+
+    return Math.max(halfZ + 3.2, safeNearDist, Math.max(needY, needX) * sim.camBaseScale);
+  }
+
+  function computeCameraBasis(sim) {
+    const cosEl = Math.cos(sim.camElevation);
+    const camPos = [
+      Math.sin(sim.camAzimuth) * cosEl * sim.camDist,
+      Math.sin(sim.camElevation) * sim.camDist,
+      Math.cos(sim.camAzimuth) * cosEl * sim.camDist,
+    ];
+    const fLen = Math.hypot(camPos[0], camPos[1], camPos[2]) || 1;
+    const forward = [-camPos[0] / fLen, -camPos[1] / fLen, -camPos[2] / fLen];
+    const rightRaw = cross3(forward, [0, 1, 0]);
+    const rLen = Math.hypot(rightRaw[0], rightRaw[1], rightRaw[2]) || 1;
+    const right0 = [rightRaw[0] / rLen, rightRaw[1] / rLen, rightRaw[2] / rLen];
+    const up0 = cross3(right0, forward);
+
+    // Apply subtle camera roll around forward axis
+    const cr = Math.cos(sim.camRoll);
+    const sr = Math.sin(sim.camRoll);
+    const right = [
+      right0[0] * cr + up0[0] * sr,
+      right0[1] * cr + up0[1] * sr,
+      right0[2] * cr + up0[2] * sr,
+    ];
+    const up = [
+      up0[0] * cr - right0[0] * sr,
+      up0[1] * cr - right0[1] * sr,
+      up0[2] * cr - right0[2] * sr,
+    ];
+    return { camPos, right, up, forward };
+  }
+
+  function initPipeCycleState(sim, cssW, cssH) {
+    const portrait = cssH > cssW;
+    sim.gx = portrait ? 11 : 20;
+    sim.gy = portrait ? 17 : 12;
+    sim.gz = portrait ? 12 : 14;
+    const totalCells = sim.gx * sim.gy * sim.gz;
+    sim.grid = new Uint8Array(totalCells);
+    sim.usedCells = 0;
+    sim.totalSegments = 0;
+    sim.maxSegments = portrait ? 280 : 380;
+    sim.targetPipes = portrait
+      ? 6 + Math.floor(Math.random() * 2) // 6-7 colorful pipes on portrait
+      : 6 + Math.floor(Math.random() * 3); // 6-8 colorful pipes on landscape
+    sim.completedPipes = 0;
+    sim.spawnCooldown = 0;
+    sim.pipes = [];
+    sim.phase = "build";
+    sim.phaseTimer = 0;
+    refillColorDeck(sim);
+
+    // Authentic Win98 sspipes.scr almost straight-on wide-angle camera with gentle randomized angle
+    sim.camAzimuth = (Math.random() * 2 - 1) * 0.26; // ±15° yaw
+    sim.camElevation = (Math.random() * 2 - 1) * 0.18; // ±10° elevation
+    sim.camRoll = (Math.random() * 2 - 1) * 0.08; // ±4.6° roll
+    sim.camBaseScale = 0.96 + Math.random() * 0.08;
+    sim.camDist = computeCameraDistance(sim, cssW / Math.max(1, cssH));
+  }
+
+  function pickPipeSpawnCell(sim) {
+    const total = sim.gx * sim.gy * sim.gz;
+    if (sim.usedCells >= total - 4) return null;
+    for (let tries = 0; tries < 100; tries++) {
+      const x = Math.floor(Math.random() * sim.gx);
+      const y = Math.floor(Math.random() * sim.gy);
+      const z = Math.floor(Math.random() * sim.gz);
+      if (sim.grid[gridIndex(sim, x, y, z)]) continue;
+      const pos = [x, y, z];
+      const neighbors = getFreeNeighbors(sim, pos);
+      if (neighbors.length === 0) continue;
+      // Prefer open starting positions on early tries so pipes make long crisp runs
+      if (tries < 45 && neighbors.length < 2) continue;
+      const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+      sim.grid[gridIndex(sim, x, y, z)] = 1;
+      sim.grid[gridIndex(sim, pick.pos[0], pick.pos[1], pick.pos[2])] = 1;
+      sim.usedCells += 2;
+      return { pos, pick };
+    }
+    return null;
+  }
+
+  function isCycleComplete(sim, hitCap) {
+    if (hitCap) return true;
+    if (sim.totalSegments >= sim.maxSegments) return true;
+    if (
+      sim.completedPipes >= sim.targetPipes &&
+      sim.totalSegments >= Math.round(sim.maxSegments * 0.65)
+    ) {
+      return true;
+    }
+    if (sim.completedPipes >= sim.targetPipes + 2) return true;
+    return false;
   }
 
   /* ==========================================================================
@@ -654,8 +771,8 @@
      ========================================================================== */
   const FLOATS_PER_VERT = 12; // pos(3) + norm(3) + uv(2) + color(3) + texMode(1)
   const STRIDE_BYTES = FLOATS_PER_VERT * 4; // 48 bytes
-  const MAX_STATIC_VERTS = 52000; // ~2.49 MB static VBO (fits cleanly in Uint16!)
-  const MAX_STATIC_INDICES = 285000;
+  const MAX_STATIC_VERTS = 65000; // ~3.12 MB static VBO (fits cleanly in Uint16!)
+  const MAX_STATIC_INDICES = 360000;
   const MAX_DYN_VERTS = 1600;
   const MAX_DYN_INDICES = 8400;
 
@@ -666,24 +783,23 @@
     attribute vec3 aColor;
     attribute float aTexMode;
 
-    uniform mat4 uViewProj;
-    uniform vec3 uCamPos;
+    uniform mat4 uProjMat;
+    uniform mat4 uViewMat;
 
-    varying vec3 vWorldPos;
-    varying vec3 vNormal;
+    varying vec3 vEyePos;
+    varying vec3 vEyeNormal;
     varying vec2 vUV;
     varying vec3 vColor;
     varying float vTexMode;
-    varying float vCamDist;
 
     void main() {
-      vWorldPos = aPos;
-      vNormal = aNorm;
+      vec4 eyePos4 = uViewMat * vec4(aPos, 1.0);
+      vEyePos = eyePos4.xyz;
+      vEyeNormal = (uViewMat * vec4(aNorm, 0.0)).xyz;
       vUV = aUV;
       vColor = aColor;
       vTexMode = aTexMode;
-      vCamDist = length(uCamPos - aPos);
-      gl_Position = uViewProj * vec4(aPos, 1.0);
+      gl_Position = uProjMat * eyePos4;
     }
   `;
 
@@ -694,73 +810,41 @@
       precision mediump float;
     #endif
 
-    uniform vec3 uCamPos;
-    uniform float uFogStart;
-    uniform float uFogEnd;
+    uniform float uDepthNear;
+    uniform float uDepthFar;
+    uniform float uFade;
 
-    varying vec3 vWorldPos;
-    varying vec3 vNormal;
+    varying vec3 vEyePos;
+    varying vec3 vEyeNormal;
     varying vec2 vUV;
     varying vec3 vColor;
     varying float vTexMode;
-    varying float vCamDist;
 
     void main() {
-      vec3 N = normalize(vNormal);
-      vec3 V = normalize(uCamPos - vWorldPos);
-
-      // Authentic 1998 OpenGL lighting: warm-white key + cool fill + ambient
-      vec3 L1 = normalize(vec3(0.54, 0.78, 0.64));
-      vec3 L2 = normalize(vec3(-0.62, -0.34, -0.58));
-      vec3 L3 = normalize(vec3(-0.25, 0.35, 0.90));
+      // Authentic Windows 98 OpenGL 1.1 fixed-function eye-space lighting
+      vec3 N_eye = normalize(vEyeNormal);
+      vec3 V_eye = normalize(-vEyePos);
+      vec3 L_eye = normalize(vec3(-0.35, 0.58, 0.74));
+      vec3 L_fill = normalize(vec3(0.45, -0.55, 0.35));
 
       vec3 baseCol = vColor;
-      float shininess = 56.0;
-      float specStrength = 0.88;
-      float metalMix = 0.0;
-
-      if (vTexMode >= 0.5 && vTexMode < 1.5) {
-        // Classic Win98 Candy Cane diagonal stripes (seamless wrap around u=0..1)
+      if (vTexMode > 0.5) {
+        // Optional Candy Cane diagonal stripes (toggled via X key; OFF by default)
         float phase = fract(vUV.x * 2.0 + vUV.y * 1.45);
         float stripe = smoothstep(0.45, 0.50, phase) * (1.0 - smoothstep(0.95, 1.00, phase));
         baseCol = mix(vec3(0.97, 0.97, 0.99), vColor, stripe);
-        shininess = 64.0;
-        specStrength = 0.94;
-      } else if (vTexMode >= 1.5) {
-        // Brushed metallic sheen (Gold / Chrome / Copper / Teapots)
-        float grain = 0.92 + 0.08 * sin(vUV.x * 125.6637) * cos(vUV.y * 37.6991);
-        baseCol = vColor * grain;
-        shininess = 72.0;
-        specStrength = 1.12;
-        metalMix = 0.45;
       }
 
-      float diff1 = max(dot(N, L1), 0.0);
-      float diff2 = max(dot(N, L2), 0.0);
-      float diff3 = max(dot(N, L3), 0.0);
+      float diff = max(dot(N_eye, L_eye), 0.0);
+      float fill = max(dot(N_eye, L_fill), 0.0);
+      vec3 H_eye = normalize(L_eye + V_eye);
+      float spec = pow(max(dot(N_eye, H_eye), 0.0), 38.0) * 0.92;
 
-      vec3 H1 = normalize(L1 + V);
-      vec3 H3 = normalize(L3 + V);
-      float spec1 = pow(max(dot(N, H1), 0.0), shininess);
-      float spec3 = pow(max(dot(N, H3), 0.0), 42.0) * 0.32;
+      vec3 color = baseCol * (0.22 + diff * 0.80 + fill * 0.12) + vec3(1.0) * spec;
 
-      vec3 ambient = baseCol * 0.18;
-      vec3 diffuse = baseCol * (diff1 * 0.82 + diff3 * 0.24) + baseCol * vec3(0.55, 0.72, 1.0) * diff2 * 0.24;
-
-      vec3 specCol = mix(vec3(1.0), baseCol * 1.2 + vec3(0.18), metalMix);
-      vec3 specular = specCol * (spec1 * specStrength + spec3 * 0.65);
-
-      // Subtle glossy rim / reflection tint for brushed metals and enamel
-      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-      vec3 R = reflect(-V, N);
-      vec3 envTint = mix(vec3(0.05, 0.08, 0.14), vec3(0.55, 0.65, 0.78), smoothstep(-0.35, 0.85, R.y));
-      vec3 rim = (envTint * metalMix * 0.42) + baseCol * fresnel * 0.14;
-
-      vec3 color = ambient + diffuse + specular + rim;
-
-      // Authentic OpenGL linear depth fog fading cleanly to pure #000000
-      float fogFactor = clamp((uFogEnd - vCamDist) / max(uFogEnd - uFogStart, 0.001), 0.0, 1.0);
-      color *= fogFactor;
+      // Subtle depth cue (0.76..1.0) so distant pipes stay crisp and vibrant (zero muddy fog)
+      float depthT = clamp((-vEyePos.z - uDepthNear) / max(uDepthFar - uDepthNear, 0.001), 0.0, 1.0);
+      color *= mix(1.0, 0.76, depthT) * uFade;
 
       gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
     }
@@ -789,7 +873,6 @@
 
     const projMat = new Float32Array(16);
     const viewMat = new Float32Array(16);
-    const viewProjMat = new Float32Array(16);
 
     function compileShader(type, src) {
       const sh = gl.createShader(type);
@@ -842,13 +925,14 @@
         aUV: gl.getAttribLocation(program, "aUV"),
         aColor: gl.getAttribLocation(program, "aColor"),
         aTexMode: gl.getAttribLocation(program, "aTexMode"),
-        uViewProj: gl.getUniformLocation(program, "uViewProj"),
-        uCamPos: gl.getUniformLocation(program, "uCamPos"),
-        uFogStart: gl.getUniformLocation(program, "uFogStart"),
-        uFogEnd: gl.getUniformLocation(program, "uFogEnd"),
+        uProjMat: gl.getUniformLocation(program, "uProjMat"),
+        uViewMat: gl.getUniformLocation(program, "uViewMat"),
+        uDepthNear: gl.getUniformLocation(program, "uDepthNear"),
+        uDepthFar: gl.getUniformLocation(program, "uDepthFar"),
+        uFade: gl.getUniformLocation(program, "uFade"),
       };
 
-      // Pre-allocate Static VBO (~2.49 MB) & IBO (~570 KB)
+      // Pre-allocate Static VBO (~3.12 MB) & IBO (~720 KB)
       staticVBO = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, staticVBO);
       gl.bufferData(
@@ -865,7 +949,7 @@
         gl.STATIC_DRAW
       );
 
-      // Pre-allocate Dynamic VBO & IBO for 2-3 simultaneously growing pipes
+      // Pre-allocate Dynamic VBO & IBO for the actively growing pipe head
       dynVBO = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, dynVBO);
       gl.bufferData(
@@ -1149,11 +1233,11 @@
     }
 
     function commitTeapot(cellCenter, pipe) {
-      const app = pickTeapotAppearance(pipe);
-      const yaw = Math.random() * Math.PI * 2;
+      // Authentic Win98 sspipes.scr Easter egg: same solid glossy color & material as its pipe
+      const yaw = (Math.random() < 0.5 ? 0 : Math.PI) + (Math.random() * 2 - 1) * 0.55;
       const cy = Math.cos(yaw);
       const sy = Math.sin(yaw);
-      const scale = 0.86;
+      const scale = 0.95;
       return commitStaticMesh(
         UNIT_TEAPOT,
         cellCenter,
@@ -1163,8 +1247,8 @@
         scale,
         scale,
         scale,
-        app.rgb,
-        app.texMode,
+        pipe.rgb,
+        0.0,
         0,
         1
       );
@@ -1259,51 +1343,60 @@
     }
 
     function spawnPipe() {
-      const total = sim.gx * sim.gy * sim.gz;
-      if (sim.usedCells >= total - 4) return null;
-      for (let tries = 0; tries < 90; tries++) {
-        const x = Math.floor(Math.random() * sim.gx);
-        const y = Math.floor(Math.random() * sim.gy);
-        const z = Math.floor(Math.random() * sim.gz);
-        if (sim.grid[gridIndex(sim, x, y, z)]) continue;
-        const pos = [x, y, z];
-        const neighbors = getFreeNeighbors(sim, pos);
-        if (!neighbors.length) continue;
+      const spawn = pickPipeSpawnCell(sim);
+      if (!spawn) return null;
+      const { pos, pick } = spawn;
 
-        const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
-        sim.grid[gridIndex(sim, x, y, z)] = 1;
-        sim.grid[gridIndex(sim, pick.pos[0], pick.pos[1], pick.pos[2])] = 1;
-        sim.usedCells += 2;
+      const app = pickPipeAppearance(sim);
+      const pipe = {
+        cell: pos,
+        nextCell: pick.pos,
+        dirIn: pick.dir,
+        dirOut: pick.dir,
+        kind: "start", // "start" | "straight" | "elbow" | "ball" | "teapot" | "end"
+        t: 0,
+        midCommitted: false,
+        speed: 16.0 + Math.random() * 1.0, // snappy ~16.5 cells/sec Win98 sspipes.scr rhythm
+        segments: 0,
+        maxPipeSegments: 45 + Math.floor(Math.random() * 31), // 45-75 segments per pipe
+        rgb: app.rgb,
+        texMode: app.texMode,
+        hex: app.hex,
+        paletteIdx: app.paletteIdx,
+        uvDist: 0,
+      };
 
-        const app = pickPipeAppearance(sim.pipes);
-        const pipe = {
-          cell: pos,
-          nextCell: pick.pos,
-          dirIn: pick.dir,
-          dirOut: pick.dir,
-          kind: "start", // "start" | "straight" | "elbow" | "ball" | "teapot" | "end"
-          t: 0,
-          midCommitted: false,
-          speed: 6.6 + Math.random() * 0.9, // ~7.0 voxels/sec
-          rgb: app.rgb,
-          texMode: app.texMode,
-          hex: app.hex,
-          paletteIdx: app.paletteIdx,
-          uvDist: 0,
-        };
-
-        const worldCenter = cellToWorld(sim, x, y, z);
-        commitSphere(worldCenter, R_END_CAP, pipe);
-        sim.pipes.push(pipe);
-        return pipe;
+      const worldCenter = cellToWorld(sim, pos[0], pos[1], pos[2]);
+      if (!commitSphere(worldCenter, R_END_CAP, pipe)) {
+        return null;
       }
-      return null;
+      sim.pipes.push(pipe);
+      return pipe;
+    }
+
+    function commitMidJoint(pipe) {
+      const worldP = cellToWorld(sim, pipe.cell[0], pipe.cell[1], pipe.cell[2]);
+      const dIn = DIRS[pipe.dirIn];
+      const eIn = [
+        worldP[0] - dIn[0] * 0.5,
+        worldP[1] - dIn[1] * 0.5,
+        worldP[2] - dIn[2] * 0.5,
+      ];
+      let ok = commitCylinder(eIn, pipe.dirIn, 0.5, pipe, pipe.uvDist);
+      pipe.uvDist += 0.5;
+      if (ok) {
+        ok =
+          pipe.kind === "teapot"
+            ? commitTeapot(worldP, pipe)
+            : commitSphere(worldP, R_BALL_JOINT, pipe);
+      }
+      pipe.midCommitted = true;
+      return ok;
     }
 
     function advancePipeStep(pipe) {
       const worldP = cellToWorld(sim, pipe.cell[0], pipe.cell[1], pipe.cell[2]);
       const dIn = DIRS[pipe.dirIn];
-      const dOut = DIRS[pipe.dirOut];
       const eIn = [
         worldP[0] - dIn[0] * 0.5,
         worldP[1] - dIn[1] * 0.5,
@@ -1314,31 +1407,27 @@
       if (pipe.kind === "start") {
         ok = commitCylinder(worldP, pipe.dirOut, 0.5, pipe, pipe.uvDist);
         pipe.uvDist += 0.5;
+        pipe.segments++;
         sim.totalSegments++;
       } else if (pipe.kind === "straight") {
         ok = commitCylinder(eIn, pipe.dirIn, 1.0, pipe, pipe.uvDist);
         pipe.uvDist += 1.0;
+        pipe.segments++;
         sim.totalSegments++;
       } else if (pipe.kind === "elbow") {
         ok = commitElbow(worldP, pipe.dirIn, pipe.dirOut, pipe, pipe.uvDist);
         pipe.uvDist += R_BEND * Math.PI * 0.5;
+        pipe.segments++;
         sim.totalSegments++;
       } else if (pipe.kind === "ball" || pipe.kind === "teapot") {
         if (!pipe.midCommitted) {
-          ok = commitCylinder(eIn, pipe.dirIn, 0.5, pipe, pipe.uvDist);
-          pipe.uvDist += 0.5;
-          if (ok) {
-            ok =
-              pipe.kind === "teapot"
-                ? commitTeapot(worldP, pipe)
-                : commitSphere(worldP, R_BALL_JOINT, pipe);
-          }
-          pipe.midCommitted = true;
+          ok = commitMidJoint(pipe);
         }
         if (ok) {
           ok = commitCylinder(worldP, pipe.dirOut, 0.5, pipe, pipe.uvDist);
           pipe.uvDist += 0.5;
         }
+        pipe.segments++;
         sim.totalSegments++;
       } else if (pipe.kind === "end") {
         ok = commitCylinder(eIn, pipe.dirIn, 0.5, pipe, pipe.uvDist);
@@ -1346,6 +1435,7 @@
         if (ok) {
           ok = commitSphere(worldP, R_END_CAP, pipe);
         }
+        pipe.segments++;
         sim.totalSegments++;
         return { done: true, vboFull: !ok };
       }
@@ -1360,7 +1450,11 @@
       pipe.midCommitted = false;
 
       const neighbors = getFreeNeighbors(sim, pipe.cell);
-      if (!neighbors.length || sim.totalSegments >= sim.maxSegments) {
+      if (
+        !neighbors.length ||
+        pipe.segments >= pipe.maxPipeSegments ||
+        sim.totalSegments >= sim.maxSegments
+      ) {
         pipe.kind = "end";
         pipe.nextCell = null;
         return { done: false, vboFull: false };
@@ -1371,7 +1465,7 @@
       if (sim.forceTeapot && neighbors.some((n) => n.dir !== pipe.dirIn)) {
         const turns = neighbors.filter((n) => n.dir !== pipe.dirIn);
         pick = turns[Math.floor(Math.random() * turns.length)];
-      } else if (straight && Math.random() < 0.64) {
+      } else if (straight && Math.random() < 0.56) {
         pick = straight;
       } else {
         pick = neighbors[Math.floor(Math.random() * neighbors.length)];
@@ -1392,35 +1486,13 @@
     }
 
     function resetSculpture(cssW, cssH) {
-      const portrait = cssH > cssW;
-      sim.gx = portrait ? 10 : 16;
-      sim.gy = portrait ? 15 : 12;
-      sim.gz = portrait ? 10 : 16;
-      const totalCells = sim.gx * sim.gy * sim.gz;
-      sim.grid = new Uint8Array(totalCells);
-      sim.usedCells = 0;
-      sim.totalSegments = 0;
-      sim.maxSegments = Math.min(350, Math.round(totalCells * 0.22));
-      sim.pipes = [];
-      sim.phase = "build";
-      sim.phaseTimer = 0;
-      sim.wipeStyle = (sim.wipeStyle + 1) % 3;
-
-      // Fresh randomized 3D perspective camera each cycle
-      sim.camAzimuth = Math.random() * Math.PI * 2;
-      sim.camElevation = (Math.random() < 0.5 ? 1 : -1) * (0.22 + Math.random() * 0.28);
-      sim.camBaseScale = 0.94 + Math.random() * 0.14;
-      sim.camDist = computeCameraDistance(sim, cssW / Math.max(1, cssH));
-
+      initPipeCycleState(sim, cssW, cssH);
       staticVertCount = 0;
       staticIdxCount = 0;
       dynVertCount = 0;
       dynIdxCount = 0;
-
-      const concurrent = portrait ? 2 : 2 + Math.floor(Math.random() * 2); // 2-3 simultaneous pipes
-      for (let i = 0; i < concurrent; i++) {
-        spawnPipe();
-      }
+      // Classic Win98 Multiple Pipes mode: ONE fast pipe at a time layering in the same 3D space
+      spawnPipe();
     }
 
     function updateAndDraw(dt, cssW, cssH) {
@@ -1435,79 +1507,78 @@
 
       if (sim.phase === "build") {
         let hitVboCap = false;
-        const targetPipes = cssH > cssW ? 2 : 3;
 
-        for (let i = sim.pipes.length - 1; i >= 0; i--) {
-          const pipe = sim.pipes[i];
-          const stepDur = pipe.kind === "start" || pipe.kind === "end" ? 0.5 : 1.0;
-          pipe.t += (pipe.speed * dt) / stepDur;
-
-          // Midpoint commit for ball joint / Utah Teapot turns
-          if (
-            (pipe.kind === "ball" || pipe.kind === "teapot") &&
-            !pipe.midCommitted &&
-            pipe.t >= 0.5
-          ) {
-            const worldP = cellToWorld(sim, pipe.cell[0], pipe.cell[1], pipe.cell[2]);
-            const dIn = DIRS[pipe.dirIn];
-            const eIn = [
-              worldP[0] - dIn[0] * 0.5,
-              worldP[1] - dIn[1] * 0.5,
-              worldP[2] - dIn[2] * 0.5,
-            ];
-            let ok = commitCylinder(eIn, pipe.dirIn, 0.5, pipe, pipe.uvDist);
-            pipe.uvDist += 0.5;
-            if (ok) {
-              ok =
-                pipe.kind === "teapot"
-                  ? commitTeapot(worldP, pipe)
-                  : commitSphere(worldP, R_BALL_JOINT, pipe);
-            }
-            pipe.midCommitted = true;
-            if (!ok) {
-              hitVboCap = true;
-              break;
-            }
-          }
-
-          let safety = 0;
-          while (pipe.t >= 1.0 && safety < 4) {
-            safety++;
-            const curDur = pipe.kind === "start" || pipe.kind === "end" ? 0.5 : 1.0;
-            const excessDist = (pipe.t - 1.0) * curDur;
-            const res = advancePipeStep(pipe);
-            if (res.vboFull) {
-              hitVboCap = true;
-              break;
-            }
-            if (res.done) {
-              sim.pipes.splice(i, 1);
-              if (sim.totalSegments < sim.maxSegments) {
-                spawnPipe();
+        if (sim.pipes.length === 0) {
+          if (isCycleComplete(sim, false)) {
+            sim.phase = "pause";
+            sim.phaseTimer = 1.5;
+          } else {
+            sim.spawnCooldown -= dt;
+            if (sim.spawnCooldown <= 0) {
+              if (!spawnPipe()) {
+                sim.phase = "pause";
+                sim.phaseTimer = 1.5;
               }
-              break;
             }
-            const nextDur = pipe.kind === "start" || pipe.kind === "end" ? 0.5 : 1.0;
-            pipe.t = excessDist / nextDur;
           }
-          if (hitVboCap) break;
-        }
+        } else {
+          for (let i = sim.pipes.length - 1; i >= 0; i--) {
+            const pipe = sim.pipes[i];
+            const stepDur = pipe.kind === "start" || pipe.kind === "end" ? 0.5 : 1.0;
+            pipe.t += (pipe.speed * dt) / stepDur;
 
-        while (
-          !hitVboCap &&
-          sim.pipes.length < targetPipes &&
-          sim.totalSegments < sim.maxSegments
-        ) {
-          if (!spawnPipe()) break;
-        }
+            if (
+              (pipe.kind === "ball" || pipe.kind === "teapot") &&
+              !pipe.midCommitted &&
+              pipe.t >= 0.5
+            ) {
+              if (!commitMidJoint(pipe)) {
+                hitVboCap = true;
+                break;
+              }
+            }
 
-        if (
-          hitVboCap ||
-          (sim.totalSegments >= sim.maxSegments && sim.pipes.length === 0) ||
-          sim.pipes.length === 0
-        ) {
-          sim.phase = "pause";
-          sim.phaseTimer = 1.0; // Pause 1.0s to admire sculpture
+            let safety = 0;
+            let pipeDone = false;
+            while (pipe.t >= 1.0 && safety < 6) {
+              safety++;
+              const curDur = pipe.kind === "start" || pipe.kind === "end" ? 0.5 : 1.0;
+              const excessDist = (pipe.t - 1.0) * curDur;
+              const res = advancePipeStep(pipe);
+              if (res.vboFull) {
+                hitVboCap = true;
+                break;
+              }
+              if (res.done) {
+                sim.pipes.splice(i, 1);
+                sim.completedPipes++;
+                sim.spawnCooldown = 0.08;
+                pipeDone = true;
+                break;
+              }
+              const nextDur = pipe.kind === "start" || pipe.kind === "end" ? 0.5 : 1.0;
+              pipe.t = excessDist / nextDur;
+            }
+            if (hitVboCap) break;
+
+            if (
+              !pipeDone &&
+              (pipe.kind === "ball" || pipe.kind === "teapot") &&
+              !pipe.midCommitted &&
+              pipe.t >= 0.5
+            ) {
+              if (!commitMidJoint(pipe)) {
+                hitVboCap = true;
+                break;
+              }
+            }
+          }
+
+          if (hitVboCap || (sim.pipes.length === 0 && isCycleComplete(sim, false))) {
+            sim.pipes = [];
+            sim.phase = "pause";
+            sim.phaseTimer = 1.5; // Admire the packed pipe jungle for 1.5s
+          }
         }
       } else if (sim.phase === "pause") {
         sim.phaseTimer -= dt;
@@ -1516,13 +1587,13 @@
           sim.phaseTimer = 0;
         }
       } else if (sim.phase === "wipe") {
-        sim.phaseTimer += dt / 0.72; // Crisp 0.72s Venetian Blinds / Vertical Curtain wipe
+        sim.phaseTimer += dt / 0.45; // Crisp 0.45s fade cleanly to pure #000000
         if (sim.phaseTimer >= 1.0) {
           resetSculpture(cssW, cssH);
         }
       }
 
-      // Build Dynamic VBO for all currently growing pipe heads
+      // Build Dynamic VBO for the currently growing pipe head
       dynVertCount = 0;
       dynIdxCount = 0;
       if (sim.phase === "build") {
@@ -1575,7 +1646,7 @@
           } else if (pipe.kind === "ball" || pipe.kind === "teapot") {
             if (!pipe.midCommitted) {
               const b = DIR_BASES[pipe.dirIn];
-              const len = Math.max(0.02, t * 1.0); // t goes 0..0.5 -> len 0..0.5
+              const len = Math.max(0.02, Math.min(0.5, t));
               pushDynamicMesh(
                 UNIT_CYLINDER,
                 eIn,
@@ -1592,7 +1663,7 @@
               );
             } else {
               const b = DIR_BASES[pipe.dirOut];
-              const len = Math.max(0.02, (t - 0.5) * 1.0); // t goes 0.5..1 -> len 0..0.5
+              const len = Math.max(0.02, t - 0.5);
               pushDynamicMesh(
                 UNIT_CYLINDER,
                 worldP,
@@ -1644,16 +1715,10 @@
         );
       }
 
-      // Compute camera matrices
-      const cosEl = Math.cos(sim.camElevation);
-      const camPos = [
-        Math.sin(sim.camAzimuth) * cosEl * sim.camDist,
-        Math.sin(sim.camElevation) * sim.camDist,
-        Math.cos(sim.camAzimuth) * cosEl * sim.camDist,
-      ];
-      mat4Perspective(projMat, (46 * Math.PI) / 180, aspect, 0.5, 95.0);
-      mat4LookAt(viewMat, camPos, [0, 0, 0], [0, 1, 0]);
-      mat4Multiply(viewProjMat, projMat, viewMat);
+      // Compute wide-angle straight-on camera matrices (with subtle yaw, pitch, roll)
+      const cam = computeCameraBasis(sim);
+      mat4Perspective(projMat, (PIPE_FOV_DEG * Math.PI) / 180, aspect, PIPE_NEAR, PIPE_FAR);
+      mat4LookAt(viewMat, cam.camPos, [0, 0, 0], cam.up);
 
       // Clear to pure OLED #000000
       gl.disable(gl.SCISSOR_TEST);
@@ -1661,14 +1726,18 @@
       gl.clearColor(0.0, 0.0, 0.0, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
+      const halfZ = (sim.gz - 1) * 0.5;
+      const fade =
+        sim.phase === "wipe"
+          ? Math.max(0.0, 1.0 - Math.min(1.0, sim.phaseTimer))
+          : 1.0;
+
       gl.useProgram(program);
-      gl.uniformMatrix4fv(loc.uViewProj, false, viewProjMat);
-      gl.uniform3f(loc.uCamPos, camPos[0], camPos[1], camPos[2]);
-      gl.uniform1f(loc.uFogStart, sim.camDist + 1.5);
-      gl.uniform1f(
-        loc.uFogEnd,
-        sim.camDist + Math.max(sim.gx, sim.gy, sim.gz) * 1.45
-      );
+      gl.uniformMatrix4fv(loc.uProjMat, false, projMat);
+      gl.uniformMatrix4fv(loc.uViewMat, false, viewMat);
+      gl.uniform1f(loc.uDepthNear, Math.max(0.5, sim.camDist - halfZ));
+      gl.uniform1f(loc.uDepthFar, sim.camDist + halfZ);
+      gl.uniform1f(loc.uFade, fade);
 
       // Draw Call 1: Entire static pipe sculpture
       if (staticIdxCount > 0) {
@@ -1676,47 +1745,10 @@
         gl.drawElements(gl.TRIANGLES, staticIdxCount, gl.UNSIGNED_SHORT, 0);
       }
 
-      // Draw Call 2: All 2-3 actively growing pipe heads
+      // Draw Call 2: Actively growing pipe head
       if (dynIdxCount > 0) {
         bindAttribs(dynVBO, dynIBO);
         gl.drawElements(gl.TRIANGLES, dynIdxCount, gl.UNSIGNED_SHORT, 0);
-      }
-
-      // Crisp Venetian Blinds / Vertical Curtain wipe to pure #000000 (zero OLED ghosting)
-      if (sim.phase === "wipe") {
-        const p = Math.min(1.0, Math.max(0.0, sim.phaseTimer));
-        const pw = glCanvas.width;
-        const ph = glCanvas.height;
-        gl.enable(gl.SCISSOR_TEST);
-        gl.clearColor(0.0, 0.0, 0.0, 1.0);
-
-        if (sim.wipeStyle === 0) {
-          // Vertical Venetian Blinds
-          const slats = 12;
-          const slatW = Math.ceil(pw / slats);
-          const wipeW = Math.ceil(slatW * p);
-          for (let s = 0; s < slats; s++) {
-            gl.scissor(s * slatW, 0, wipeW, ph);
-            gl.clear(gl.COLOR_BUFFER_BIT);
-          }
-        } else if (sim.wipeStyle === 1) {
-          // Horizontal Venetian Blinds
-          const slats = 10;
-          const slatH = Math.ceil(ph / slats);
-          const wipeH = Math.ceil(slatH * p);
-          for (let s = 0; s < slats; s++) {
-            gl.scissor(0, s * slatH, pw, wipeH);
-            gl.clear(gl.COLOR_BUFFER_BIT);
-          }
-        } else {
-          // Vertical Curtain closing cleanly from both edges
-          const curtainW = Math.ceil(pw * 0.5 * p);
-          gl.scissor(0, 0, curtainW, ph);
-          gl.clear(gl.COLOR_BUFFER_BIT);
-          gl.scissor(pw - curtainW, 0, curtainW, ph);
-          gl.clear(gl.COLOR_BUFFER_BIT);
-        }
-        gl.disable(gl.SCISSOR_TEST);
       }
 
       return true;
@@ -1756,10 +1788,10 @@
       const ry = wy - camPos[1];
       const rz = wz - camPos[2];
       const cz = rx * forward[0] + ry * forward[1] + rz * forward[2];
-      if (cz <= 0.6) return null;
+      if (cz <= PIPE_NEAR) return null;
       const cx = rx * right[0] + ry * right[1] + rz * right[2];
       const cy = rx * up[0] + ry * up[1] + rz * up[2];
-      const focal = cssH / (2 * Math.tan((46 * Math.PI) / 360));
+      const focal = cssH / (2 * Math.tan((PIPE_FOV_DEG * Math.PI) / 360));
       const scale = focal / cz;
       return {
         x: cssW * 0.5 + cx * scale,
@@ -1771,81 +1803,69 @@
     }
 
     function spawnPipe() {
-      for (let tries = 0; tries < 90; tries++) {
-        const x = Math.floor(Math.random() * sim.gx);
-        const y = Math.floor(Math.random() * sim.gy);
-        const z = Math.floor(Math.random() * sim.gz);
-        if (sim.grid[gridIndex(sim, x, y, z)]) continue;
-        const pos = [x, y, z];
-        const neighbors = getFreeNeighbors(sim, pos);
-        if (!neighbors.length) continue;
-        const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
-        sim.grid[gridIndex(sim, x, y, z)] = 1;
-        sim.grid[gridIndex(sim, pick.pos[0], pick.pos[1], pick.pos[2])] = 1;
-        sim.usedCells += 2;
+      const spawn = pickPipeSpawnCell(sim);
+      if (!spawn) return null;
+      const { pos, pick } = spawn;
 
-        const app = pickPipeAppearance(sim.pipes);
-        const pipe = {
-          cell: pos,
-          nextCell: pick.pos,
-          dirIn: pick.dir,
-          dirOut: pick.dir,
-          kind: "start",
-          t: 0,
-          midCommitted: false,
-          speed: 6.6 + Math.random() * 0.9,
-          rgb: app.rgb,
-          texMode: app.texMode,
-          hex: app.hex,
-          paletteIdx: app.paletteIdx,
-        };
-        items.push({
-          type: "sphere",
-          p: cellToWorld(sim, x, y, z),
-          rad: R_END_CAP,
-          hex: pipe.hex,
-        });
-        sim.pipes.push(pipe);
-        return pipe;
+      const app = pickPipeAppearance(sim);
+      const pipe = {
+        cell: pos,
+        nextCell: pick.pos,
+        dirIn: pick.dir,
+        dirOut: pick.dir,
+        kind: "start",
+        t: 0,
+        midCommitted: false,
+        speed: 16.0 + Math.random() * 1.0,
+        segments: 0,
+        maxPipeSegments: 45 + Math.floor(Math.random() * 31),
+        rgb: app.rgb,
+        texMode: app.texMode,
+        hex: app.hex,
+        paletteIdx: app.paletteIdx,
+      };
+      items.push({
+        type: "sphere",
+        p: cellToWorld(sim, pos[0], pos[1], pos[2]),
+        rad: R_END_CAP,
+        hex: pipe.hex,
+      });
+      sim.pipes.push(pipe);
+      return pipe;
+    }
+
+    function commitMidJoint2D(pipe) {
+      const wp = cellToWorld(sim, pipe.cell[0], pipe.cell[1], pipe.cell[2]);
+      const dIn = DIRS[pipe.dirIn];
+      const eIn = [wp[0] - dIn[0] * 0.5, wp[1] - dIn[1] * 0.5, wp[2] - dIn[2] * 0.5];
+      items.push({ type: "tube", a: eIn, b: wp, hex: pipe.hex, candy: pipe.texMode === 1.0 });
+      if (pipe.kind === "teapot") {
+        // Exact same solid glossy color as its pipe (authentic Win98 Easter egg)
+        items.push({ type: "teapot", p: wp, rad: 0.50, hex: pipe.hex });
+      } else {
+        items.push({ type: "sphere", p: wp, rad: R_BALL_JOINT, hex: pipe.hex });
       }
-      return null;
+      pipe.midCommitted = true;
     }
 
     function resetSculpture(cssW, cssH) {
-      const portrait = cssH > cssW;
-      sim.gx = portrait ? 10 : 16;
-      sim.gy = portrait ? 15 : 12;
-      sim.gz = portrait ? 10 : 16;
-      const totalCells = sim.gx * sim.gy * sim.gz;
-      sim.grid = new Uint8Array(totalCells);
-      sim.usedCells = 0;
-      sim.totalSegments = 0;
-      sim.maxSegments = Math.min(320, Math.round(totalCells * 0.22));
-      sim.pipes = [];
-      sim.phase = "build";
-      sim.phaseTimer = 0;
-      sim.wipeStyle = (sim.wipeStyle + 1) % 3;
-      sim.camAzimuth = Math.random() * Math.PI * 2;
-      sim.camElevation = (Math.random() < 0.5 ? 1 : -1) * (0.22 + Math.random() * 0.28);
-      sim.camBaseScale = 0.95 + Math.random() * 0.14;
-      sim.camDist = computeCameraDistance(sim, cssW / Math.max(1, cssH));
+      initPipeCycleState(sim, cssW, cssH);
       items = [];
-      const concurrent = portrait ? 2 : 3;
-      for (let i = 0; i < concurrent; i++) spawnPipe();
+      spawnPipe();
     }
 
     function drawSphere2D(ctx, pt, radFactor, hex, isTeapot) {
       const r = Math.max(3, pt.r * radFactor);
       const g = ctx.createRadialGradient(
         pt.x - r * 0.34,
-        pt.y - r * 0.34,
-        r * 0.08,
+        pt.y - r * 0.38,
+        r * 0.06,
         pt.x,
         pt.y,
         r
       );
       g.addColorStop(0, "#ffffff");
-      g.addColorStop(0.28, hex[0]);
+      g.addColorStop(0.26, hex[0]);
       g.addColorStop(0.68, hex[1]);
       g.addColorStop(1, hex[2]);
       ctx.fillStyle = g;
@@ -1854,22 +1874,26 @@
       ctx.fill();
 
       if (isTeapot) {
-        // Spout, handle & lid knob silhouette for 2D fallback teapot
+        // Spout, handle & lid knob silhouette in exact pipe color for 2D fallback teapot
         ctx.strokeStyle = hex[0];
-        ctx.lineWidth = Math.max(2, r * 0.28);
+        ctx.lineWidth = Math.max(2, r * 0.30);
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(pt.x + r * 0.72, pt.y + r * 0.12);
-        ctx.quadraticCurveTo(pt.x + r * 1.45, pt.y - r * 0.15, pt.x + r * 1.55, pt.y - r * 0.62);
+        ctx.quadraticCurveTo(pt.x + r * 1.48, pt.y - r * 0.16, pt.x + r * 1.58, pt.y - r * 0.64);
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(pt.x - r * 0.95, pt.y, r * 0.48, Math.PI * 0.45, Math.PI * 1.55);
+        ctx.arc(pt.x - r * 0.96, pt.y, r * 0.50, Math.PI * 0.45, Math.PI * 1.55);
         ctx.stroke();
 
+        ctx.fillStyle = hex[0];
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y - r * 1.04, r * 0.25, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y - r * 1.02, r * 0.22, 0, Math.PI * 2);
+        ctx.arc(pt.x - r * 0.06, pt.y - r * 1.08, r * 0.10, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -1879,8 +1903,13 @@
       const dy = p2.y - p1.y;
       const len = Math.hypot(dx, dy);
       if (len < 0.4) return;
-      const nx = -dy / len;
-      const ny = dx / len;
+      let nx = -dy / len;
+      let ny = dx / len;
+      // Align highlight normal consistently with top-left eye-space GL_LIGHT0
+      if (nx * -0.35 + ny * -0.58 < 0) {
+        nx = -nx;
+        ny = -ny;
+      }
       const r = (p1.r + p2.r) * 0.5;
       const g = ctx.createLinearGradient(
         p1.x - nx * r,
@@ -1890,10 +1919,10 @@
       );
       g.addColorStop(0, hex[2]);
       g.addColorStop(0.28, hex[1]);
-      g.addColorStop(0.48, hex[0]);
-      g.addColorStop(0.60, "#ffffff");
-      g.addColorStop(0.80, hex[1]);
-      g.addColorStop(1, hex[2]);
+      g.addColorStop(0.56, hex[0]);
+      g.addColorStop(0.72, "#ffffff");
+      g.addColorStop(0.86, hex[0]);
+      g.addColorStop(1, hex[1]);
       ctx.strokeStyle = g;
       ctx.lineWidth = r * 2;
       ctx.lineCap = "round";
@@ -1921,79 +1950,119 @@
       sim.camDist = computeCameraDistance(sim, aspect);
 
       if (sim.phase === "build") {
-        const targetPipes = cssH > cssW ? 2 : 3;
-        for (let i = sim.pipes.length - 1; i >= 0; i--) {
-          const pipe = sim.pipes[i];
-          const stepDur = pipe.kind === "start" || pipe.kind === "end" ? 0.5 : 1.0;
-          pipe.t += (pipe.speed * dt) / stepDur;
-          while (pipe.t >= 1.0) {
-            pipe.t -= 1.0;
-            const wp = cellToWorld(sim, pipe.cell[0], pipe.cell[1], pipe.cell[2]);
-            const dIn = DIRS[pipe.dirIn];
-            const dOut = DIRS[pipe.dirOut];
-            const eIn = [wp[0] - dIn[0] * 0.5, wp[1] - dIn[1] * 0.5, wp[2] - dIn[2] * 0.5];
-            const eOut = [wp[0] + dOut[0] * 0.5, wp[1] + dOut[1] * 0.5, wp[2] + dOut[2] * 0.5];
-
-            if (pipe.kind === "start") {
-              items.push({ type: "tube", a: wp, b: eOut, hex: pipe.hex, candy: pipe.texMode === 1.0 });
-            } else if (pipe.kind === "straight") {
-              items.push({ type: "tube", a: eIn, b: eOut, hex: pipe.hex, candy: pipe.texMode === 1.0 });
-            } else if (pipe.kind === "end") {
-              items.push({ type: "tube", a: eIn, b: wp, hex: pipe.hex, candy: pipe.texMode === 1.0 });
-              items.push({ type: "sphere", p: wp, rad: R_END_CAP, hex: pipe.hex });
-              sim.totalSegments++;
-              sim.pipes.splice(i, 1);
-              if (sim.totalSegments < sim.maxSegments) spawnPipe();
-              break;
-            } else {
-              items.push({ type: "tube", a: eIn, b: wp, hex: pipe.hex, candy: pipe.texMode === 1.0 });
-              if (pipe.kind === "teapot") {
-                const app = pickTeapotAppearance(pipe);
-                items.push({ type: "teapot", p: wp, rad: 0.44, hex: app.hex });
-              } else {
-                items.push({
-                  type: "sphere",
-                  p: wp,
-                  rad: pipe.kind === "ball" ? R_BALL_JOINT : R_PIPE * 1.02,
-                  hex: pipe.hex,
-                });
+        if (sim.pipes.length === 0) {
+          if (isCycleComplete(sim, false)) {
+            sim.phase = "pause";
+            sim.phaseTimer = 1.5;
+          } else {
+            sim.spawnCooldown -= dt;
+            if (sim.spawnCooldown <= 0) {
+              if (!spawnPipe()) {
+                sim.phase = "pause";
+                sim.phaseTimer = 1.5;
               }
-              items.push({ type: "tube", a: wp, b: eOut, hex: pipe.hex, candy: pipe.texMode === 1.0 });
-            }
-            sim.totalSegments++;
-
-            pipe.cell = pipe.nextCell;
-            pipe.dirIn = pipe.dirOut;
-            const neighbors = getFreeNeighbors(sim, pipe.cell);
-            if (!neighbors.length || sim.totalSegments >= sim.maxSegments) {
-              pipe.kind = "end";
-              pipe.nextCell = null;
-            } else {
-              const straight = neighbors.find((n) => n.dir === pipe.dirIn);
-              let pick;
-              if (sim.forceTeapot && neighbors.some((n) => n.dir !== pipe.dirIn)) {
-                const turns = neighbors.filter((n) => n.dir !== pipe.dirIn);
-                pick = turns[Math.floor(Math.random() * turns.length)];
-              } else if (straight && Math.random() < 0.64) {
-                pick = straight;
-              } else {
-                pick = neighbors[Math.floor(Math.random() * neighbors.length)];
-              }
-              pipe.dirOut = pick.dir;
-              pipe.nextCell = pick.pos;
-              sim.grid[gridIndex(sim, pick.pos[0], pick.pos[1], pick.pos[2])] = 1;
-              sim.usedCells++;
-              pipe.kind = pipe.dirOut === pipe.dirIn ? "straight" : pickTurnJoint(sim);
             }
           }
-        }
+        } else {
+          for (let i = sim.pipes.length - 1; i >= 0; i--) {
+            const pipe = sim.pipes[i];
+            const stepDur = pipe.kind === "start" || pipe.kind === "end" ? 0.5 : 1.0;
+            pipe.t += (pipe.speed * dt) / stepDur;
 
-        while (sim.pipes.length < targetPipes && sim.totalSegments < sim.maxSegments) {
-          if (!spawnPipe()) break;
-        }
-        if (sim.pipes.length === 0) {
-          sim.phase = "pause";
-          sim.phaseTimer = 1.0;
+            if (
+              (pipe.kind === "ball" || pipe.kind === "teapot") &&
+              !pipe.midCommitted &&
+              pipe.t >= 0.5
+            ) {
+              commitMidJoint2D(pipe);
+            }
+
+            let safety = 0;
+            let pipeDone = false;
+            while (pipe.t >= 1.0 && safety < 6) {
+              safety++;
+              const curDur = pipe.kind === "start" || pipe.kind === "end" ? 0.5 : 1.0;
+              const excessDist = (pipe.t - 1.0) * curDur;
+              const wp = cellToWorld(sim, pipe.cell[0], pipe.cell[1], pipe.cell[2]);
+              const dIn = DIRS[pipe.dirIn];
+              const dOut = DIRS[pipe.dirOut];
+              const eIn = [wp[0] - dIn[0] * 0.5, wp[1] - dIn[1] * 0.5, wp[2] - dIn[2] * 0.5];
+              const eOut = [wp[0] + dOut[0] * 0.5, wp[1] + dOut[1] * 0.5, wp[2] + dOut[2] * 0.5];
+
+              if (pipe.kind === "start") {
+                items.push({ type: "tube", a: wp, b: eOut, hex: pipe.hex, candy: pipe.texMode === 1.0 });
+              } else if (pipe.kind === "straight") {
+                items.push({ type: "tube", a: eIn, b: eOut, hex: pipe.hex, candy: pipe.texMode === 1.0 });
+              } else if (pipe.kind === "end") {
+                items.push({ type: "tube", a: eIn, b: wp, hex: pipe.hex, candy: pipe.texMode === 1.0 });
+                items.push({ type: "sphere", p: wp, rad: R_END_CAP, hex: pipe.hex });
+                pipe.segments++;
+                sim.totalSegments++;
+                sim.pipes.splice(i, 1);
+                sim.completedPipes++;
+                sim.spawnCooldown = 0.08;
+                pipeDone = true;
+                break;
+              } else if (pipe.kind === "ball" || pipe.kind === "teapot") {
+                if (!pipe.midCommitted) {
+                  commitMidJoint2D(pipe);
+                }
+                items.push({ type: "tube", a: wp, b: eOut, hex: pipe.hex, candy: pipe.texMode === 1.0 });
+              } else {
+                // Smooth 90° elbow corner
+                items.push({ type: "tube", a: eIn, b: wp, hex: pipe.hex, candy: pipe.texMode === 1.0 });
+                items.push({ type: "sphere", p: wp, rad: R_PIPE * 1.02, hex: pipe.hex });
+                items.push({ type: "tube", a: wp, b: eOut, hex: pipe.hex, candy: pipe.texMode === 1.0 });
+              }
+              pipe.segments++;
+              sim.totalSegments++;
+
+              pipe.cell = pipe.nextCell;
+              pipe.dirIn = pipe.dirOut;
+              pipe.midCommitted = false;
+              const neighbors = getFreeNeighbors(sim, pipe.cell);
+              if (
+                !neighbors.length ||
+                pipe.segments >= pipe.maxPipeSegments ||
+                sim.totalSegments >= sim.maxSegments
+              ) {
+                pipe.kind = "end";
+                pipe.nextCell = null;
+              } else {
+                const straight = neighbors.find((n) => n.dir === pipe.dirIn);
+                let pick;
+                if (sim.forceTeapot && neighbors.some((n) => n.dir !== pipe.dirIn)) {
+                  const turns = neighbors.filter((n) => n.dir !== pipe.dirIn);
+                  pick = turns[Math.floor(Math.random() * turns.length)];
+                } else if (straight && Math.random() < 0.56) {
+                  pick = straight;
+                } else {
+                  pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+                }
+                pipe.dirOut = pick.dir;
+                pipe.nextCell = pick.pos;
+                sim.grid[gridIndex(sim, pick.pos[0], pick.pos[1], pick.pos[2])] = 1;
+                sim.usedCells++;
+                pipe.kind = pipe.dirOut === pipe.dirIn ? "straight" : pickTurnJoint(sim);
+              }
+              const nextDur = pipe.kind === "start" || pipe.kind === "end" ? 0.5 : 1.0;
+              pipe.t = excessDist / nextDur;
+            }
+
+            if (
+              !pipeDone &&
+              (pipe.kind === "ball" || pipe.kind === "teapot") &&
+              !pipe.midCommitted &&
+              pipe.t >= 0.5
+            ) {
+              commitMidJoint2D(pipe);
+            }
+          }
+
+          if (sim.pipes.length === 0 && isCycleComplete(sim, false)) {
+            sim.phase = "pause";
+            sim.phaseTimer = 1.5;
+          }
         }
       } else if (sim.phase === "pause") {
         sim.phaseTimer -= dt;
@@ -2002,7 +2071,7 @@
           sim.phaseTimer = 0;
         }
       } else if (sim.phase === "wipe") {
-        sim.phaseTimer += dt / 0.72;
+        sim.phaseTimer += dt / 0.45; // Crisp 0.45s fade cleanly to pure #000000
         if (sim.phaseTimer >= 1.0) {
           resetSculpture(cssW, cssH);
         }
@@ -2012,19 +2081,8 @@
       ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, cssW, cssH);
 
-      // Camera basis
-      const cosEl = Math.cos(sim.camElevation);
-      const camPos = [
-        Math.sin(sim.camAzimuth) * cosEl * sim.camDist,
-        Math.sin(sim.camElevation) * sim.camDist,
-        Math.cos(sim.camAzimuth) * cosEl * sim.camDist,
-      ];
-      const fLen = Math.hypot(camPos[0], camPos[1], camPos[2]) || 1;
-      const forward = [-camPos[0] / fLen, -camPos[1] / fLen, -camPos[2] / fLen];
-      const rightRaw = cross3(forward, [0, 1, 0]);
-      const rLen = Math.hypot(rightRaw[0], rightRaw[1], rightRaw[2]) || 1;
-      const right = [rightRaw[0] / rLen, rightRaw[1] / rLen, rightRaw[2] / rLen];
-      const up = cross3(right, forward);
+      // Shared straight-on wide-angle camera basis (yaw, elevation, roll)
+      const { camPos, right, up, forward } = computeCameraBasis(sim);
 
       // Collect committed + active dynamic segments and Z-sort back-to-front
       const drawList = [];
@@ -2068,8 +2126,16 @@
           } else if (pipe.kind === "end") {
             const len = 0.5 * t;
             segsToDraw.push([eIn, [eIn[0] + dIn[0] * len, eIn[1] + dIn[1] * len, eIn[2] + dIn[2] * len]]);
+          } else if (pipe.kind === "ball" || pipe.kind === "teapot") {
+            if (!pipe.midCommitted) {
+              const len1 = Math.min(0.5, t);
+              segsToDraw.push([eIn, [eIn[0] + dIn[0] * len1, eIn[1] + dIn[1] * len1, eIn[2] + dIn[2] * len1]]);
+            } else {
+              const len2 = Math.max(0.02, t - 0.5);
+              segsToDraw.push([wp, [wp[0] + dOut[0] * len2, wp[1] + dOut[1] * len2, wp[2] + dOut[2] * len2]]);
+            }
           } else {
-            // Turn cell: first half grows eIn -> wp, second half grows wp -> eOut
+            // Elbow cell: first half grows eIn -> wp, second half grows wp -> eOut
             const len1 = Math.min(0.5, t);
             segsToDraw.push([eIn, [eIn[0] + dIn[0] * len1, eIn[1] + dIn[1] * len1, eIn[2] + dIn[2] * len1]]);
             if (t > 0.5) {
@@ -2125,25 +2191,11 @@
         }
       }
 
-      // Crisp Venetian Blinds / Vertical Curtain wipe to pure #000000
+      // Crisp 0.45s fade cleanly to pure #000000
       if (sim.phase === "wipe") {
         const p = Math.min(1.0, Math.max(0.0, sim.phaseTimer));
-        ctx.fillStyle = "#000000";
-        if (sim.wipeStyle === 0) {
-          const slats = 12;
-          const slatW = Math.ceil(cssW / slats);
-          const wipeW = Math.ceil(slatW * p);
-          for (let s = 0; s < slats; s++) ctx.fillRect(s * slatW, 0, wipeW, cssH);
-        } else if (sim.wipeStyle === 1) {
-          const slats = 10;
-          const slatH = Math.ceil(cssH / slats);
-          const wipeH = Math.ceil(slatH * p);
-          for (let s = 0; s < slats; s++) ctx.fillRect(0, s * slatH, cssW, wipeH);
-        } else {
-          const cw = Math.ceil(cssW * 0.5 * p);
-          ctx.fillRect(0, 0, cw, cssH);
-          ctx.fillRect(cssW - cw, 0, cw, cssH);
-        }
+        ctx.fillStyle = p >= 0.98 ? "#000000" : `rgba(0, 0, 0, ${p.toFixed(3)})`;
+        ctx.fillRect(0, 0, cssW, cssH);
       }
     }
 
@@ -2734,7 +2786,7 @@
     clearTimeout(hintTimer);
     hintTimer = setTimeout(() => {
       if (active) {
-        target.style.opacity = "0.28";
+        target.style.opacity = "0";
       }
     }, HINT_FADE_DELAY_MS);
   }
@@ -2754,7 +2806,7 @@
     } else if (isTouchViewport()) {
       hintEl.textContent = `[${idx + 1}/${MODES.length}] ${modeTitle} · Swipe · Double-tap to wake`;
     } else if (currentMode === "pipes") {
-      hintEl.textContent = `[${idx + 1}/${MODES.length}] ${modeTitle} · Space/1-5 Mode · T Teapot · J Joint · C Orbit · Esc Wake`;
+      hintEl.textContent = `[${idx + 1}/${MODES.length}] ${modeTitle} · Space/1-5 Mode · T Teapot · J Joint · X Candy · C Orbit · Esc Wake`;
     } else {
       hintEl.textContent = `[${idx + 1}/${MODES.length}] ${modeTitle} · Space or 1-5 to switch · Move mouse or Esc to wake`;
     }
@@ -3132,7 +3184,7 @@
       const bsod = document.getElementById("bsod-overlay");
       if (bsod && !bsod.hidden) return;
 
-      // Ignore standalone modifier presses so Shift+T / Shift+J / Shift+C work cleanly
+      // Ignore standalone modifier presses so Shift+T / Shift+J / Shift+C / Shift+X work cleanly
       if (
         e.key === "Shift" ||
         e.key === "Control" ||
@@ -3159,6 +3211,11 @@
         pipeSim.jointStyleIdx = (pipeSim.jointStyleIdx + 1) % JOINT_STYLES.length;
         if (currentMode === "pipes") {
           updateHint(`Joints: ${JOINT_STYLES[pipeSim.jointStyleIdx].label}`);
+        }
+      } else if (e.key === "x" || e.key === "X") {
+        pipeSim.candyMode = !pipeSim.candyMode;
+        if (currentMode === "pipes") {
+          updateHint(`Candy Cane: ${pipeSim.candyMode ? "ON (next pipe)" : "OFF (solid glossy)"}`);
         }
       } else if (e.key === "c" || e.key === "C") {
         pipeSim.orbitEnabled = !pipeSim.orbitEnabled;

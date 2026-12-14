@@ -7,12 +7,12 @@ The personal homepage and interactive Windows 98 digital desktop of Daniel Baard
 ## Features
 
 - **Custom 16-Color VGA Pixel-Art Icon Set**: 37 inline crisp-edge pixel SVG icons across title bars, taskbar, Explorer, Start Menu, and apps
-- **Tabbed `ReadMe.txt` Profile**: Overview, Homelab & Hosting (with hardware scale bars), Rig & Audio (Win98 Device Manager tree), and Gaming & SMP with URL hash deep-links (`#homelab`, `#rig`, `#gaming`)
-- **Explorer with Win98 Network Places Details View**: 1-tap category filters, live search (`/` to focus, `Esc` to clear), 1-click `connect.bardsen.org` IP copy, verified social/gaming/project links (including live `Danyul#11965` Overwatch 2 stats), and CORS-verified live telemetry (Bardsen SMP, Discord community, Twitch ON AIR, Overwatch 2 rank, GitHub build number)
+- **Single-Page `ReadMe.txt` Profile**: Compact high-density overview with bio, English Pokémon TCG, Workstation & Audio specs (`RX 9070 XT`, `27" Odyssey OLED G6 360 Hz` + `24" onn. 180 Hz`, `MOTU M2 + SM7B + FiiO FH3`), Bardsen Hosting (Debian Linux), Gaming, and live Bardsen SMP card on one page
+- **Explorer with 3-Card Win98 Network Places Strip**: 1-tap category filters, live search (`/` to focus, `Esc` to clear), 3 pinned Network Places cards (`Bardsen Hosting`, live `Bardsen SMP` + 1-click Copy IP, live `Discord`), and verified links including live `Danyul#11965` Overwatch 2 stats
 - **Living Win98 System Tray, Locked 98 Setup Grid & Ephemeral CRT Mode**: blinking twin-monitor 56K modem status popover, Sound Blaster 16 Web Audio SFX toggle (resets to muted on refresh), text-safe Trinitron CRT mode (resets to ON on refresh), authentic Award BIOS POST + Win98 Cloud Boot `Restart Desktop` sequence, and interactive Norway / US East / Local dual-timezone clock + mini calendar
-- **`Bardsen-DOS` (`cmd.exe`) & Recoverable BSOD**: interactive terminal (`help`, `neofetch`, `idrac`, `docker ps`, `ping smp`, `ow`, `reboot`, `matrix`, `bsod`) plus a standalone GitHub Pages Win98 BSOD `404.html`
-- **`PackRipper98.exe` v2**: Support-to-Rip booster pack simulator with 1 free daily pack + 10 Daniel-benefiting coin quests, 3 booster sets, tactile stacked slow-peel reveals, BGS-98 slab grading, 1-click `<canvas>` PNG Pull Slab export, and a `localStorage` Binder
-- **Widescreen 3-Zone Desktop & WebGL1 OpenGL 3D Pipes Screensaver**: full-bleed widescreen layout (`<= 2480px`) with always-visible left Win98 desktop icons, zero-highlight Pointer drag-scrolling across all windows, and a `dt`-normalized 5-mode screensaver led by true WebGL1 **3D Pipes** (curved elbows, ball joints, Candy Cane pipes, rare Utah Teapot Easter egg) + Flying Windows, Mystify, 3D Starfield, and Bardsen 98 Bounce
+- **`Bardsen-DOS` (`cmd.exe`) & Recoverable BSOD**: interactive terminal (`help`, `neofetch`, `hosting`, `docker ps`, `ping smp`, `ow`, `reboot`, `matrix`, `bsod`) plus a standalone GitHub Pages Win98 BSOD `404.html`
+- **`PackRipper98.exe`**: Simple 3-tab English booster pack simulator (`Base Set '98` free daily/100 BC & `1st Edition Holo` 200 BC), 1-click support quests to earn Bardsen Coins, 5-card flip reveal, PNG pull export, and 16-card English binder
+- **Widescreen 3-Zone Desktop & Authentic Win98 OpenGL 3D Pipes**: full-bleed widescreen layout (`<= 2480px`) with always-visible left Win98 desktop icons, zero-highlight Pointer drag-scrolling across all windows, and a `dt`-normalized 5-mode screensaver led by true WebGL1 **3D Pipes** (straight-on full-screen perspective, chunky solid glossy pipes, sequential single-pipe growth, rare matching-color Utah Teapot) + Flying Windows, Mystify, 3D Starfield, and Bardsen 98 Bounce
 - **Mobile Single-Window Focus Shell**: thumb-friendly 38px taskbar, 16px anti-zoom inputs, and zero nested scroll traps on screens `<= 960px`
 - **PWA & SEO Ready**: custom `1200×630` Win98 OpenGraph card (`og-card.png`), `site.webmanifest`, `robots.txt`, `sitemap.xml`, preloaded `.woff2` fonts, and optimized `360×360` WebP avatars
 
@@ -24,7 +24,7 @@ The personal homepage and interactive Windows 98 digital desktop of Daniel Baard
 ├── desktop.css               # Bardsen 98 SE widescreen layout, CRT, boot splash & mobile shell
 ├── app.js                    # Window manager, reboot POST/splash, telemetry, Web Audio, DOS, drag-scroll
 ├── screensaver.js            # WebGL1 OpenGL 3D Pipes + dt-scaled 5-mode Win98 screensaver
-├── packripper.js             # PackRipper98 v2: Support-to-Rip quests, 3 sets, slow-peel & BGS-98 slabs
+├── packripper.js             # PackRipper98: simple 3-tab English packs, support quests & 16-card binder
 ├── 98.css                    # Windows 98 UI stylesheet (with font-display: swap)
 ├── ms_sans_serif*.woff(2)    # Self-hosted 98.css pixel webfonts
 ├── pfp/                      # Optimized 360×360 WebP profile photos (1.webp, 2.webp)
