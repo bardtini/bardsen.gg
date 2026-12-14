@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dani // Bardsen.gg</title>
+    <title>Daniel // Bardsen.gg</title>
     <meta
       name="description"
-      content="Explore Dani's interactive Windows 98 digital desktop: social profiles, gaming, homelab & Bardsen Hosting projects, Bardsen-DOS terminal, and direct contact."
+      content="Explore Daniel's interactive Windows 98 digital desktop: social profiles, gaming, homelab & Bardsen Hosting projects, Bardsen-DOS terminal, and direct contact."
     />
     <meta name="theme-color" content="#008080" />
     <link rel="canonical" href="https://bardsen.gg/" />
@@ -14,30 +14,30 @@
     <meta property="og:site_name" content="Bardsen.gg" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://bardsen.gg/" />
-    <meta property="og:title" content="Dani // Bardsen.gg" />
+    <meta property="og:title" content="Daniel // Bardsen.gg" />
     <meta
       property="og:description"
-      content="A Windows 98-inspired personal desktop hub for Dani Baardsen's social profiles, gaming, Bardsen Hosting projects, and contact desk."
+      content="A Windows 98-inspired personal desktop hub for Daniel Baardsen's social profiles, gaming, Bardsen Hosting projects, and contact desk."
     />
     <meta property="og:image" content="https://bardsen.gg/og-card.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Dani // Bardsen.gg — Windows 98 Personal Desktop" />
+    <meta property="og:image:alt" content="Daniel // Bardsen.gg — Windows 98 Personal Desktop" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Dani // Bardsen.gg" />
+    <meta name="twitter:title" content="Daniel // Bardsen.gg" />
     <meta
       name="twitter:description"
-      content="A Windows 98-inspired personal desktop hub for Dani Baardsen's social profiles, gaming, Bardsen Hosting projects, and contact desk."
+      content="A Windows 98-inspired personal desktop hub for Daniel Baardsen's social profiles, gaming, Bardsen Hosting projects, and contact desk."
     />
     <meta name="twitter:image" content="https://bardsen.gg/og-card.png" />
-    <meta name="twitter:image:alt" content="Dani // Bardsen.gg — Windows 98 Personal Desktop" />
+    <meta name="twitter:image:alt" content="Daniel // Bardsen.gg — Windows 98 Personal Desktop" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Daniel Baardsen",
-        "alternateName": ["Dani", "Dani Baardsen", "BARDTINI"],
+        "alternateName": ["Daniel", "Dan", "BARDTINI"],
         "url": "https://bardsen.gg/",
         "image": "https://bardsen.gg/og-card.png",
         "jobTitle": "Software Architect",
@@ -60,10 +60,12 @@
         "sameAs": [
           "https://dan.bardsen.org",
           "https://github.com/BARDTINI",
+          "https://modrinth.com/user/bardtini",
           "https://twitch.tv/BARDTINI",
           "https://youtube.com/@dunl",
           "https://www.tiktok.com/@BARDTINI",
           "https://www.instagram.com/ivarsoey",
+          "https://www.snapchat.com/add/bardtini",
           "https://www.reddit.com/user/BARDTINI",
           "https://steamcommunity.com/id/BARDTINI"
         ]
@@ -72,30 +74,18 @@
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="site.webmanifest" />
-    <link
-      rel="preload"
-      href="ms_sans_serif.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="ms_sans_serif_bold.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
     <link rel="stylesheet" href="98.css" />
     <link rel="stylesheet" href="desktop.css" />
   </head>
-  <body data-wallpaper="teal">
+  <body data-wallpaper="teal" class="crt-mode">
     <script>
       (function () {
         try {
           var wp = localStorage.getItem("bardsen_wallpaper");
           if (wp) document.body.dataset.wallpaper = wp;
-          if (localStorage.getItem("bardsen_crt") === "1") {
+          if (localStorage.getItem("bardsen_crt") === "0") {
+            document.body.classList.remove("crt-mode");
+          } else {
             document.body.classList.add("crt-mode");
           }
         } catch (_) {}
@@ -1008,6 +998,41 @@
 <rect x="1" y="11" width="2" height="3" fill="#000080"/>
 <rect x="3" y="13" width="4" height="1" fill="#000080"/>
 </symbol>
+<symbol id="px-snapchat" viewBox="0 0 16 16" shape-rendering="crispEdges">
+<rect x="1" y="0" width="14" height="16" fill="#000"/>
+<rect x="0" y="1" width="16" height="14" fill="#000"/>
+<rect x="1" y="1" width="14" height="14" fill="#ff0"/>
+<rect x="6" y="2" width="4" height="1" fill="#000"/>
+<rect x="5" y="3" width="6" height="1" fill="#000"/>
+<rect x="4" y="4" width="8" height="6" fill="#000"/>
+<rect x="3" y="7" width="10" height="2" fill="#000"/>
+<rect x="3" y="10" width="10" height="2" fill="#000"/>
+<rect x="2" y="11" width="12" height="1" fill="#000"/>
+<rect x="4" y="12" width="8" height="1" fill="#000"/>
+<rect x="6" y="13" width="4" height="1" fill="#000"/>
+<rect x="6" y="3" width="4" height="1" fill="#fff"/>
+<rect x="5" y="4" width="6" height="7" fill="#fff"/>
+<rect x="4" y="7" width="1" height="1" fill="#fff"/>
+<rect x="11" y="7" width="1" height="1" fill="#fff"/>
+<rect x="3" y="11" width="10" height="1" fill="#fff"/>
+<rect x="6" y="12" width="4" height="1" fill="#fff"/>
+</symbol>
+<symbol id="px-modrinth" viewBox="0 0 16 16" shape-rendering="crispEdges">
+<rect x="1" y="0" width="14" height="16" fill="#000"/>
+<rect x="0" y="1" width="16" height="14" fill="#000"/>
+<rect x="1" y="1" width="14" height="14" fill="#008000"/>
+<rect x="2" y="2" width="12" height="12" fill="#0f0"/>
+<rect x="4" y="4" width="8" height="8" fill="#008000"/>
+<rect x="5" y="5" width="6" height="6" fill="#fff"/>
+<rect x="7" y="4" width="2" height="4" fill="#000"/>
+<rect x="4" y="7" width="4" height="2" fill="#000"/>
+<rect x="8" y="8" width="3" height="3" fill="#008000"/>
+<rect x="9" y="9" width="2" height="2" fill="#000"/>
+<rect x="2" y="2" width="2" height="2" fill="#008000"/>
+<rect x="12" y="2" width="2" height="2" fill="#008000"/>
+<rect x="2" y="12" width="2" height="2" fill="#008000"/>
+<rect x="12" y="12" width="2" height="2" fill="#008000"/>
+</symbol>
 </svg>
 
     <main class="desktop">
@@ -1197,7 +1222,7 @@
                       <img
                         id="profile-pic"
                         src="pfp/1.webp"
-                        alt="Dani Baardsen"
+                        alt="Daniel Baardsen"
                         width="150"
                         height="150"
                         decoding="async"
@@ -1247,7 +1272,7 @@
                     </div>
 
                     <div class="about-text">
-                      <h1>Hi, I'm Dani.</h1>
+                      <h1>Hi, I'm Daniel.</h1>
                       <div class="about-tagline">
                         Software Architect &middot; Founder, Bardsen Hosting
                         &middot; Homelab, Audio &amp; Gaming
@@ -1456,10 +1481,10 @@
                       >
                       <a
                         class="spotlight-open-btn"
-                        href="https://bardsen.org/status"
+                        href="https://bardsen.org/smp"
                         target="_blank"
                         rel="noopener noreferrer"
-                        ><svg class="px-icon-sm" aria-hidden="true"><use href="#px-status"></use></svg> Service Status</a
+                        ><svg class="px-icon-sm" aria-hidden="true"><use href="#px-smp"></use></svg> Bardsen SMP</a
                       >
                       <button
                         type="button"
@@ -1844,41 +1869,40 @@
             </div>
 
             <div class="explorer-view">
-              <!-- Featured Network Places Spotlight -->
-              <section
-                class="spotlight-section"
+              <!-- Network Places (Classic Win98 Explorer Details View) -->
+              <fieldset
+                class="network-places"
                 id="explorer-spotlight"
-                aria-label="Featured Network Places"
+                data-network-places
               >
-                <div class="spotlight-header">
-                  <span class="spotlight-header-title"
-                    ><svg class="px-icon-sm" aria-hidden="true"><use href="#px-globe"></use></svg> Featured Network
-                    Places</span
-                  >
-                  <span
-                    id="discord-live-pill"
-                    class="live-pill live-pill--checking"
-                    hidden
-                  ></span>
-                </div>
-                <div class="spotlight-grid">
-                  <div class="spotlight-card">
-                    <div class="spotlight-card-top">
-                      <div class="spotlight-title-wrap">
-                        <svg class="px-icon" aria-hidden="true"><use href="#px-hosting"></use></svg>
-                        <a
-                          class="spotlight-title"
-                          href="https://bardsen.org"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          >Bardsen Hosting</a
-                        >
+                <legend>
+                  <svg class="px-icon-sm" aria-hidden="true"><use href="#px-globe"></use></svg> Network Places
+                </legend>
+                <div class="np-list" role="region" aria-label="Network Places">
+                  <div class="np-head" aria-hidden="true">
+                    <span class="np-col">Network Place</span>
+                    <span class="np-col np-col--action">Action</span>
+                  </div>
+                  <div class="np-row">
+                    <div class="np-info">
+                      <svg class="px-icon-md" aria-hidden="true"><use href="#px-hosting"></use></svg>
+                      <div class="np-text">
+                        <div class="np-title-row">
+                          <a
+                            class="np-name"
+                            href="https://bardsen.org"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >Bardsen Hosting</a
+                          >
+                        </div>
+                        <div class="np-sub">
+                          Bare-metal game servers, bots &amp; web hosting &middot;
+                          <code>bardsen.org</code>
+                        </div>
                       </div>
                     </div>
-                    <p class="spotlight-desc">
-                      Bare-metal game servers, bots &amp; web hosting.
-                    </p>
-                    <div class="spotlight-actions">
+                    <div class="np-actions">
                       <a
                         class="spotlight-open-btn"
                         href="https://bardsen.org"
@@ -1886,38 +1910,33 @@
                         rel="noopener noreferrer"
                         >Visit</a
                       >
-                      <a
-                        class="spotlight-open-btn"
-                        href="https://bardsen.org/status"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >Status</a
-                      >
                     </div>
                   </div>
-                  <div class="spotlight-card">
-                    <div class="spotlight-card-top">
-                      <div class="spotlight-title-wrap">
-                        <svg class="px-icon" aria-hidden="true"><use href="#px-smp"></use></svg>
-                        <a
-                          class="spotlight-title"
-                          href="https://bardsen.org/smp"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          >Bardsen SMP</a
-                        >
+                  <div class="np-row">
+                    <div class="np-info">
+                      <svg class="px-icon-md" aria-hidden="true"><use href="#px-smp"></use></svg>
+                      <div class="np-text">
+                        <div class="np-title-row">
+                          <a
+                            class="np-name"
+                            href="https://bardsen.org/smp"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >Bardsen SMP</a
+                          >
+                          <span
+                            id="smp-spotlight-pill"
+                            class="live-pill live-pill--checking"
+                            data-smp-pill
+                            >Checking...</span
+                          >
+                        </div>
+                        <div class="np-sub">
+                          Minecraft Java: <code>connect.bardsen.org</code>
+                        </div>
                       </div>
-                      <span
-                        id="smp-spotlight-pill"
-                        class="live-pill live-pill--checking"
-                        data-smp-pill
-                        >...</span
-                      >
                     </div>
-                    <p class="spotlight-desc">
-                      Java: <code>connect.bardsen.org</code>
-                    </p>
-                    <div class="spotlight-actions">
+                    <div class="np-actions">
                       <button
                         type="button"
                         class="spotlight-copy-btn"
@@ -1928,15 +1947,49 @@
                       </button>
                       <a
                         class="spotlight-open-btn"
+                        href="https://bardsen.org/smp"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Info</a
+                      >
+                    </div>
+                  </div>
+                  <div class="np-row">
+                    <div class="np-info">
+                      <svg class="px-icon-md" aria-hidden="true"><use href="#px-discord"></use></svg>
+                      <div class="np-text">
+                        <div class="np-title-row">
+                          <a
+                            class="np-name"
+                            href="https://discord.gg/d3qaDWXzMu"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >Community Discord</a
+                          >
+                          <span
+                            id="discord-live-pill"
+                            class="live-pill live-pill--checking"
+                            hidden
+                          ></span>
+                        </div>
+                        <div class="np-sub">
+                          Bardsen Hosting &amp; SMP community &middot; DM
+                          <code>@dunl</code>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="np-actions">
+                      <a
+                        class="spotlight-open-btn"
                         href="https://discord.gg/d3qaDWXzMu"
                         target="_blank"
                         rel="noopener noreferrer"
-                        >Discord</a
+                        >Join</a
                       >
                     </div>
                   </div>
                 </div>
-              </section>
+              </fieldset>
 
               <fieldset data-category="projects">
                 <legend><svg class="px-icon-sm" aria-hidden="true"><use href="#px-hosting"></use></svg> Projects &amp; Code</legend>
@@ -1953,6 +2006,18 @@
                       ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-github"></use></svg></span
                     >
                     <b>GitHub</b>
+                  </a>
+                  <a
+                    href="https://modrinth.com/user/bardtini"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="app-icon"
+                    data-tooltip="modrinth.com/user/bardtini"
+                  >
+                    <span class="app-icon-graphic"
+                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-modrinth"></use></svg></span
+                    >
+                    <b>Modrinth</b>
                   </a>
                   <a
                     href="https://bardsen.org"
@@ -1978,18 +2043,6 @@
                       ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-smp"></use></svg></span
                     >
                     <b>Bardsen SMP</b>
-                  </a>
-                  <a
-                    href="https://bardsen.org/status"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="app-icon"
-                    data-tooltip="Live uptime dashboard"
-                  >
-                    <span class="app-icon-graphic"
-                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-status"></use></svg></span
-                    >
-                    <b>Status</b>
                   </a>
                   <a
                     href="https://dan.bardsen.org"
@@ -2067,6 +2120,18 @@
                     <b>Instagram</b>
                   </a>
                   <a
+                    href="https://www.snapchat.com/add/bardtini"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="app-icon"
+                    data-tooltip="snapchat.com/add/bardtini"
+                  >
+                    <span class="app-icon-graphic"
+                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-snapchat"></use></svg></span
+                    >
+                    <b>Snapchat</b>
+                  </a>
+                  <a
                     id="icon-discord"
                     href="https://discord.gg/d3qaDWXzMu"
                     target="_blank"
@@ -2091,6 +2156,40 @@
                     >
                     <b>Reddit</b>
                   </a>
+                  <a
+                    href="https://paypal.me/DBardsen"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="app-icon"
+                    data-tooltip="paypal.me/DBardsen — Support"
+                  >
+                    <span class="app-icon-graphic"
+                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-paypal"></use></svg></span
+                    >
+                    <b>PayPal</b>
+                  </a>
+                  <a
+                    href="mailto:daniel@bardsen.gg?subject=Bardsen.gg%20-%20Contact"
+                    class="app-icon"
+                    data-tooltip="daniel@bardsen.gg"
+                  >
+                    <span class="app-icon-graphic"
+                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-mail"></use></svg></span
+                    >
+                    <b>Email</b>
+                  </a>
+                  <button
+                    type="button"
+                    class="app-icon"
+                    data-copy-btn="dunl"
+                    data-default-label="Copy @dunl"
+                    data-tooltip="Click to copy Discord username @dunl"
+                  >
+                    <span class="app-icon-graphic"
+                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-copy"></use></svg></span
+                    >
+                    <b class="btn-label">Copy @dunl</b>
+                  </button>
                 </div>
               </fieldset>
 
@@ -2187,7 +2286,7 @@
                 style="flex: 2"
                 aria-live="polite"
               >
-                16 Object(s)
+                20 Object(s)
               </div>
               <div class="status-cell" style="flex: 1">
                 <svg class="px-icon-sm" aria-hidden="true"><use href="#px-computer"></use></svg> My Computer
@@ -2294,7 +2393,7 @@
                 MODEM STATUS: IDLE
               </div>
               <div class="dialup-trust-strip">
-                <span>Direct to Dani's inbox</span>
+                <span>Direct to Daniel's inbox</span>
                 <span
                   >Prefer DM?
                   <a
@@ -2684,14 +2783,92 @@
           rel="noopener noreferrer"
           ><svg class="px-icon" aria-hidden="true"><use href="#px-smp"></use></svg> Bardsen SMP</a
         >
-        <a
+        <button
+          type="button"
+          id="social-toggle"
           class="start-menu-item"
           role="menuitem"
-          href="https://bardsen.org/status"
-          target="_blank"
-          rel="noopener noreferrer"
-          ><svg class="px-icon" aria-hidden="true"><use href="#px-status"></use></svg> Service Status</a
+          aria-expanded="false"
+          aria-controls="social-submenu"
         >
+          <svg class="px-icon" aria-hidden="true"><use href="#px-globe"></use></svg>
+          <span style="flex: 1">Social Profiles</span>
+          <span id="social-arrow" aria-hidden="true">&#9656;</span>
+        </button>
+        <div id="social-submenu" class="start-submenu" hidden>
+          <a
+            class="start-menu-item"
+            role="menuitem"
+            href="https://twitch.tv/BARDTINI"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg class="px-icon" aria-hidden="true"><use href="#px-twitch"></use></svg> Twitch</a
+          >
+          <a
+            class="start-menu-item"
+            role="menuitem"
+            href="https://youtube.com/@dunl"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg class="px-icon" aria-hidden="true"><use href="#px-youtube"></use></svg> YouTube</a
+          >
+          <a
+            class="start-menu-item"
+            role="menuitem"
+            href="https://www.tiktok.com/@BARDTINI"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg class="px-icon" aria-hidden="true"><use href="#px-tiktok"></use></svg> TikTok</a
+          >
+          <a
+            class="start-menu-item"
+            role="menuitem"
+            href="https://www.instagram.com/ivarsoey"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg class="px-icon" aria-hidden="true"><use href="#px-instagram"></use></svg> Instagram</a
+          >
+          <a
+            class="start-menu-item"
+            role="menuitem"
+            href="https://www.snapchat.com/add/bardtini"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg class="px-icon" aria-hidden="true"><use href="#px-snapchat"></use></svg> Snapchat</a
+          >
+          <a
+            class="start-menu-item"
+            role="menuitem"
+            href="https://discord.gg/d3qaDWXzMu"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg class="px-icon" aria-hidden="true"><use href="#px-discord"></use></svg> Discord</a
+          >
+          <a
+            class="start-menu-item"
+            role="menuitem"
+            href="https://www.reddit.com/user/BARDTINI"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg class="px-icon" aria-hidden="true"><use href="#px-reddit"></use></svg> Reddit</a
+          >
+          <a
+            class="start-menu-item"
+            role="menuitem"
+            href="https://modrinth.com/user/bardtini"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg class="px-icon" aria-hidden="true"><use href="#px-modrinth"></use></svg> Modrinth</a
+          >
+          <a
+            class="start-menu-item"
+            role="menuitem"
+            href="https://paypal.me/DBardsen"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg class="px-icon" aria-hidden="true"><use href="#px-paypal"></use></svg> PayPal</a
+          >
+        </div>
         <div class="menu-divider" role="separator"></div>
         <button
           type="button"
@@ -2805,7 +2982,7 @@
           role="menuitem"
           data-start-action="screensaver"
         >
-          <svg class="px-icon" aria-hidden="true"><use href="#px-star"></use></svg> Starfield Screensaver
+          <svg class="px-icon" aria-hidden="true"><use href="#px-star"></use></svg> Win98 Screensaver
         </button>
         <div class="menu-divider" role="separator"></div>
         <button
@@ -3005,10 +3182,10 @@
         <button
           type="button"
           id="tray-crt-btn"
-          class="tray-btn"
-          title="Toggle CRT Display Mode"
+          class="tray-btn is-active"
+          title="CRT Mode: ON (click to disable)"
           aria-label="Toggle CRT scanlines"
-          aria-pressed="false"
+          aria-pressed="true"
         >
           <svg class="px-icon" aria-hidden="true"><use href="#px-crt"></use></svg>
         </button>
@@ -3056,7 +3233,7 @@
             >
             <div>
               <strong>Bardsen 98 SE — Personal Desktop</strong>
-              <div>Dani Baardsen // bardsen.gg</div>
+              <div>Daniel Baardsen // bardsen.gg</div>
               <div id="about-build-meta" class="about-modal-meta">
                 Vanilla HTML/CSS/JS &amp; 98.css
               </div>
@@ -3111,17 +3288,16 @@
       </div>
     </div>
 
-    <!-- Idle 3D Starfield / Bouncing Bardsen 98 Screensaver -->
+    <!-- Nostalgic Win98 5-Mode Screensaver (3D Pipes / Flying Windows / Mystify / Starfield / Bounce) -->
     <div
       id="screensaver-overlay"
       class="screensaver-overlay"
-      aria-label="Screensaver — move mouse or press any key to exit"
+      aria-label="Screensaver — Press Space or 1-5 to switch mode, move mouse or press Esc to wake"
       hidden
     >
       <canvas id="screensaver-canvas" class="screensaver-canvas"></canvas>
       <div id="screensaver-hint" class="screensaver-hint">
-        BARDSEN 98 SCREENSAVER &middot; Press Space to switch mode &middot; Move
-        or press any key to wake
+        3D PIPES &middot; Space or 1&ndash;5 to switch &middot; Move mouse or Esc to wake
       </div>
     </div>
 

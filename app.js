@@ -18,6 +18,7 @@
   const SOUND_KEY = "bardsen_sound";
   const BINDER_KEY = "bardsen_packripper_v1";
   const CORNER_KEY = "bardsen_ss_corners";
+  const SS_MODE_KEY = "bardsen_ss_mode";
   const GH_CACHE_KEY = "bardsen_gh_cache_v1";
   const DEFAULT_ORDER = [
     "notepad-window",
@@ -49,6 +50,9 @@
   const wpSwatch = $("wallpaper-current-swatch");
   const wpArrow = $("wallpaper-arrow");
   const wpOptions = Array.from(document.querySelectorAll(".wp-option"));
+  const socialToggle = $("social-toggle");
+  const socialSubmenu = $("social-submenu");
+  const socialArrow = $("social-arrow");
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   const aboutModal = $("about-modal");
   const aboutOkBtn = $("about-ok-btn");
@@ -755,6 +759,11 @@
     wpSubmenu.hidden = true;
     wpToggle.setAttribute("aria-expanded", "false");
     wpArrow.textContent = "▸";
+    if (socialSubmenu && socialToggle && socialArrow) {
+      socialSubmenu.hidden = true;
+      socialToggle.setAttribute("aria-expanded", "false");
+      socialArrow.textContent = "▸";
+    }
   }
 
   function openStartMenu() {
@@ -811,8 +820,28 @@
     wpSubmenu.hidden = !nextOpen;
     wpToggle.setAttribute("aria-expanded", String(nextOpen));
     wpArrow.textContent = nextOpen ? "▾" : "▸";
+    if (nextOpen && socialSubmenu && socialToggle && socialArrow) {
+      socialSubmenu.hidden = true;
+      socialToggle.setAttribute("aria-expanded", "false");
+      socialArrow.textContent = "▸";
+    }
     sfx.click();
   });
+
+  if (socialToggle && socialSubmenu && socialArrow) {
+    socialToggle.addEventListener("click", () => {
+      const nextOpen = socialSubmenu.hidden;
+      socialSubmenu.hidden = !nextOpen;
+      socialToggle.setAttribute("aria-expanded", String(nextOpen));
+      socialArrow.textContent = nextOpen ? "▾" : "▸";
+      if (nextOpen) {
+        wpSubmenu.hidden = true;
+        wpToggle.setAttribute("aria-expanded", "false");
+        wpArrow.textContent = "▸";
+      }
+      sfx.click();
+    });
+  }
 
   wpOptions.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1086,7 +1115,7 @@
     const raw = searchInput.value;
     const filter = raw.trim().toLowerCase();
     const fieldsets = document.querySelectorAll(
-      "#explorer-window .explorer-view fieldset",
+      "#explorer-window .explorer-view fieldset[data-category]",
     );
     let visibleCount = 0;
 
@@ -1371,7 +1400,7 @@
       if (typeof online === "number") {
         pill.hidden = false;
         pill.className = "live-pill live-pill--online";
-        pill.textContent = `Discord: ${online} online`;
+        pill.textContent = `${online} online`;
         if (icon) {
           icon.dataset.tooltip = `Bardsen Hosting • ${online} online / ${total} members`;
         }
@@ -1655,7 +1684,7 @@
 
   function cmdBanner() {
     cmdPrint("Bardsen-DOS Version 98.2 [Build 2026]", "cmd-line--cyan");
-    cmdPrint("(C) Copyright Dani Baardsen // bardsen.gg", "cmd-line--muted");
+    cmdPrint("(C) Copyright Daniel Baardsen // bardsen.gg", "cmd-line--muted");
     cmdPrint('Type "help" for commands, or try "neofetch", "idrac", "ping smp", "matrix", "bsod".');
     cmdPrint("");
   }
@@ -1753,14 +1782,14 @@
       cmdPrint("  crt / sound        Toggle CRT scanlines or Sound Blaster SFX");
       cmdPrint("  color 0a..0f       Change terminal text color");
       cmdPrint("  matrix             Launch green matrix rain");
-      cmdPrint("  screensaver        Start 3D Starfield screensaver");
+      cmdPrint("  screensaver [mode] Start Win98 screensaver (pipes | windows | mystify | starfield | bounce)");
       cmdPrint("  bsod               Trigger classic Win98 BSOD");
       cmdPrint("  cls / exit         Clear screen or close prompt");
     } else if (cmd === "whoami") {
-      cmdPrint("BARDSEN\\dani — Software Architect, Bardsen Hosting founder, Norway <-> US.");
+      cmdPrint("BARDSEN\\daniel — Software Architect, Bardsen Hosting founder, Norway <-> US.");
     } else if (cmd === "neofetch" || cmd === "specs") {
       cmdPrint("   _____  ___   ", "cmd-line--cyan");
-      cmdPrint("  | __  |( _ )  dani@bardsen.gg", "cmd-line--cyan");
+      cmdPrint("  | __  |( _ )  daniel@bardsen.gg", "cmd-line--cyan");
       cmdPrint("  | __ -|/ _ \\  ------------------------");
       cmdPrint("  |_____|\\___/  OS:      Bardsen 98 SE (Static Web)");
       cmdPrint("                Host:    Dell PowerEdge R730 (Unraid)");
@@ -1801,8 +1830,8 @@
     } else if (cmd === "games") {
       cmdPrint("Active: Fortnite Zero Build, Overwatch 2, League of Legends (NA1), Minecraft (Bardsen SMP), Roblox, Pokemon GO.");
     } else if (cmd === "links") {
-      cmdPrint("Projects : bardsen.org | bardsen.org/smp | bardsen.org/status | dan.bardsen.org | github.com/BARDTINI");
-      cmdPrint("Social   : twitch.tv/BARDTINI | youtube.com/@dunl | tiktok.com/@BARDTINI | discord.gg/d3qaDWXzMu");
+      cmdPrint("Projects : bardsen.org | bardsen.org/smp | dan.bardsen.org | github.com/BARDTINI | modrinth.com/user/bardtini");
+      cmdPrint("Social   : twitch.tv/BARDTINI | youtube.com/@dunl | tiktok.com/@BARDTINI | snapchat.com/add/bardtini | discord.gg/d3qaDWXzMu");
     } else if (cmd === "dir" || cmd === "ls") {
       cmdPrint(" Volume in drive C is BARDSEN98");
       cmdPrint("  README      TXT      4,096  12-14-26");
@@ -1859,6 +1888,10 @@
         cmdPrint("Usage: open explorer | notepad | dialup | packs", "cmd-line--warn");
       }
     } else if (cmd === "screensaver" || cmd === "ss") {
+      if (arg && SS_MODES.some((m) => m.id === arg)) {
+        ssMode = arg;
+        storageSet(SS_MODE_KEY, ssMode);
+      }
       startScreensaver();
     } else if (cmd === "cls" || cmd === "clear") {
       cmdOutput.textContent = "";
@@ -1921,7 +1954,7 @@
   const CARD_POOL = [
     { id: 1, num: "01/16", name: "3.5\" Floppy Disk", icon: "px-floppy", rarity: "common", usd: 2, desc: "1.44 MB of pure 1998 power." },
     { id: 2, num: "02/16", name: "56K Dialup Modem", icon: "px-modem", rarity: "common", usd: 3, desc: "Plays the song of its people." },
-    { id: 3, num: "03/16", name: "Windows 98 Folder", icon: "px-folder", rarity: "common", usd: 2, desc: "Contains 16 verified links." },
+    { id: 3, num: "03/16", name: "Windows 98 Folder", icon: "px-folder", rarity: "common", usd: 2, desc: "Packed with Daniel's verified links." },
     { id: 4, num: "04/16", name: "Blue Compass Arm", icon: "px-speaker-on", rarity: "common", usd: 4, desc: "Zero desk wobble, maximum reach." },
     { id: 5, num: "05/16", name: "Balanced Silicone Tip", icon: "px-crt", rarity: "common", usd: 3, desc: "Locked-in acoustic seal." },
     { id: 6, num: "06/16", name: "Unraid Parity Check", icon: "px-status", rarity: "uncommon", usd: 8, desc: "32 TB verified, 0 sync errors." },
@@ -2191,13 +2224,38 @@
   renderBinderGrid();
 
   /* ========================================================================
-     14. Idle 3D Starfield / Bouncing Bardsen 98 Canvas Screensaver
+     14. Classic Windows 98 5-Mode Nostalgic Screensaver
+         Modes: 3D Pipes | Flying Windows | Mystify | 3D Starfield | Bounce
      ======================================================================== */
+  const SS_MODES = [
+    { id: "pipes", label: "3D Pipes" },
+    { id: "windows", label: "Flying Windows" },
+    { id: "mystify", label: "Mystify Your Mind" },
+    { id: "starfield", label: "3D Starfield" },
+    { id: "bounce", label: "Bardsen 98 Bounce" },
+  ];
   let ssRaf = null;
-  let ssMode = "starfield"; // "starfield" | "bounce"
+  let ssResizeHandler = null;
+  const savedSsMode = storageGet(SS_MODE_KEY, "pipes");
+  let ssMode = SS_MODES.some((m) => m.id === savedSsMode)
+    ? savedSsMode
+    : "pipes";
   let cornerHits = parseInt(storageGet(CORNER_KEY, "0"), 10) || 0;
   let idleTimer = null;
   let ssActivatedAt = 0;
+  let ssLastMouse = null;
+  let ssHintTimer = null;
+
+  function updateScreensaverHint() {
+    const idx = SS_MODES.findIndex((m) => m.id === ssMode);
+    const meta = SS_MODES[idx] || SS_MODES[0];
+    screensaverHint.textContent = `[${idx + 1}/5] ${meta.label.toUpperCase()} · Space or 1-5 to switch · Move mouse or Esc to wake`;
+    screensaverHint.style.opacity = "1";
+    clearTimeout(ssHintTimer);
+    ssHintTimer = setTimeout(() => {
+      if (!screensaverOverlay.hidden) screensaverHint.style.opacity = "0.28";
+    }, 3500);
+  }
 
   function resetIdleTimer() {
     clearTimeout(idleTimer);
@@ -2220,54 +2278,433 @@
 
   function startScreensaver() {
     closeAllPopups();
+    if (ssRaf) cancelAnimationFrame(ssRaf);
     screensaverOverlay.hidden = false;
     ssActivatedAt = Date.now();
+    ssLastMouse = null;
+    updateScreensaverHint();
+
     const ctx = screensaverCanvas.getContext("2d");
+    let w = 0;
+    let h = 0;
 
-    function resize() {
-      screensaverCanvas.width = window.innerWidth;
-      screensaverCanvas.height = window.innerHeight;
+    // --- State for Mode 1: Iconic Win98 OpenGL 3D Pipes ---
+    const PIPE_COLORS = [
+      { hi: "#99ffff", mid: "#00b8b8", lo: "#004d4d" },
+      { hi: "#99ccff", mid: "#1e6eff", lo: "#001f7a" },
+      { hi: "#ff99aa", mid: "#e0243c", lo: "#5c0010" },
+      { hi: "#fff299", mid: "#e6b800", lo: "#664d00" },
+      { hi: "#99ffbb", mid: "#00b84c", lo: "#00471c" },
+      { hi: "#f0a3ff", mid: "#b829e6", lo: "#4a0066" },
+      { hi: "#ffffff", mid: "#b8c0c8", lo: "#485058" },
+    ];
+    const GX = 13;
+    const GY = 9;
+    const GZ = 9;
+    const DIRS = [
+      [1, 0, 0],
+      [-1, 0, 0],
+      [0, 1, 0],
+      [0, -1, 0],
+      [0, 0, 1],
+      [0, 0, -1],
+    ];
+    let pipeGrid = new Uint8Array(GX * GY * GZ);
+    let pipeUsed = 0;
+    let pipeHead = null;
+    let pipeDir = 0;
+    let pipeCol = PIPE_COLORS[0];
+    let pipeStepT = 0;
+    let pipeNext = null;
+    let pipeClearCountdown = 0;
+    let pipeRot = 0.58;
+
+    function pIdx(x, y, z) {
+      return x + y * GX + z * GX * GY;
     }
-    resize();
+    function pIn(x, y, z) {
+      return x >= 0 && x < GX && y >= 0 && y < GY && z >= 0 && z < GZ;
+    }
+    function pProj(x, y, z) {
+      const cx = x - (GX - 1) / 2;
+      const cy = y - (GY - 1) / 2;
+      const cz = z - (GZ - 1) / 2;
+      const cosY = Math.cos(pipeRot);
+      const sinY = Math.sin(pipeRot);
+      const rx = cx * cosY - cz * sinY;
+      const rz = cx * sinY + cz * cosY;
+      const tilt = 0.36;
+      const ry = cy * Math.cos(tilt) - rz * Math.sin(tilt);
+      const rz2 = cy * Math.sin(tilt) + rz * Math.cos(tilt);
+      const dist = 16.5;
+      const fov = Math.min(w, h) * 0.92;
+      const scale = fov / (dist + rz2);
+      return {
+        x: w * 0.5 + rx * scale,
+        y: h * 0.5 - ry * scale,
+        r: Math.max(4, scale * 0.24),
+      };
+    }
 
-    const stars = Array.from({ length: 180 }, () => ({
-      x: (Math.random() - 0.5) * 1600,
-      y: (Math.random() - 0.5) * 1200,
-      z: Math.random() * 1200 + 50,
+    function drawPipeJoint(px, py, r, col, isValve = false) {
+      const rad = isValve ? r * 1.45 : r * 1.18;
+      const g = ctx.createRadialGradient(
+        px - rad * 0.35,
+        py - rad * 0.35,
+        rad * 0.08,
+        px,
+        py,
+        rad,
+      );
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.28, col.hi);
+      g.addColorStop(0.68, col.mid);
+      g.addColorStop(1, col.lo);
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      if (isValve) {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(1.5, r * 0.16);
+        ctx.stroke();
+      }
+    }
+
+    function drawPipeTube(p1, p2, col) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 0.5) return;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const r = (p1.r + p2.r) * 0.5;
+      const g = ctx.createLinearGradient(
+        p1.x - nx * r,
+        p1.y - ny * r,
+        p1.x + nx * r,
+        p1.y + ny * r,
+      );
+      g.addColorStop(0, col.lo);
+      g.addColorStop(0.28, col.mid);
+      g.addColorStop(0.48, col.hi);
+      g.addColorStop(0.62, "#ffffff");
+      g.addColorStop(0.78, col.mid);
+      g.addColorStop(1, col.lo);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = r * 2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    }
+
+    function spawnPipe() {
+      for (let tries = 0; tries < 80; tries++) {
+        const x = Math.floor(Math.random() * GX);
+        const y = Math.floor(Math.random() * GY);
+        const z = Math.floor(Math.random() * GZ);
+        if (!pipeGrid[pIdx(x, y, z)]) {
+          pipeGrid[pIdx(x, y, z)] = 1;
+          pipeUsed++;
+          pipeHead = [x, y, z];
+          pipeDir = Math.floor(Math.random() * 6);
+          pipeCol = PIPE_COLORS[Math.floor(Math.random() * PIPE_COLORS.length)];
+          pipeNext = null;
+          pipeStepT = 1;
+          const pt = pProj(x, y, z);
+          drawPipeJoint(pt.x, pt.y, pt.r, pipeCol, true);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function resetPipes() {
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, w, h);
+      pipeGrid = new Uint8Array(GX * GY * GZ);
+      pipeUsed = 0;
+      pipeClearCountdown = 0;
+      pipeRot = 0.42 + Math.random() * 0.55;
+      spawnPipe();
+    }
+
+    // --- State for Mode 2: Classic Win98 Flying Windows ---
+    const winFlags = Array.from({ length: 42 }, () => ({
+      x: (Math.random() - 0.5) * 1400,
+      y: (Math.random() - 0.5) * 900,
+      z: Math.random() * 1200 + 80,
+      speed: 5.5 + Math.random() * 4.5,
+      tint: Math.floor(Math.random() * 4),
     }));
 
-    const COLORS = ["#00ffff", "#ffff00", "#00ff00", "#ff00ff", "#ff6666", "#ffffff"];
+    function drawWin98Flag(cx, cy, size) {
+      const s = Math.max(2, size);
+      const pane = s * 0.44;
+      const gap = Math.max(1, s * 0.08);
+      const wave = s * 0.12;
+      // Trailing pixel squares (iconic Flying Windows logo tail!)
+      const trail = Math.max(1.5, s * 0.14);
+      ctx.fillStyle = "#00a4ef";
+      ctx.fillRect(cx - s * 0.92, cy - pane * 0.7, trail, trail);
+      ctx.fillStyle = "#f25022";
+      ctx.fillRect(cx - s * 0.72, cy - pane * 0.4, trail, trail);
+      ctx.fillStyle = "#7fba00";
+      ctx.fillRect(cx - s * 0.85, cy + pane * 0.25, trail, trail);
+      ctx.fillStyle = "#ffb900";
+      ctx.fillRect(cx - s * 0.65, cy + pane * 0.55, trail, trail);
+
+      // 4 classic Win98 waving panes
+      // Top-left (Red)
+      ctx.fillStyle = "#ff2a1a";
+      ctx.beginPath();
+      ctx.moveTo(cx - pane - gap * 0.5, cy - pane - gap * 0.5 + wave);
+      ctx.lineTo(cx - gap * 0.5, cy - pane - gap * 0.5);
+      ctx.lineTo(cx - gap * 0.5, cy - gap * 0.5);
+      ctx.lineTo(cx - pane - gap * 0.5, cy - gap * 0.5 + wave);
+      ctx.closePath();
+      ctx.fill();
+
+      // Top-right (Green)
+      ctx.fillStyle = "#22dd33";
+      ctx.beginPath();
+      ctx.moveTo(cx + gap * 0.5, cy - pane - gap * 0.5);
+      ctx.lineTo(cx + pane + gap * 0.5, cy - pane - gap * 0.5 - wave);
+      ctx.lineTo(cx + pane + gap * 0.5, cy - gap * 0.5 - wave);
+      ctx.lineTo(cx + gap * 0.5, cy - gap * 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bottom-left (Blue)
+      ctx.fillStyle = "#1a88ff";
+      ctx.beginPath();
+      ctx.moveTo(cx - pane - gap * 0.5, cy + gap * 0.5 + wave);
+      ctx.lineTo(cx - gap * 0.5, cy + gap * 0.5);
+      ctx.lineTo(cx - gap * 0.5, cy + pane + gap * 0.5);
+      ctx.lineTo(cx - pane - gap * 0.5, cy + pane + gap * 0.5 + wave);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bottom-right (Yellow)
+      ctx.fillStyle = "#ffdd00";
+      ctx.beginPath();
+      ctx.moveTo(cx + gap * 0.5, cy + gap * 0.5);
+      ctx.lineTo(cx + pane + gap * 0.5, cy + gap * 0.5 - wave);
+      ctx.lineTo(cx + pane + gap * 0.5, cy + pane + gap * 0.5 - wave);
+      ctx.lineTo(cx + gap * 0.5, cy + pane + gap * 0.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // --- State for Mode 3: Classic Win98 Mystify Your Mind ---
+    function makeMystifyPoly(hue) {
+      return {
+        hue,
+        trail: [],
+        pts: Array.from({ length: 4 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          vx: (Math.random() < 0.5 ? -1 : 1) * (2.4 + Math.random() * 2.8),
+          vy: (Math.random() < 0.5 ? -1 : 1) * (2.4 + Math.random() * 2.8),
+        })),
+      };
+    }
+    const mystifyPolys = [makeMystifyPoly(185), makeMystifyPoly(315)];
+
+    // --- State for Mode 4: Upgraded 3D Warp Starfield ---
+    const stars = Array.from({ length: 240 }, () => ({
+      x: (Math.random() - 0.5) * 1800,
+      y: (Math.random() - 0.5) * 1200,
+      z: Math.random() * 1200 + 40,
+      pz: 1200,
+      tint: ["#ffffff", "#cceeff", "#fff2cc"][Math.floor(Math.random() * 3)],
+    }));
+
+    // --- State for Mode 5: Bardsen 98 Window Bounce ---
+    const BOUNCE_COLORS = [
+      "#00ffff",
+      "#ffff00",
+      "#00ff00",
+      "#ff66ff",
+      "#ff6666",
+      "#ffffff",
+    ];
     let bx = 120;
     let by = 90;
-    let vx = 2.8;
-    let vy = 2.2;
+    let vx = 3.1;
+    let vy = 2.4;
     let bColor = 0;
-    const bw = 186;
-    const bh = 62;
+    const bw = 216;
+    const bh = 78;
+
+    let activeDrawMode = null;
+
+    function resize() {
+      w = screensaverCanvas.width = window.innerWidth;
+      h = screensaverCanvas.height = window.innerHeight;
+      if (ssMode === "pipes") resetPipes();
+    }
+    resize();
+    if (ssResizeHandler) window.removeEventListener("resize", ssResizeHandler);
+    ssResizeHandler = resize;
+    window.addEventListener("resize", ssResizeHandler);
 
     function frame() {
       if (screensaverOverlay.hidden) return;
-      const w = screensaverCanvas.width;
-      const h = screensaverCanvas.height;
 
-      if (ssMode === "starfield") {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      if (activeDrawMode !== ssMode) {
+        activeDrawMode = ssMode;
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, w, h);
+        if (ssMode === "pipes") resetPipes();
+      }
+
+      if (ssMode === "pipes") {
+        if (pipeClearCountdown > 0) {
+          pipeClearCountdown--;
+          ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
+          ctx.fillRect(0, 0, w, h);
+          if (pipeClearCountdown === 0) resetPipes();
+        } else {
+          pipeStepT += 0.24;
+          if (!pipeNext) {
+            // Choose next neighboring voxel (prefer straight ~65% of the time!)
+            const candidates = [];
+            const [hx, hy, hz] = pipeHead;
+            DIRS.forEach((d, idx) => {
+              const nx = hx + d[0];
+              const ny = hy + d[1];
+              const nz = hz + d[2];
+              if (pIn(nx, ny, nz) && !pipeGrid[pIdx(nx, ny, nz)]) {
+                candidates.push({ idx, pos: [nx, ny, nz] });
+              }
+            });
+            if (!candidates.length) {
+              const endPt = pProj(hx, hy, hz);
+              drawPipeJoint(endPt.x, endPt.y, endPt.r, pipeCol, true);
+              if (pipeUsed > GX * GY * GZ * 0.3 || !spawnPipe()) {
+                pipeClearCountdown = 36;
+              }
+            } else {
+              const straight = candidates.find((c) => c.idx === pipeDir);
+              const pick =
+                straight && Math.random() < 0.62
+                  ? straight
+                  : candidates[Math.floor(Math.random() * candidates.length)];
+              const turned = pick.idx !== pipeDir;
+              if (turned) {
+                const jPt = pProj(hx, hy, hz);
+                drawPipeJoint(jPt.x, jPt.y, jPt.r, pipeCol, Math.random() < 0.14);
+              }
+              pipeDir = pick.idx;
+              pipeNext = pick.pos;
+              pipeGrid[pIdx(pipeNext[0], pipeNext[1], pipeNext[2])] = 1;
+              pipeUsed++;
+              pipeStepT = 0;
+            }
+          }
+          if (pipeNext) {
+            const tPrev = Math.max(0, pipeStepT - 0.24);
+            const tCur = Math.min(1, pipeStepT);
+            const x1 = pipeHead[0] + (pipeNext[0] - pipeHead[0]) * tPrev;
+            const y1 = pipeHead[1] + (pipeNext[1] - pipeHead[1]) * tPrev;
+            const z1 = pipeHead[2] + (pipeNext[2] - pipeHead[2]) * tPrev;
+            const x2 = pipeHead[0] + (pipeNext[0] - pipeHead[0]) * tCur;
+            const y2 = pipeHead[1] + (pipeNext[1] - pipeHead[1]) * tCur;
+            const z2 = pipeHead[2] + (pipeNext[2] - pipeHead[2]) * tCur;
+            drawPipeTube(pProj(x1, y1, z1), pProj(x2, y2, z2), pipeCol);
+            if (pipeStepT >= 1) {
+              pipeHead = pipeNext;
+              pipeNext = null;
+            }
+          }
+        }
+      } else if (ssMode === "windows") {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+        ctx.fillRect(0, 0, w, h);
+        const cx = w / 2;
+        const cy = h / 2;
+        winFlags.sort((a, b) => b.z - a.z);
+        winFlags.forEach((f) => {
+          f.z -= f.speed;
+          if (f.z <= 28) {
+            f.x = (Math.random() - 0.5) * 1400;
+            f.y = (Math.random() - 0.5) * 900;
+            f.z = 1200;
+          }
+          const k = 420 / f.z;
+          const sx = cx + f.x * k;
+          const sy = cy + f.y * k;
+          const sz = Math.max(3, (1 - f.z / 1200) * 58);
+          if (sx > -80 && sx < w + 80 && sy > -80 && sy < h + 80) {
+            drawWin98Flag(sx, sy, sz);
+          }
+        });
+      } else if (ssMode === "mystify") {
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, w, h);
+        mystifyPolys.forEach((poly) => {
+          poly.hue = (poly.hue + 0.45) % 360;
+          poly.pts.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x <= 0 || p.x >= w) {
+              p.vx = -p.vx;
+              p.x = Math.max(0, Math.min(w, p.x));
+            }
+            if (p.y <= 0 || p.y >= h) {
+              p.vy = -p.vy;
+              p.y = Math.max(0, Math.min(h, p.y));
+            }
+          });
+          poly.trail.push({
+            hue: poly.hue,
+            pts: poly.pts.map((p) => [p.x, p.y]),
+          });
+          if (poly.trail.length > 14) poly.trail.shift();
+
+          poly.trail.forEach((snap, ti) => {
+            const alpha = ((ti + 1) / poly.trail.length) * 0.92;
+            ctx.strokeStyle = `hsla(${snap.hue}, 100%, 60%, ${alpha.toFixed(2)})`;
+            ctx.lineWidth = ti === poly.trail.length - 1 ? 2.2 : 1.3;
+            ctx.beginPath();
+            snap.pts.forEach(([px, py], i) => {
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            });
+            ctx.closePath();
+            ctx.stroke();
+          });
+        });
+      } else if (ssMode === "starfield") {
+        ctx.fillStyle = "rgba(0, 0, 8, 0.32)";
         ctx.fillRect(0, 0, w, h);
         const cx = w / 2;
         const cy = h / 2;
         stars.forEach((s) => {
-          s.z -= 7;
-          if (s.z <= 10) {
-            s.x = (Math.random() - 0.5) * 1600;
+          s.pz = s.z;
+          s.z -= 9.5;
+          if (s.z <= 12) {
+            s.x = (Math.random() - 0.5) * 1800;
             s.y = (Math.random() - 0.5) * 1200;
             s.z = 1200;
+            s.pz = 1200;
           }
-          const k = 420 / s.z;
-          const sx = cx + s.x * k;
-          const sy = cy + s.y * k;
-          const sz = Math.max(1, (1 - s.z / 1200) * 3.5);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(sx, sy, sz, sz);
+          const k1 = 440 / s.pz;
+          const k2 = 440 / s.z;
+          const x1 = cx + s.x * k1;
+          const y1 = cy + s.y * k1;
+          const x2 = cx + s.x * k2;
+          const y2 = cy + s.y * k2;
+          const lw = Math.max(1, (1 - s.z / 1200) * 3.2);
+          ctx.strokeStyle = s.tint;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
         });
       } else {
         ctx.fillStyle = "#000000";
@@ -2287,24 +2724,34 @@
           hitY = true;
         }
         if (hitX || hitY) {
-          bColor = (bColor + 1) % COLORS.length;
+          bColor = (bColor + 1) % BOUNCE_COLORS.length;
           if (hitX && hitY) {
             cornerHits++;
             storageSet(CORNER_KEY, String(cornerHits));
             sfx.holo();
           }
         }
-        ctx.fillStyle = "#000080";
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = COLORS[bColor];
-        ctx.lineWidth = 3;
-        ctx.strokeRect(bx + 1.5, by + 1.5, bw - 3, bh - 3);
-        ctx.fillStyle = COLORS[bColor];
-        ctx.font = "bold 20px monospace";
-        ctx.fillText("BARDSEN 98", bx + 26, by + 33);
-        ctx.font = "11px monospace";
+        // Authentic mini Win98 window bouncing!
         ctx.fillStyle = "#c0c0c0";
-        ctx.fillText(`Corner hits: ${cornerHits}`, bx + 38, by + 51);
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.fillStyle = "#000080";
+        ctx.fillRect(bx + 3, by + 3, bw - 6, 20);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px Tahoma, sans-serif";
+        ctx.fillText("Bardsen 98 SE", bx + 10, by + 17);
+        ctx.fillStyle = "#000000";
+        ctx.font = "bold 17px Consolas, monospace";
+        ctx.fillText("BARDSEN.GG", bx + 56, by + 48);
+        ctx.fillStyle = "#404040";
+        ctx.font = "11px Tahoma, sans-serif";
+        ctx.fillText(`Corner hits: ${cornerHits}`, bx + 68, by + 66);
+        drawWin98Flag(bx + 32, by + 48, 22);
+        ctx.strokeStyle = BOUNCE_COLORS[bColor];
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, bw, bh);
       }
 
       ssRaf = requestAnimationFrame(frame);
@@ -2312,16 +2759,43 @@
     ssRaf = requestAnimationFrame(frame);
   }
 
+  function setScreensaverMode(modeId) {
+    if (!SS_MODES.some((m) => m.id === modeId)) return;
+    ssMode = modeId;
+    storageSet(SS_MODE_KEY, ssMode);
+    updateScreensaverHint();
+  }
+
+  function cycleScreensaverMode() {
+    const idx = SS_MODES.findIndex((m) => m.id === ssMode);
+    const next = SS_MODES[(idx + 1) % SS_MODES.length];
+    setScreensaverMode(next.id);
+  }
+
   function stopScreensaver() {
     if (screensaverOverlay.hidden) return;
     screensaverOverlay.hidden = true;
     if (ssRaf) cancelAnimationFrame(ssRaf);
     ssRaf = null;
+    if (ssResizeHandler) {
+      window.removeEventListener("resize", ssResizeHandler);
+      ssResizeHandler = null;
+    }
+    clearTimeout(ssHintTimer);
     resetIdleTimer();
   }
 
-  screensaverOverlay.addEventListener("mousemove", () => {
-    if (Date.now() - ssActivatedAt > 500) stopScreensaver();
+  screensaverOverlay.addEventListener("mousemove", (e) => {
+    if (Date.now() - ssActivatedAt < 650) return;
+    if (!ssLastMouse) {
+      ssLastMouse = { x: e.clientX, y: e.clientY };
+      return;
+    }
+    if (
+      Math.hypot(e.clientX - ssLastMouse.x, e.clientY - ssLastMouse.y) > 14
+    ) {
+      stopScreensaver();
+    }
   });
   screensaverOverlay.addEventListener("mousedown", stopScreensaver);
   screensaverOverlay.addEventListener("touchstart", stopScreensaver, {
@@ -2340,8 +2814,9 @@
     if (!screensaverOverlay.hidden) {
       e.preventDefault();
       if (e.key === " ") {
-        ssMode = ssMode === "starfield" ? "bounce" : "starfield";
-        screensaverHint.textContent = `BARDSEN 98 SCREENSAVER (${ssMode.toUpperCase()}) · Press Space to switch · Any other key to wake`;
+        cycleScreensaverMode();
+      } else if (/^[1-5]$/.test(e.key)) {
+        setScreensaverMode(SS_MODES[parseInt(e.key, 10) - 1].id);
       } else {
         stopScreensaver();
       }

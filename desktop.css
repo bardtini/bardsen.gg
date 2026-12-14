@@ -38,17 +38,59 @@
   --win-bevel-cell:
     inset -1px -1px #ffffff,
     inset 1px 1px #808080;
-  --font-ui: "Pixelated MS Sans Serif", Arial, sans-serif;
-  --font-body: "MS Sans Serif", Arial, sans-serif;
-  --font-mono: "Lucida Console", "Courier New", Consolas, monospace;
+  --font-ui: "Tahoma", "Segoe UI", Verdana, Arial, sans-serif;
+  --font-body: "Tahoma", "Segoe UI", Verdana, Arial, sans-serif;
+  --font-mono: "Consolas", "Lucida Console", "Courier New", monospace;
 }
 
 /* ==========================================================================
-   1. Base Reset, Utilities & 98.css Pitfall Fixes
+   1. Base Reset, Crisp Win98 Typography & 98.css Pitfall Fixes
    ========================================================================== */
 
 * {
   box-sizing: border-box;
+}
+
+/* Override 98.css bitmap -webkit-font-smoothing:none & transparent shadow-text buttons
+   that drop thin strokes / glitch out on high-DPI & OLED displays */
+body,
+.window,
+.title-bar,
+.title-bar-text,
+button,
+input,
+textarea,
+select,
+option,
+label,
+legend,
+ul.tree-view,
+li[role="tab"],
+.status-bar-field {
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input[type="submit"],
+input[type="reset"] {
+  color: #000000;
+  text-shadow: none;
+  font-size: 12px;
+}
+
+button:disabled,
+input[type="submit"]:disabled,
+input[type="reset"]:disabled {
+  color: var(--win-grey);
+  text-shadow: 1px 1px 0 var(--win-white);
+}
+
+.title-bar-text {
+  font-size: 12px;
+  letter-spacing: 0.1px;
 }
 
 [hidden] {
@@ -268,20 +310,28 @@ body[data-wallpaper="black"] {
   background-image: none;
 }
 
-/* Optional CRT Scanlines, Vignette & 180ms Power-On Flash */
+/* Text-Safe Trinitron CRT Mode (ON by default; subtle scanlines + curved vignette) */
 body.crt-mode::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 9500;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.13) 2px,
-    rgba(0, 0, 0, 0.13) 3px
-  );
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 3px,
+      rgba(0, 0, 0, 0.05) 3px,
+      rgba(0, 0, 0, 0.05) 4px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(255, 0, 0, 0.012) 0px,
+      rgba(0, 255, 0, 0.012) 1px,
+      rgba(0, 128, 255, 0.012) 2px,
+      transparent 3px
+    );
 }
 
 body.crt-mode::after {
@@ -293,8 +343,10 @@ body.crt-mode::after {
   background: radial-gradient(
     ellipse at center,
     rgba(0, 0, 0, 0) 64%,
+    rgba(0, 0, 0, 0.12) 86%,
     rgba(0, 0, 0, 0.28) 100%
   );
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.2);
 }
 
 @keyframes crt-power-on {
@@ -487,7 +539,7 @@ body.crt-mode.crt-flash::after {
   border: none;
   box-shadow: var(--win-bevel-cell);
   padding: 2px 6px;
-  font-size: 11px;
+  font-size: 12px;
   background: var(--win-silver);
   white-space: nowrap;
   overflow: hidden;
@@ -499,7 +551,7 @@ body.crt-mode.crt-flash::after {
   color: var(--win-green);
   font-family: var(--font-mono);
   padding: 4px 6px;
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 5px;
   border: none;
   box-shadow: var(--win-bevel-sunken);
@@ -517,7 +569,7 @@ body.crt-mode.crt-flash::after {
 }
 
 .address-bar-label {
-  font-size: 11px;
+  font-size: 12px;
   flex-shrink: 0;
 }
 
@@ -527,6 +579,7 @@ body.crt-mode.crt-flash::after {
   min-width: 0;
   background-color: var(--win-white);
   color: #000000;
+  font-size: 12px;
 }
 
 /* Compact Progress Indicator Override (fixes 98.css hardcoded width: 100%) */
@@ -556,7 +609,7 @@ body.crt-mode.crt-flash::after {
   align-items: center;
   gap: 2px;
   padding: 1px 4px;
-  font-size: 11px;
+  font-size: 12px;
   border-bottom: 1px solid var(--win-grey);
   margin-bottom: 4px;
   flex-shrink: 0;
@@ -585,7 +638,7 @@ body.crt-mode.crt-flash::after {
   color: #000000;
   text-shadow: none;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -648,7 +701,7 @@ body.crt-mode.crt-flash::after {
 .menu-shortcut {
   margin-left: auto;
   padding-left: 12px;
-  font-size: 10px;
+  font-size: 11px;
   opacity: 0.78;
 }
 
@@ -704,7 +757,7 @@ menu[role="tablist"] > li > button:active {
   color: #000000;
   text-shadow: none;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
   padding: 5px 10px;
   margin: 0;
   display: inline-flex;
@@ -798,7 +851,7 @@ button.donation-link {
   box-shadow: var(--win-bevel-raised);
   text-shadow: none;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: bold;
   line-height: 1.25;
   text-align: left;
@@ -836,7 +889,7 @@ button.donation-link:active {
   flex: 1;
   min-width: 0;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.62;
   color: #000000;
 }
@@ -845,7 +898,7 @@ button.donation-link:active {
   margin: 0 0 6px;
   color: var(--win-navy);
   font-family: var(--font-ui);
-  font-size: 20px;
+  font-size: 21px;
   line-height: 1.2;
   font-weight: 700;
   border-bottom: 2px solid var(--win-navy);
@@ -856,7 +909,7 @@ button.donation-link:active {
   margin: 0 0 8px;
   color: var(--win-navy);
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.3;
   font-weight: 700;
   border-bottom: 1px solid var(--win-silver);
@@ -867,7 +920,7 @@ button.donation-link:active {
   margin: 12px 0 4px;
   color: var(--win-navy);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   font-weight: 700;
 }
@@ -892,7 +945,7 @@ button.donation-link:active {
 .about-text strong {
   color: var(--win-navy);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* Compact "Currently" Status Strip */
@@ -906,7 +959,7 @@ button.donation-link:active {
   background: #f4f4ef;
   box-shadow: var(--win-bevel-cell);
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -943,7 +996,7 @@ button.donation-link:active {
 ul.tree-view.device-manager-tree {
   padding: 10px;
   line-height: 1.65;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 ul.tree-view details > summary {
@@ -981,7 +1034,7 @@ ul.tree-view details > summary {
   justify-content: space-between;
   gap: 8px;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .spec-bar-label {
@@ -991,7 +1044,7 @@ ul.tree-view details > summary {
 
 .spec-bar-value {
   color: #222222;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* ==========================================================================
@@ -1038,8 +1091,8 @@ ul.tree-view details > summary {
 .filter-btn,
 .filter-btn:active {
   min-width: 0;
-  min-height: 22px;
-  padding: 2px 8px;
+  min-height: 23px;
+  padding: 2px 9px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1049,7 +1102,7 @@ ul.tree-view details > summary {
   color: #000000;
   text-shadow: none;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -1086,67 +1139,154 @@ ul.tree-view details > summary {
   box-shadow: var(--win-bevel-pressed);
 }
 
-/* Explorer Spotlight ("Featured Network Places") */
-.spotlight-section {
-  margin-bottom: 12px;
+/* Explorer Network Places — Clean Win98 Explorer Details View */
+.network-places {
+  margin-bottom: 14px;
+  padding: 8px;
 }
 
-.spotlight-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-  font-size: 11px;
-  font-weight: bold;
-  color: var(--win-navy);
-}
-
-.spotlight-header-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.spotlight-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.spotlight-card {
-  background: #f2f2ee;
-  box-shadow: var(--win-bevel-raised);
-  padding: 9px;
+.np-list {
+  background: var(--win-white);
+  border: 1px solid var(--win-grey);
+  box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #dfdfdf;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 0;
 }
 
-.spotlight-card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
+.np-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) auto;
+  align-items: center;
+  background: var(--win-silver);
+  border-bottom: 1px solid var(--win-grey);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: bold;
+  color: #000000;
 }
 
-.spotlight-title-wrap {
+.np-col {
+  padding: 3px 8px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+}
+
+.np-col--action {
+  text-align: right;
+  min-width: 116px;
+}
+
+.np-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 9px;
+  border-bottom: 1px solid #e6e6e6;
+  background: var(--win-white);
+  transition: background-color 80ms ease;
+}
+
+.np-row:last-child {
+  border-bottom: none;
+}
+
+.np-row:nth-child(odd) {
+  background: #f8fafd;
+}
+
+.np-row:hover {
+  background: #edf3fb;
+}
+
+.np-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.np-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
-.spotlight-title {
+.np-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.np-name {
   font-family: var(--font-ui);
   font-size: 12px;
   font-weight: bold;
   color: var(--win-navy);
   text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.np-name:hover {
+  text-decoration: underline;
+}
+
+.np-sub {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: #444444;
+  line-height: 1.35;
+}
+
+.np-sub code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #000000;
+  background: #efefea;
+  padding: 0 4px;
+  border: 1px solid #d4d4cc;
+}
+
+.np-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* Full-width Spotlight Card (used in ReadMe Gaming & SMP tab) */
+.spotlight-card {
+  background: #f4f4f0;
+  box-shadow: var(--win-bevel-raised);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.spotlight-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spotlight-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.spotlight-title {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--win-navy);
+  text-decoration: none;
 }
 
 .spotlight-title:hover {
@@ -1156,8 +1296,8 @@ ul.tree-view details > summary {
 .spotlight-desc {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.5;
   color: #222222;
 }
 
@@ -1165,16 +1305,15 @@ ul.tree-view details > summary {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: auto;
+  gap: 6px;
   padding-top: 2px;
 }
 
 .spotlight-copy-btn,
 .spotlight-open-btn {
   min-width: 0;
-  min-height: 22px;
-  padding: 2px 7px;
+  min-height: 23px;
+  padding: 2px 8px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1184,8 +1323,9 @@ ul.tree-view details > summary {
   color: #000000;
   text-shadow: none;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1205,12 +1345,12 @@ ul.tree-view details > summary {
 .live-pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 1px 6px;
+  gap: 5px;
+  padding: 1px 7px;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: bold;
-  line-height: 1.3;
+  line-height: 1.35;
   background: var(--win-silver);
   color: #000000;
   box-shadow: var(--win-bevel-cell);
@@ -1284,6 +1424,7 @@ legend {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  font-size: 12px;
   font-weight: bold;
   color: var(--win-navy);
   padding: 0 5px;
@@ -1291,21 +1432,30 @@ legend {
 
 .app-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px 6px;
 }
 
-.app-icon {
+.app-icon,
+button.app-icon,
+button.app-icon:active {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 4px;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
   padding: 6px 4px;
+  background: transparent;
+  box-shadow: none;
   text-decoration: none;
   color: #000000;
-  font-size: 11px;
+  text-shadow: none;
+  font-family: var(--font-ui);
+  font-size: 12px;
   text-align: center;
   cursor: pointer;
   border: 1px solid transparent;
@@ -1321,9 +1471,13 @@ legend {
 }
 
 .app-icon b {
-  padding: 1px 3px;
+  padding: 1px 4px;
   line-height: 1.25;
-  word-break: break-word;
+  font-weight: 600;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+  white-space: normal;
 }
 
 .app-icon:hover,
@@ -1340,15 +1494,15 @@ legend {
 /* Live Badge Corner Pip on App Icons (e.g. Twitch LIVE) */
 .app-icon-badge {
   position: absolute;
-  top: -3px;
-  right: -8px;
-  padding: 0 3px;
-  font-size: 8px;
+  top: -4px;
+  right: -10px;
+  padding: 1px 4px;
+  font-size: 10px;
   font-weight: bold;
   background: #ff0000;
   color: #ffffff;
   border: 1px solid #000000;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 /* Authentic Win98 Yellow Tooltip */
@@ -1358,13 +1512,13 @@ legend {
   left: 50%;
   bottom: calc(100% + 4px);
   transform: translateX(-50%);
-  padding: 2px 6px;
+  padding: 2px 7px;
   background: var(--win-yellow-tip);
   color: #000000;
   border: 1px solid #000000;
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: normal;
   white-space: nowrap;
   pointer-events: none;
@@ -1385,7 +1539,7 @@ legend {
   padding: 28px 14px;
   text-align: center;
   color: #404040;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -1444,7 +1598,7 @@ legend {
 
 .dialup-field label {
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: bold;
   color: var(--win-navy);
 }
@@ -1456,8 +1610,8 @@ legend {
 }
 
 .dialup-field select {
-  height: 23px;
-  padding: 2px 26px 2px 4px;
+  height: 24px;
+  padding: 2px 26px 2px 5px;
   color: #000000;
 }
 
@@ -1467,7 +1621,7 @@ legend {
   min-height: 46px;
   resize: none;
   font-size: 12px;
-  padding: 4px;
+  padding: 4px 5px;
   margin: 0;
 }
 
@@ -1481,8 +1635,8 @@ legend {
   width: 100%;
   font-family: var(--font-ui);
   font-weight: bold;
-  font-size: 11px;
-  min-height: 25px;
+  font-size: 12px;
+  min-height: 26px;
   padding: 3px 8px;
   display: inline-flex;
   align-items: center;
@@ -1510,7 +1664,7 @@ legend {
   padding-top: 4px;
   border-top: 1px solid var(--win-light);
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
   color: #404040;
   flex-shrink: 0;
 }
@@ -1774,9 +1928,9 @@ input.cmd-input:focus-visible {
   border-bottom: 2px dashed #000000;
   box-shadow: none;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: bold;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
   cursor: grab;
   transform: translateX(calc(var(--rip-progress, 0) * 65%))
     rotate(calc(var(--rip-progress, 0) * -10deg));
@@ -1851,7 +2005,7 @@ input.cmd-input:focus-visible {
 
 .pack-art-sub {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
   color: #ffffff;
   text-shadow: 1px 1px 0 #000000;
 }
@@ -2046,7 +2200,7 @@ input.cmd-input:focus-visible {
   justify-content: space-between;
   gap: 4px;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: bold;
   position: relative;
   z-index: 2;
@@ -2054,14 +2208,14 @@ input.cmd-input:focus-visible {
 
 .holo-card-name {
   color: #000000;
-  line-height: 1.2;
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .holo-card-num {
   color: #555555;
-  font-size: 9px;
+  font-size: 10px;
   flex-shrink: 0;
 }
 
@@ -2091,7 +2245,7 @@ input.cmd-input:focus-visible {
   justify-content: space-between;
   gap: 4px;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .holo-card-value {
@@ -2105,12 +2259,12 @@ input.cmd-input:focus-visible {
   top: 4px;
   right: 4px;
   z-index: 5;
-  padding: 1px 4px;
+  padding: 1px 5px;
   background: #ff0000;
   color: #ffff00;
   border: 1px solid #000000;
   font-family: var(--font-ui);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: bold;
 }
 
@@ -2119,7 +2273,7 @@ input.cmd-input:focus-visible {
   display: inline-block;
   padding: 1px 5px;
   font-family: var(--font-ui);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: bold;
   text-transform: uppercase;
   border: 1px solid #000000;
@@ -2186,9 +2340,9 @@ input.cmd-input:focus-visible {
   text-align: center;
   background: #e4e4e0;
   border: 1px dashed var(--win-grey);
-  color: #606060;
+  color: #555555;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .binder-count-badge {
@@ -2196,11 +2350,11 @@ input.cmd-input:focus-visible {
   bottom: 4px;
   right: 4px;
   z-index: 5;
-  padding: 1px 4px;
+  padding: 1px 5px;
   background: var(--win-navy);
   color: var(--win-white);
   font-family: var(--font-ui);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: bold;
 }
 
@@ -2222,7 +2376,7 @@ input.cmd-input:focus-visible {
 .desktop-shortcut:hover,
 .desktop-shortcut:active,
 .desktop-shortcut:focus {
-  width: 86px;
+  width: 98px;
   min-width: 0;
   min-height: 0;
   padding: 6px 4px;
@@ -2246,13 +2400,15 @@ input.cmd-input:focus-visible {
 }
 
 .desktop-shortcut-label {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.25;
   padding: 1px 4px;
   color: var(--win-white);
   text-shadow: 1px 1px 0 #000000;
   text-align: center;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 
 .desktop-shortcut:hover .desktop-shortcut-label,
@@ -2318,7 +2474,7 @@ input.cmd-input:focus-visible {
   gap: 8px;
   width: 100%;
   min-width: 0;
-  min-height: 26px;
+  min-height: 27px;
   padding: 4px 10px;
   background: transparent;
   border: none;
@@ -2328,7 +2484,7 @@ input.cmd-input:focus-visible {
   text-decoration: none;
   text-align: left;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -2341,7 +2497,8 @@ input.cmd-input:focus-visible {
   outline: none;
 }
 
-.wallpaper-submenu {
+.wallpaper-submenu,
+.start-submenu {
   background: #b8b8b8;
   margin: 2px 4px;
   padding: 2px 0;
@@ -2576,7 +2733,7 @@ span.modem-led-rx {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .modem-stats-grid {
@@ -2587,7 +2744,7 @@ span.modem-led-rx {
   background: var(--win-white);
   box-shadow: var(--win-bevel-sunken);
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .modem-stats-val {
@@ -2646,7 +2803,7 @@ span.modem-led-rx {
   grid-template-columns: repeat(7, 1fr);
   gap: 1px;
   text-align: center;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .mini-cal-head {
@@ -2798,14 +2955,21 @@ span.modem-led-rx {
 
 .screensaver-hint {
   position: fixed;
-  bottom: 16px;
+  bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
-  color: rgba(255, 255, 255, 0.5);
+  padding: 5px 12px;
+  background: rgba(0, 0, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.82);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
+  transition: opacity 400ms ease;
 }
 
 /* ==========================================================================
@@ -3002,13 +3166,14 @@ span.modem-led-rx {
   }
 
   .app-grid {
-    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 8px 6px;
   }
 
-  .app-icon {
-    min-height: 66px;
-    padding: 7px 3px;
+  .app-icon,
+  button.app-icon {
+    min-height: 68px;
+    padding: 7px 4px;
   }
 
   .app-icon[data-tooltip]::after {
@@ -3118,8 +3283,19 @@ span.modem-led-rx {
 
 /* Extra-narrow phone adjustments */
 @media (max-width: 560px) {
-  .spotlight-grid {
-    grid-template-columns: 1fr;
+  .np-head {
+    display: none;
+  }
+
+  .np-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+  }
+
+  .np-actions {
+    width: 100%;
+    flex-wrap: wrap;
   }
 
   .profile-pic {
@@ -3133,12 +3309,12 @@ span.modem-led-rx {
   }
 
   .taskbar-app-label {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   #bsod-overlay,
   .bsod-overlay {
-    font-size: 12px;
+    font-size: 13px;
     padding: 16px;
   }
 }
