@@ -2,24 +2,20 @@
   "use strict";
 
   /* ========================================================================
-     1. Constants, DOM References & Utilities
+     1. Constants, DOM References & Ephemeral Utilities (Settings Reset on F5)
      ======================================================================== */
-  const WALLPAPERS = [
-    { id: "teal", color: "#008080" },
-    { id: "teal-dither", color: "#008080" },
-    { id: "grid", color: "#008080" },
-    { id: "rivets", color: "#3a6ea5" },
-    { id: "midnight", color: "#1b2838" },
-    { id: "slate", color: "#3a6ea5" },
-    { id: "black", color: "#121212" },
-  ];
-  const WP_KEY = "bardsen_wallpaper";
-  const CRT_KEY = "bardsen_crt";
-  const SOUND_KEY = "bardsen_sound";
-  const BINDER_KEY = "bardsen_packripper_v1";
-  const CORNER_KEY = "bardsen_ss_corners";
-  const SS_MODE_KEY = "bardsen_ss_mode";
-  const GH_CACHE_KEY = "bardsen_gh_cache_v1";
+  // Clean up any legacy persisted setting keys so CRT/sound/wallpaper always reset on refresh
+  try {
+    [
+      "bardsen_wallpaper",
+      "bardsen_crt",
+      "bardsen_sound",
+      "bardsen_ss_mode",
+      "bardsen_ss_corners",
+      "bardsen_gh_cache_v1",
+    ].forEach((k) => localStorage.removeItem(k));
+  } catch (_) {}
+
   const DEFAULT_ORDER = [
     "notepad-window",
     "explorer-window",
@@ -27,8 +23,13 @@
     "cmd-window",
     "packripper-window",
   ];
-  const SESSION_START = Date.now();
+  let sessionStart = Date.now();
   const MOBILE_MQ = window.matchMedia("(max-width: 960px)");
+  const WIDE_MQ = window.matchMedia("(min-width: 1680px)");
+  const RAIL_MQ = window.matchMedia("(min-width: 1280px)");
+  const FINE_POINTER_MQ = window.matchMedia(
+    "(hover: hover) and (pointer: fine)",
+  );
   const REDUCED_MOTION_MQ = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   );
@@ -37,30 +38,24 @@
   const desktopEl = document.querySelector(".desktop");
   const leftColumn = document.querySelector(".col-left");
   const rightColumn = document.querySelector(".col-right");
+  const farColumn = document.querySelector(".col-far");
   const shortcutsEl = $("desktop-shortcuts");
   const taskbarApps = Array.from(document.querySelectorAll(".taskbar-app"));
-  const desktopWindows = Array.from(
-    document.querySelectorAll(".desktop .window"),
-  );
+  const desktopWindows = DEFAULT_ORDER.map((id) => $(id)).filter(Boolean);
   const startBtn = $("start-btn");
   const startMenu = $("start-menu");
   const contextMenu = $("context-menu");
-  const wpToggle = $("wallpaper-toggle");
-  const wpSubmenu = $("wallpaper-submenu");
-  const wpSwatch = $("wallpaper-current-swatch");
-  const wpArrow = $("wallpaper-arrow");
-  const wpOptions = Array.from(document.querySelectorAll(".wp-option"));
   const socialToggle = $("social-toggle");
   const socialSubmenu = $("social-submenu");
   const socialArrow = $("social-arrow");
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
   const aboutModal = $("about-modal");
   const aboutOkBtn = $("about-ok-btn");
   const bsodOverlay = $("bsod-overlay");
   const bsodMessageEl = $("bsod-message");
-  const screensaverOverlay = $("screensaver-overlay");
-  const screensaverCanvas = $("screensaver-canvas");
-  const screensaverHint = $("screensaver-hint");
+  const bootOverlay = $("boot-overlay");
+  const bootPost = $("boot-post");
+  const bootPostLog = $("boot-post-log");
+  const bootSplash = $("boot-splash");
   const modemPopover = $("modem-popover");
   const clockPopover = $("clock-popover");
   const trayModemBtn = $("tray-modem-btn");
@@ -73,19 +68,6 @@
   const emptyEl = $("explorer-empty");
   const emptyQueryEl = $("explorer-empty-query");
 
-  function storageGet(key, fallback = null) {
-    try {
-      const v = localStorage.getItem(key);
-      return v === null ? fallback : v;
-    } catch (_) {
-      return fallback;
-    }
-  }
-  function storageSet(key, val) {
-    try {
-      localStorage.setItem(key, val);
-    } catch (_) {}
-  }
   function sessionGet(key) {
     try {
       const raw = sessionStorage.getItem(key);
@@ -107,10 +89,10 @@
   }
 
   /* ========================================================================
-     2. Sound Blaster 16 Web Audio Synth (0 KB Audio Files, Muted by Default)
+     2. Sound Blaster 16 Web Audio Synth (0 KB Audio Files, Always Muted on F5)
      ======================================================================== */
   let audioCtx = null;
-  let soundEnabled = storageGet(SOUND_KEY, "0") === "1";
+  let soundEnabled = false;
 
   function ensureAudio() {
     if (!audioCtx) {
@@ -184,11 +166,34 @@
       playTone(880, 0.055, "sine", 0.04, 0);
       playTone(1318.5, 0.09, "sine", 0.04, 0.055);
     },
-    startup() {
-      // Classic lush Win98-inspired major-9th chord
+    startup(forcePlay = false) {
+      if (!soundEnabled && !forcePlay) return;
+      const prev = soundEnabled;
+      soundEnabled = true;
       [261.63, 329.63, 392.0, 493.88, 587.33].forEach((f, idx) => {
         playTone(f, 0.65, "triangle", 0.032, idx * 0.06);
       });
+      soundEnabled = prev;
+    },
+    shutdown(forcePlay = false) {
+      if (!soundEnabled && !forcePlay) return;
+      const prev = soundEnabled;
+      soundEnabled = true;
+      [587.33, 493.88, 392.0, 293.66].forEach((f, idx) => {
+        playTone(f, 0.16, "triangle", 0.028, idx * 0.055);
+      });
+      soundEnabled = prev;
+    },
+    postBeep(forcePlay = false) {
+      if (!soundEnabled && !forcePlay) return;
+      const prev = soundEnabled;
+      soundEnabled = true;
+      playTone(1000, 0.085, "square", 0.035, 0);
+      soundEnabled = prev;
+    },
+    foilScratch(vel = 0.5) {
+      const f = 2200 + Math.min(2600, Math.max(0, vel * 2200));
+      playNoise(0.024, 0.026, 0, f);
     },
     tear() {
       playNoise(0.22, 0.065, 0, 2600);
@@ -247,12 +252,12 @@
 
   function toggleSound(force) {
     soundEnabled = typeof force === "boolean" ? force : !soundEnabled;
-    storageSet(SOUND_KEY, soundEnabled ? "1" : "0");
     syncSoundUI();
     if (soundEnabled) sfx.startup();
   }
   traySoundBtn.addEventListener("click", () => toggleSound());
   syncSoundUI();
+  window.BardsenSFX = sfx;
 
   /* ========================================================================
      3. Dynamic Age, Click-to-Cycle Profile Photo & Clipboard Helper
@@ -307,6 +312,9 @@
     btn.addEventListener("click", () => {
       copyText(value).then(() => {
         sfx.copy();
+        if (value === "connect.bardsen.org" && window.BardsenPackRipper) {
+          window.BardsenPackRipper.creditAction("smp");
+        }
         const labelEl = btn.querySelector(".btn-label") || btn;
         const orig = btn.dataset.defaultLabel || labelEl.textContent;
         labelEl.textContent = "Copied!";
@@ -329,35 +337,17 @@
   document.querySelectorAll("[data-start-copy]").forEach((btn) => {
     wireCopyButton(btn, btn.dataset.startCopy, true);
   });
+  document.addEventListener("click", (e) => {
+    const qLink = e.target.closest("[data-quest]");
+    if (qLink && window.BardsenPackRipper) {
+      window.BardsenPackRipper.creditAction(qLink.dataset.quest);
+    }
+  });
 
   /* ========================================================================
-     4. Wallpaper & CRT Mode Manager
+     4. Locked 98 Setup Grid Wallpaper & Ephemeral CRT Mode (Resets ON on F5)
      ======================================================================== */
-  let currentWallpaper =
-    document.body.dataset.wallpaper || storageGet(WP_KEY, "teal");
-
-  function applyWallpaper(id, persist = true) {
-    const found = WALLPAPERS.find((w) => w.id === id) || WALLPAPERS[0];
-    currentWallpaper = found.id;
-    document.body.dataset.wallpaper = found.id;
-    if (themeMeta) themeMeta.setAttribute("content", found.color);
-    if (wpSwatch) wpSwatch.style.backgroundColor = found.color;
-    wpOptions.forEach((btn) => {
-      const check = btn.querySelector(".wp-check");
-      if (check) {
-        check.textContent = btn.dataset.wallpaper === found.id ? "✓" : "";
-      }
-    });
-    if (persist) storageSet(WP_KEY, found.id);
-  }
-
-  function cycleWallpaper() {
-    const idx = WALLPAPERS.findIndex((w) => w.id === currentWallpaper);
-    const next = WALLPAPERS[(idx + 1) % WALLPAPERS.length];
-    applyWallpaper(next.id, true);
-    sfx.click();
-  }
-  applyWallpaper(currentWallpaper, false);
+  document.body.dataset.wallpaper = "grid";
 
   function syncCrtUI() {
     const on = document.body.classList.contains("crt-mode");
@@ -368,13 +358,12 @@
       : "Toggle CRT Display Mode";
   }
 
-  function toggleCrt(force) {
+  function toggleCrt(force, { silent = false } = {}) {
     const next =
       typeof force === "boolean"
         ? force
         : !document.body.classList.contains("crt-mode");
     document.body.classList.toggle("crt-mode", next);
-    storageSet(CRT_KEY, next ? "1" : "0");
     syncCrtUI();
     if (next && !REDUCED_MOTION_MQ.matches) {
       document.body.classList.remove("crt-flash");
@@ -382,8 +371,9 @@
       document.body.classList.add("crt-flash");
       setTimeout(() => document.body.classList.remove("crt-flash"), 260);
     }
-    sfx.click();
+    if (!silent) sfx.click();
   }
+  document.body.classList.add("crt-mode");
   trayCrtBtn.addEventListener("click", () => toggleCrt());
   syncCrtUI();
 
@@ -512,6 +502,8 @@
   function renderDesktop(newlyOpenedId = null) {
     captureVisibleScrolls();
     const isMobile = MOBILE_MQ.matches;
+    const isWide = WIDE_MQ.matches && !isMobile;
+    const showRail = RAIL_MQ.matches && !isMobile;
     const openIds = winState.order.filter(
       (id) => winState.status[id] === "open",
     );
@@ -558,9 +550,18 @@
         leftColumn.appendChild(leftEl);
       }
     }
-    const rightIds = isMobile
-      ? visibleIds.filter((id) => id !== renderedIds[0])
-      : visibleIds.slice(1);
+
+    let rightIds = [];
+    let farIds = [];
+    if (isMobile) {
+      rightIds = visibleIds.filter((id) => id !== renderedIds[0]);
+    } else if (isWide && visibleIds.length >= 3) {
+      // 3-Zone Full-Bleed Widescreen: Col 1 (ReadMe) | Col 2 (Explorer) | Col 3 (Dialup + DOS/Packs)
+      rightIds = [visibleIds[1]];
+      farIds = visibleIds.slice(2);
+    } else {
+      rightIds = visibleIds.slice(1);
+    }
 
     rightIds.forEach((id, idx) => {
       const el = $(id);
@@ -572,16 +573,30 @@
       }
     });
 
+    if (farColumn) {
+      farIds.forEach((id, idx) => {
+        const el = $(id);
+        if (
+          el.parentElement !== farColumn ||
+          farColumn.children[idx] !== el
+        ) {
+          farColumn.appendChild(el);
+        }
+      });
+      farColumn.classList.toggle("is-empty", farIds.length === 0);
+      farColumn.dataset.count = String(farIds.length);
+    }
+
     leftColumn.classList.toggle("is-empty", renderedIds.length === 0);
     rightColumn.classList.toggle(
       "is-empty",
-      isMobile || visibleIds.length <= 1,
+      isMobile || rightIds.length === 0,
     );
     desktopEl.classList.toggle("is-single", renderedIds.length === 1);
-    rightColumn.dataset.count = String(
-      Math.max(0, isMobile ? 0 : visibleIds.length - 1),
-    );
-    shortcutsEl.hidden = openIds.length > 0;
+    desktopEl.classList.toggle("is-wide-3col", isWide && farIds.length > 0);
+    rightColumn.dataset.count = String(isMobile ? 0 : rightIds.length);
+    shortcutsEl.hidden = !showRail && openIds.length > 0;
+    shortcutsEl.classList.toggle("is-rail", showRail && openIds.length > 0);
 
     taskbarApps.forEach((app) => {
       const id = app.dataset.window;
@@ -606,16 +621,36 @@
       winState.maximizedId = null;
     }
     if (promote) {
-      winState.order = [id, ...winState.order.filter((item) => item !== id)];
+      if (
+        WIDE_MQ.matches &&
+        !MOBILE_MQ.matches &&
+        (id === "cmd-window" || id === "packripper-window") &&
+        winState.status["notepad-window"] === "open" &&
+        winState.status["explorer-window"] === "open"
+      ) {
+        // Keep ReadMe (Col 1) and Explorer (Col 2) anchored on widescreen; dock DOS/Packs in Col 3!
+        const rest = winState.order.filter(
+          (item) =>
+            item !== "notepad-window" &&
+            item !== "explorer-window" &&
+            item !== id,
+        );
+        winState.order = ["notepad-window", "explorer-window", id, ...rest];
+      } else {
+        winState.order = [id, ...winState.order.filter((item) => item !== id)];
+      }
     }
     winState.activeId = id;
     renderDesktop(wasHidden ? id : null);
     if (!silent) sfx.open();
-    if (id === "cmd-window") {
+    if (id === "cmd-window" && !MOBILE_MQ.matches) {
       setTimeout(() => {
         const ci = $("cmd-input");
         if (ci) ci.focus();
       }, 30);
+    }
+    if (id === "packripper-window" && window.BardsenPackRipper) {
+      window.BardsenPackRipper.refresh();
     }
   }
 
@@ -661,9 +696,133 @@
     sfx.open();
   }
 
-  if (MOBILE_MQ.addEventListener) {
-    MOBILE_MQ.addEventListener("change", () => renderDesktop());
+  [MOBILE_MQ, WIDE_MQ, RAIL_MQ].forEach((mq) => {
+    if (mq.addEventListener) {
+      mq.addEventListener("change", () => renderDesktop());
+    }
+  });
+
+  /* ========================================================================
+     6b. Authentic ~2.0s Skippable Windows 98 Reboot Sequence (Restart Desktop)
+     ======================================================================== */
+  let bootTimers = [];
+  let isBooting = false;
+
+  function clearBootTimers() {
+    bootTimers.forEach((t) => clearTimeout(t));
+    bootTimers = [];
   }
+
+  function restoreDefaultDesktop() {
+    // Reset every window, tab, search, scroll, session clock, CRT=ON, Sound=Muted, Pipes default
+    stopMatrix();
+    winState.status["notepad-window"] = "open";
+    winState.status["explorer-window"] = "open";
+    winState.status["dialup-window"] = "open";
+    winState.status["cmd-window"] = "closed";
+    winState.status["packripper-window"] = "closed";
+    winState.order = [...DEFAULT_ORDER];
+    winState.activeId = "notepad-window";
+    winState.maximizedId = null;
+    selectReadmeTab("overview", true);
+    activeCategory = "all";
+    filterBtns.forEach((b) => {
+      const on = b.dataset.filter === "all";
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    searchInput.value = "";
+    runSearchFilter();
+    Object.keys(savedScroll).forEach((k) => {
+      savedScroll[k] = 0;
+    });
+    document
+      .querySelectorAll(".explorer-view, .tabpanel-body, .dialup-panel, .cmd-screen")
+      .forEach((el) => {
+        el.scrollTop = 0;
+      });
+    sessionStart = Date.now();
+    document.body.dataset.wallpaper = "grid";
+    toggleCrt(true, { silent: true });
+    soundEnabled = false;
+    syncSoundUI();
+    cmdOutput.textContent = "";
+    cmdBanner();
+    if (window.BardsenScreensaver) {
+      window.BardsenScreensaver.setMode("pipes");
+    }
+    renderDesktop();
+  }
+
+  function finishReboot(hadSound) {
+    if (!isBooting) return;
+    clearBootTimers();
+    isBooting = false;
+    restoreDefaultDesktop();
+    bootPost.hidden = true;
+    bootSplash.hidden = true;
+    bootOverlay.hidden = true;
+    if (hadSound) sfx.startup(true);
+  }
+
+  function rebootDesktop() {
+    if (isBooting) return;
+    closeAllPopups();
+    if (window.BardsenScreensaver) window.BardsenScreensaver.stop();
+    const hadSound = soundEnabled;
+    isBooting = true;
+
+    if (REDUCED_MOTION_MQ.matches) {
+      bootOverlay.hidden = false;
+      bootPost.hidden = true;
+      bootSplash.hidden = false;
+      bootTimers.push(setTimeout(() => finishReboot(hadSound), 380));
+      return;
+    }
+
+    sfx.shutdown(hadSound);
+    bootOverlay.hidden = false;
+    bootPost.hidden = false;
+    bootSplash.hidden = true;
+    bootPostLog.textContent = "";
+
+    const postLines = [
+      "Host System : Dell PowerEdge R730 (2x Xeon E5-2680 v3) / RX 9070 XT",
+      'Displays    : 27" OLED G6 (360 Hz) + 24" onn. FHD (180 Hz)',
+      "Audio Bus   : MOTU M2 Studio DAC + Shure SM7B + FiiO FH3",
+      "Memory Test : 131072K OK (128 GB ECC DDR4)",
+      "Primary IDE : BARDSEN-OS 98 SE [C:\\BARDSEN] ... OK",
+      "Network     : Bardsen Hosting (bardsen.org) / SMP (connect.bardsen.org) ... READY",
+      "",
+      "Starting Bardsen Windows 98...",
+    ];
+
+    bootTimers.push(
+      setTimeout(() => {
+        sfx.postBeep(hadSound);
+      }, 120),
+    );
+    postLines.forEach((line, idx) => {
+      bootTimers.push(
+        setTimeout(() => {
+          bootPostLog.textContent += (idx ? "\n" : "") + line;
+        }, 80 + idx * 85),
+      );
+    });
+    bootTimers.push(
+      setTimeout(() => {
+        bootPost.hidden = true;
+        bootSplash.hidden = false;
+      }, 880),
+    );
+    bootTimers.push(
+      setTimeout(() => {
+        finishReboot(hadSound);
+      }, 1980),
+    );
+  }
+
+  bootOverlay.addEventListener("click", () => finishReboot(false));
 
   desktopWindows.forEach((win) => {
     const id = win.id;
@@ -756,9 +915,6 @@
     startMenu.hidden = true;
     startBtn.classList.remove("open");
     startBtn.setAttribute("aria-expanded", "false");
-    wpSubmenu.hidden = true;
-    wpToggle.setAttribute("aria-expanded", "false");
-    wpArrow.textContent = "▸";
     if (socialSubmenu && socialToggle && socialArrow) {
       socialSubmenu.hidden = true;
       socialToggle.setAttribute("aria-expanded", "false");
@@ -815,48 +971,25 @@
     else closeStartMenu();
   });
 
-  wpToggle.addEventListener("click", () => {
-    const nextOpen = wpSubmenu.hidden;
-    wpSubmenu.hidden = !nextOpen;
-    wpToggle.setAttribute("aria-expanded", String(nextOpen));
-    wpArrow.textContent = nextOpen ? "▾" : "▸";
-    if (nextOpen && socialSubmenu && socialToggle && socialArrow) {
-      socialSubmenu.hidden = true;
-      socialToggle.setAttribute("aria-expanded", "false");
-      socialArrow.textContent = "▸";
-    }
-    sfx.click();
-  });
-
   if (socialToggle && socialSubmenu && socialArrow) {
     socialToggle.addEventListener("click", () => {
       const nextOpen = socialSubmenu.hidden;
       socialSubmenu.hidden = !nextOpen;
       socialToggle.setAttribute("aria-expanded", String(nextOpen));
       socialArrow.textContent = nextOpen ? "▾" : "▸";
-      if (nextOpen) {
-        wpSubmenu.hidden = true;
-        wpToggle.setAttribute("aria-expanded", "false");
-        wpArrow.textContent = "▸";
-      }
       sfx.click();
     });
   }
-
-  wpOptions.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      applyWallpaper(btn.dataset.wallpaper, true);
-      sfx.click();
-    });
-  });
 
   startMenu.querySelectorAll("[data-start-action]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const act = btn.dataset.startAction;
       closeStartMenu();
-      if (act === "reload") location.reload();
+      if (act === "reload") rebootDesktop();
       else if (act === "toggle-crt") toggleCrt();
-      else if (act === "screensaver") startScreensaver();
+      else if (act === "screensaver" && window.BardsenScreensaver) {
+        window.BardsenScreensaver.start();
+      }
     });
   });
 
@@ -912,10 +1045,10 @@
       else if (act === "reset-layout") resetLayout();
       else if (act === "open-cmd") openWindow("cmd-window");
       else if (act === "open-packripper") openWindow("packripper-window");
-      else if (act === "cycle-wallpaper") cycleWallpaper();
       else if (act === "toggle-crt") toggleCrt();
-      else if (act === "launch-screensaver") startScreensaver();
-      else if (act === "open-rig") {
+      else if (act === "launch-screensaver" && window.BardsenScreensaver) {
+        window.BardsenScreensaver.start();
+      } else if (act === "open-rig") {
         selectReadmeTab("rig", true);
         openWindow("notepad-window");
       }
@@ -980,12 +1113,12 @@
       const action = btn.dataset.menuAction;
       closeMenuBar();
       if (action === "reset-layout") resetLayout();
-      else if (action === "reload") location.reload();
+      else if (action === "reload") rebootDesktop();
       else if (action === "focus-search") focusExplorerSearch();
-      else if (action === "cycle-wallpaper") cycleWallpaper();
       else if (action === "toggle-crt") toggleCrt();
-      else if (action === "launch-screensaver") startScreensaver();
-      else if (action === "open-about") openAboutModal();
+      else if (action === "launch-screensaver" && window.BardsenScreensaver) {
+        window.BardsenScreensaver.start();
+      } else if (action === "open-about") openAboutModal();
       else if (action === "open-cmd") openWindow("cmd-window");
       else if (action === "open-packripper") openWindow("packripper-window");
       else if (action === "close-notepad") closeWindow("notepad-window");
@@ -994,7 +1127,12 @@
       } else if (action === "copy-email") {
         copyText("daniel@bardsen.gg").then(() => sfx.copy());
       } else if (action === "copy-smp") {
-        copyText("connect.bardsen.org").then(() => sfx.copy());
+        copyText("connect.bardsen.org").then(() => {
+          sfx.copy();
+          if (window.BardsenPackRipper) {
+            window.BardsenPackRipper.creditAction("smp");
+          }
+        });
       }
     });
   });
@@ -1281,7 +1419,7 @@
   }
 
   function updateModemUptime() {
-    const sec = Math.floor((Date.now() - SESSION_START) / 1000);
+    const sec = Math.floor((Date.now() - sessionStart) / 1000);
     const h = String(Math.floor(sec / 3600)).padStart(2, "0");
     const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
     const s = String(sec % 60).padStart(2, "0");
@@ -1425,6 +1563,7 @@
       const user = Array.isArray(r.data) ? r.data[0] : null;
       if (!user) throw new Error("Empty");
       if (user.stream) {
+        window.BardsenLive.twitchLive = true;
         badge.hidden = false;
         const game = user.stream.game ? user.stream.game.displayName : "Live";
         const viewers = user.stream.viewersCount || 0;
@@ -1433,6 +1572,7 @@
         }
         modemCell.textContent = `LIVE (${viewers})`;
       } else {
+        window.BardsenLive.twitchLive = false;
         badge.hidden = true;
         if (icon) {
           icon.dataset.tooltip = `twitch.tv/BARDTINI • Offline (${user.followers || 0} followers)`;
@@ -1445,7 +1585,40 @@
     }
   }
 
-  // Feed 4: GitHub Build Telemetry (lazy-fetched + 15-min localStorage cache)
+  // Feed 3b: Live Overwatch 2 Career Telemetry (Danyul#11965 via OverFast CORS *)
+  let latestOw = null;
+  async function loadOverwatchTelemetry(force = false) {
+    const icon = $("icon-overwatch");
+    const modemCell = $("modem-feed-ow");
+    try {
+      const r = await telemetryFetch(
+        "https://overfast-api.tekrop.fr/players/Danyul-11965/summary",
+        { cacheKey: "bds_ow_v1", ttlMs: 900000, force },
+      );
+      const d = r.data || {};
+      const tank = d.competitive && d.competitive.pc && d.competitive.pc.tank;
+      const div = tank && tank.division
+        ? `${tank.division[0].toUpperCase()}${tank.division.slice(1)} ${tank.tier}`
+        : null;
+      const season =
+        d.competitive && d.competitive.pc ? d.competitive.pc.season : null;
+      const endorse = d.endorsement ? d.endorsement.level : null;
+      latestOw = { username: d.username || "Danyul", div, season, endorse, title: d.title || "" };
+      if (icon) {
+        const parts = ["Danyul#11965"];
+        if (div) parts.push(`${season ? `S${season} ` : ""}Tank: ${div}`);
+        if (endorse) parts.push(`Endorse Lv.${endorse}`);
+        icon.dataset.tooltip = parts.join(" • ");
+      }
+      if (modemCell) {
+        modemCell.textContent = div ? `Tank ${div}` : "Danyul#11965";
+      }
+    } catch (_) {
+      if (modemCell) modemCell.textContent = "Danyul#11965";
+    }
+  }
+
+  // Feed 4: GitHub Build Telemetry (lazy-fetched + 15-min sessionStorage cache)
   let ghLoaded = false;
   async function loadGithubTelemetry(force = false) {
     if (ghLoaded && !force) return;
@@ -1454,19 +1627,14 @@
     const modemCell = $("modem-feed-github");
 
     if (!force) {
-      try {
-        const raw = storageGet(GH_CACHE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Date.now() < parsed.exp) {
-            ghLoaded = true;
-            aboutMeta.textContent = parsed.summary;
-            if (ghIcon) ghIcon.dataset.tooltip = parsed.repoTip;
-            modemCell.textContent = parsed.short;
-            return;
-          }
-        }
-      } catch (_) {}
+      const cached = sessionGet("bds_gh_v1");
+      if (cached) {
+        ghLoaded = true;
+        aboutMeta.textContent = cached.summary;
+        if (ghIcon) ghIcon.dataset.tooltip = cached.repoTip;
+        modemCell.textContent = cached.short;
+        return;
+      }
     }
 
     try {
@@ -1504,10 +1672,7 @@
       aboutMeta.textContent = summary;
       if (ghIcon) ghIcon.dataset.tooltip = repoTip;
       modemCell.textContent = short;
-      storageSet(
-        GH_CACHE_KEY,
-        JSON.stringify({ exp: Date.now() + 900000, summary, repoTip, short }),
-      );
+      sessionSet("bds_gh_v1", { summary, repoTip, short }, 900000);
     } catch (_) {
       modemCell.textContent = "Rate-limited";
     }
@@ -1532,10 +1697,13 @@
     } catch (_) {}
   }
 
+  window.BardsenLive = { twitchLive: false };
+
   function refreshAllTelemetry(force = false) {
     loadSmpTelemetry(force);
     loadDiscordTelemetry(force);
     loadTwitchTelemetry(force);
+    loadOverwatchTelemetry(force);
     if (force) loadGithubTelemetry(true);
   }
 
@@ -1610,7 +1778,12 @@
       clearTimeout(stepTimer1);
       if (response.ok) {
         setDialProgress(100);
-        statusLog.textContent = "STATUS: PACKET DELIVERED! (200 OK)";
+        const awarded =
+          window.BardsenPackRipper &&
+          window.BardsenPackRipper.creditAction("dialup");
+        statusLog.textContent = awarded
+          ? "STATUS: PACKET DELIVERED! (200 OK) • +250 BC PACK CREDITED!"
+          : "STATUS: PACKET DELIVERED! (200 OK)";
         sfx.copy();
         form.reset();
         msgInput.placeholder = TOPIC_PLACEHOLDERS["General / Say Hi"];
@@ -1659,12 +1832,13 @@
     "idrac",
     "docker",
     "ping",
+    "ow",
     "games",
     "links",
     "dir",
     "color",
     "matrix",
-    "wallpaper",
+    "reboot",
     "crt",
     "sound",
     "open",
@@ -1775,11 +1949,12 @@
       cmdPrint("  idrac              Dell PowerEdge R730 simulated telemetry");
       cmdPrint("  docker ps          List running homelab containers");
       cmdPrint("  ping smp           Ping Bardsen SMP (connect.bardsen.org)");
+      cmdPrint("  ow                 Show live Overwatch 2 stats (Danyul#11965)");
       cmdPrint("  games / links      List active games or site links");
       cmdPrint("  dir                List virtual C:\\BARDSEN files");
       cmdPrint("  open <app>         Open explorer, notepad, dialup, packs");
-      cmdPrint("  wallpaper <theme>  teal | teal-dither | grid | rivets | midnight | slate | black");
       cmdPrint("  crt / sound        Toggle CRT scanlines or Sound Blaster SFX");
+      cmdPrint("  reboot             Run authentic Win98 BIOS POST & reboot");
       cmdPrint("  color 0a..0f       Change terminal text color");
       cmdPrint("  matrix             Launch green matrix rain");
       cmdPrint("  screensaver [mode] Start Win98 screensaver (pipes | windows | mystify | starfield | bounce)");
@@ -1794,7 +1969,7 @@
       cmdPrint("  |_____|\\___/  OS:      Bardsen 98 SE (Static Web)");
       cmdPrint("                Host:    Dell PowerEdge R730 (Unraid)");
       cmdPrint("                Homelab: 2x Xeon E5-2680 v3 | 128 GB ECC | 2x Tesla P40");
-      cmdPrint("                Rig:     RX 9070 XT + OLED G6 360Hz | Blade 14 RTX 3070");
+      cmdPrint('                Rig:     RX 9070 XT | 27" OLED G6 360Hz + 24" onn. 180Hz');
       cmdPrint("                Audio:   MOTU M2 + Shure SM7B + FiiO FH3");
       cmdPrint("                Input:   Razer Viper V3 Pro + Keychron K2 HE");
     } else if (cmd === "idrac") {
@@ -1827,11 +2002,20 @@
           }
         }, n * 220);
       });
+    } else if (cmd === "ow" || cmd === "overwatch") {
+      if (latestOw) {
+        cmdPrint(`Overwatch 2 — Danyul#11965 (${latestOw.title || "Tank Main"})`, "cmd-line--cyan");
+        cmdPrint(`  PC Comp Rank : ${latestOw.div ? `Season ${latestOw.season || ""} Tank ${latestOw.div}` : "Unranked"}`);
+        cmdPrint(`  Endorsement  : Level ${latestOw.endorse || "-"}`);
+        cmdPrint("  Career URL   : https://overwatch.blizzard.com/en-us/career/Danyul-11965/");
+      } else {
+        cmdPrint("Overwatch 2 — Danyul#11965 | https://overwatch.blizzard.com/en-us/career/Danyul-11965/");
+      }
     } else if (cmd === "games") {
-      cmdPrint("Active: Fortnite Zero Build, Overwatch 2, League of Legends (NA1), Minecraft (Bardsen SMP), Roblox, Pokemon GO.");
+      cmdPrint("Active: Fortnite Zero Build, Overwatch 2 (Danyul#11965), League of Legends (NA1), Minecraft (Bardsen SMP), Roblox, Pokemon GO.");
     } else if (cmd === "links") {
-      cmdPrint("Projects : bardsen.org | bardsen.org/smp | dan.bardsen.org | github.com/BARDTINI | modrinth.com/user/bardtini");
-      cmdPrint("Social   : twitch.tv/BARDTINI | youtube.com/@dunl | tiktok.com/@BARDTINI | snapchat.com/add/bardtini | discord.gg/d3qaDWXzMu");
+      cmdPrint("Projects : bardsen.org | bardsen.org/smp | dan.bardsen.org | github.com/BARDTINI");
+      cmdPrint("Social   : twitch.tv/BARDTINI | youtube.com/@dunl | tiktok.com/@BARDTINI | instagram.com/ivarsoey | discord.gg/d3qaDWXzMu");
     } else if (cmd === "dir" || cmd === "ls") {
       cmdPrint(" Volume in drive C is BARDSEN98");
       cmdPrint("  README      TXT      4,096  12-14-26");
@@ -1858,12 +2042,9 @@
     } else if (cmd === "matrix") {
       startMatrix();
     } else if (cmd === "wallpaper" || cmd === "wp") {
-      if (WALLPAPERS.some((w) => w.id === arg)) {
-        applyWallpaper(arg, true);
-        cmdPrint(`Wallpaper switched to "${arg}".`, "cmd-line--accent");
-      } else {
-        cmdPrint(`Available: ${WALLPAPERS.map((w) => w.id).join(", ")}`, "cmd-line--warn");
-      }
+      cmdPrint('Group Policy: Desktop wallpaper is locked to "98 Setup Grid".', "cmd-line--warn");
+    } else if (cmd === "reboot" || cmd === "restart") {
+      rebootDesktop();
     } else if (cmd === "crt") {
       toggleCrt();
       cmdPrint(
@@ -1888,11 +2069,9 @@
         cmdPrint("Usage: open explorer | notepad | dialup | packs", "cmd-line--warn");
       }
     } else if (cmd === "screensaver" || cmd === "ss") {
-      if (arg && SS_MODES.some((m) => m.id === arg)) {
-        ssMode = arg;
-        storageSet(SS_MODE_KEY, ssMode);
+      if (window.BardsenScreensaver) {
+        window.BardsenScreensaver.start(arg || undefined);
       }
-      startScreensaver();
     } else if (cmd === "cls" || cmd === "clear") {
       cmdOutput.textContent = "";
     } else if (cmd === "bsod" || (cmd === "rm" && arg.includes("-rf"))) {
@@ -1949,877 +2128,41 @@
   });
 
   /* ========================================================================
-     13. PackRipper98.exe — Foil Booster Pack Simulator + 3D Holo Binder
+     13 & 14. External Module Wiring (PackRipper98 v2 + WebGL 3D Pipes)
      ======================================================================== */
-  const CARD_POOL = [
-    { id: 1, num: "01/16", name: "3.5\" Floppy Disk", icon: "px-floppy", rarity: "common", usd: 2, desc: "1.44 MB of pure 1998 power." },
-    { id: 2, num: "02/16", name: "56K Dialup Modem", icon: "px-modem", rarity: "common", usd: 3, desc: "Plays the song of its people." },
-    { id: 3, num: "03/16", name: "Windows 98 Folder", icon: "px-folder", rarity: "common", usd: 2, desc: "Packed with Daniel's verified links." },
-    { id: 4, num: "04/16", name: "Blue Compass Arm", icon: "px-speaker-on", rarity: "common", usd: 4, desc: "Zero desk wobble, maximum reach." },
-    { id: 5, num: "05/16", name: "Balanced Silicone Tip", icon: "px-crt", rarity: "common", usd: 3, desc: "Locked-in acoustic seal." },
-    { id: 6, num: "06/16", name: "Unraid Parity Check", icon: "px-status", rarity: "uncommon", usd: 8, desc: "32 TB verified, 0 sync errors." },
-    { id: 7, num: "07/16", name: "Keychron K2 HE", icon: "px-cmd", rarity: "uncommon", usd: 11, desc: "Hall-effect actuation precision." },
-    { id: 8, num: "08/16", name: "Viper V3 Pro", icon: "px-steam", rarity: "uncommon", usd: 14, desc: "1257 DPI, 0% ballistic overshoot." },
-    { id: 9, num: "09/16", name: "Bardsen SMP Pickaxe", icon: "px-smp", rarity: "uncommon", usd: 12, desc: "100% No P2W survival grind." },
-    { id: 10, num: "10/16", name: "MOTU M2 DAC", icon: "px-speaker-on", rarity: "rare", usd: 26, desc: "Clean 24-bit/48kHz studio signal." },
-    { id: 11, num: "11/16", name: "Zero Build Crown", icon: "px-fortnite", rarity: "rare", usd: 30, desc: "No builds, pure aim tracking." },
-    { id: 12, num: "12/16", name: "RX 9070 XT Rig", icon: "px-computer", rarity: "rare", usd: 42, desc: "Paired with OLED G6 360 Hz." },
-    { id: 13, num: "13/16", name: "Shure SM7B Holo", icon: "px-discord", rarity: "holo", usd: 85, desc: "Warm FM-radio broadcast tone." },
-    { id: 14, num: "14/16", name: "R730 Jet Engine EX", icon: "px-hosting", rarity: "holo", usd: 110, desc: "Dual Xeon E5-2680 v3 roar." },
-    { id: 15, num: "15/16", name: "Tesla P40 24GB EX", icon: "px-pack", rarity: "holo", usd: 145, desc: "Local llama.cpp inference beast." },
-    { id: 16, num: "16/16", name: "Gold Rayquaza 98", icon: "px-star", rarity: "secret", usd: 390, desc: "Ultra-rare golden chase card." },
-  ];
-
-  const RARITY_LABELS = {
-    common: "Common",
-    uncommon: "Uncommon",
-    rare: "Rare",
-    holo: "Holo EX",
-    secret: "Secret Gold",
+  window.BardsenUI = {
+    closeAllPopups,
+    openWindow,
+    openDialupWith({ topic, prefill } = {}) {
+      openWindow("dialup-window");
+      if (topic && topicSelect) {
+        topicSelect.value = topic;
+        msgInput.placeholder =
+          TOPIC_PLACEHOLDERS[topic] || TOPIC_PLACEHOLDERS["General / Say Hi"];
+      }
+      if (prefill && msgInput) msgInput.value = prefill;
+    },
   };
-  const USD_TO_NOK = 10.9;
 
-  function loadBinder() {
-    try {
-      const raw = storageGet(BINDER_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.counts === "object") return parsed;
-      }
-    } catch (_) {}
-    return { packs: 0, counts: {} };
+  if (window.BardsenPackRipper) {
+    window.BardsenPackRipper.init();
   }
-
-  let binder = loadBinder();
-  function saveBinder() {
-    storageSet(BINDER_KEY, JSON.stringify(binder));
-  }
-
-  function updateBinderStats() {
-    const owned = Object.keys(binder.counts).filter(
-      (k) => binder.counts[k] > 0,
-    );
-    let totalUsd = 0;
-    CARD_POOL.forEach((c) => {
-      const qty = binder.counts[c.id] || 0;
-      totalUsd += qty * c.usd;
-    });
-    const totalNok = Math.round(totalUsd * USD_TO_NOK);
-    $("pr-collected").textContent = `${owned.length}/${CARD_POOL.length}`;
-    $("pr-packs").textContent = String(binder.packs);
-    $("pr-value").textContent = `${totalNok.toLocaleString()} kr ($${totalUsd.toLocaleString()})`;
-    $("pr-binder-summary").textContent =
-      owned.length === CARD_POOL.length
-        ? "MASTER SET COMPLETE! All 16/16 Bardsen '98 cards pulled!"
-        : `Collected ${owned.length}/16 unique cards across ${binder.packs} pack(s).`;
-  }
-
-  function pickByRarity(rarities) {
-    const pool = CARD_POOL.filter((c) => rarities.includes(c.rarity));
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-
-  function generatePack() {
-    const cards = [];
-    cards.push(pickByRarity(["common"]));
-    cards.push(pickByRarity(["common"]));
-    cards.push(pickByRarity(["common", "uncommon"]));
-    cards.push(pickByRarity(["uncommon", "rare"]));
-    // Slot 5 guaranteed Rare+ hit slot!
-    const roll = Math.random();
-    if (roll < 0.08) cards.push(pickByRarity(["secret"]));
-    else if (roll < 0.36) cards.push(pickByRarity(["holo"]));
-    else cards.push(pickByRarity(["rare"]));
-    return cards;
-  }
-
-  function attachHoloTilt(cardEl) {
-    cardEl.addEventListener("pointermove", (e) => {
-      if (REDUCED_MOTION_MQ.matches) return;
-      const r = cardEl.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;
-      const y = (e.clientY - r.top) / r.height;
-      const rx = ((0.5 - y) * 18).toFixed(1);
-      const ry = ((x - 0.5) * 20).toFixed(1);
-      cardEl.style.setProperty("--rx", `${rx}deg`);
-      cardEl.style.setProperty("--ry", `${ry}deg`);
-      cardEl.style.setProperty("--mx", `${Math.round(x * 100)}%`);
-      cardEl.style.setProperty("--my", `${Math.round(y * 100)}%`);
-    });
-    cardEl.addEventListener("pointerleave", () => {
-      cardEl.style.setProperty("--rx", "0deg");
-      cardEl.style.setProperty("--ry", "0deg");
-    });
-  }
-
-  function buildCardElement(card, { facedown = false, isNew = false, qty = 0 } = {}) {
-    const el = document.createElement("div");
-    el.className = `holo-card rarity-${card.rarity}${facedown ? " is-facedown" : ""}`;
-    el.setAttribute("role", "button");
-    el.setAttribute("tabindex", "0");
-    el.setAttribute(
-      "aria-label",
-      facedown ? "Face-down card — click to flip" : `${card.name} (${RARITY_LABELS[card.rarity]})`,
-    );
-
-    const nok = Math.round(card.usd * USD_TO_NOK);
-    el.innerHTML =
-      (isNew ? '<span class="card-new-badge">NEW!</span>' : "") +
-      `<div class="holo-card-header"><span class="holo-card-name"></span><span class="holo-card-num">${card.num}</span></div>` +
-      `<div class="holo-card-art"><svg class="px-icon-xl" aria-hidden="true"><use href="#${card.icon}"></use></svg></div>` +
-      `<div class="holo-card-meta">` +
-      `<span class="rarity-badge rarity-badge--${card.rarity}">${RARITY_LABELS[card.rarity]}</span>` +
-      `<div class="holo-card-footer"><span class="holo-card-value">${nok} kr / $${card.usd}</span></div>` +
-      `</div>` +
-      (qty > 1 ? `<span class="binder-count-badge">x${qty}</span>` : "");
-
-    el.querySelector(".holo-card-name").textContent = card.name;
-    el.title = card.desc;
-    attachHoloTilt(el);
-    return el;
-  }
-
-  function renderBinderGrid() {
-    const grid = $("pr-binder-grid");
-    grid.textContent = "";
-    CARD_POOL.forEach((card) => {
-      const qty = binder.counts[card.id] || 0;
-      if (qty > 0) {
-        grid.appendChild(buildCardElement(card, { qty }));
-      } else {
-        const empty = document.createElement("div");
-        empty.className = "binder-slot--empty";
-        empty.innerHTML = `<strong>#${card.num}</strong><span>???</span><span class="rarity-badge rarity-badge--${card.rarity}">${RARITY_LABELS[card.rarity]}</span>`;
-        grid.appendChild(empty);
-      }
-    });
-  }
-
-  const prSealed = $("pr-sealed");
-  const prRipStrip = $("pr-rip-strip");
-  const prCardsGrid = $("pr-cards-grid");
-  const prFlipAll = $("pr-flip-all");
-  const prNewPack = $("pr-new-pack");
-  let packBusy = false;
-
-  function ripOpenPack() {
-    if (packBusy) return;
-    packBusy = true;
-    sfx.tear();
-    prSealed.classList.add("is-ripping");
-    setTimeout(() => prSealed.classList.add("is-ripped"), 200);
-    setTimeout(() => {
-      prSealed.hidden = true;
-      prSealed.classList.remove("is-ripping", "is-ripped");
-      prSealed.style.setProperty("--rip-progress", "0");
-
-      const pulled = generatePack();
-      binder.packs += 1;
-      prCardsGrid.textContent = "";
-      prCardsGrid.hidden = false;
-      prFlipAll.hidden = false;
-      prNewPack.hidden = false;
-
-      pulled.forEach((card) => {
-        const isNew = !(binder.counts[card.id] > 0);
-        binder.counts[card.id] = (binder.counts[card.id] || 0) + 1;
-        const cardEl = buildCardElement(card, { facedown: true, isNew });
-        const flip = () => {
-          if (!cardEl.classList.contains("is-facedown")) return;
-          cardEl.classList.remove("is-facedown");
-          cardEl.setAttribute(
-            "aria-label",
-            `${card.name} (${RARITY_LABELS[card.rarity]})`,
-          );
-          if (card.rarity === "holo" || card.rarity === "secret") sfx.holo();
-          else sfx.click();
-        };
-        cardEl.addEventListener("click", flip);
-        cardEl.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            flip();
-          }
-        });
-        prCardsGrid.appendChild(cardEl);
-      });
-
-      saveBinder();
-      updateBinderStats();
-      renderBinderGrid();
-      packBusy = false;
-    }, 440);
-  }
-
-  // Click OR drag right across the yellow foil rip strip!
-  let ripDragStart = null;
-  prRipStrip.addEventListener("pointerdown", (e) => {
-    ripDragStart = e.clientX;
-    prRipStrip.setPointerCapture(e.pointerId);
-  });
-  prRipStrip.addEventListener("pointermove", (e) => {
-    if (ripDragStart === null) return;
-    const dx = Math.max(0, e.clientX - ripDragStart);
-    const prog = Math.min(1, dx / 90);
-    prSealed.style.setProperty("--rip-progress", prog.toFixed(2));
-    if (prog >= 0.85) {
-      ripDragStart = null;
-      ripOpenPack();
-    }
-  });
-  prRipStrip.addEventListener("pointerup", () => {
-    if (ripDragStart !== null) {
-      ripDragStart = null;
-      ripOpenPack();
-    }
-  });
-  prSealed.addEventListener("click", (e) => {
-    if (e.target.closest("#pr-rip-strip")) return;
-    ripOpenPack();
-  });
-
-  prFlipAll.addEventListener("click", () => {
-    const down = Array.from(
-      prCardsGrid.querySelectorAll(".holo-card.is-facedown"),
-    );
-    down.forEach((c, i) => {
-      setTimeout(() => c.click(), i * 90);
-    });
-  });
-
-  prNewPack.addEventListener("click", () => {
-    prCardsGrid.hidden = true;
-    prFlipAll.hidden = true;
-    prNewPack.hidden = true;
-    prSealed.hidden = false;
-    sfx.click();
-  });
-
-  $("pr-reset-binder").addEventListener("click", () => {
-    binder = { packs: 0, counts: {} };
-    saveBinder();
-    updateBinderStats();
-    renderBinderGrid();
-    sfx.close();
-  });
-
-  // PackRipper tabs
-  const prTabItems = Array.from(
-    document.querySelectorAll('#packripper-tabs menu[role="tablist"] > li'),
-  );
-  prTabItems.forEach((li) => {
-    li.querySelector("button").addEventListener("click", () => {
-      const target = li.dataset.prTab;
-      prTabItems.forEach((item) => {
-        const on = item.dataset.prTab === target;
-        item.setAttribute("aria-selected", String(on));
-        $(`panel-pr-${item.dataset.prTab}`).hidden = !on;
-      });
-      if (target === "binder") renderBinderGrid();
-      sfx.click();
-    });
-  });
-
-  updateBinderStats();
-  renderBinderGrid();
-
-  /* ========================================================================
-     14. Classic Windows 98 5-Mode Nostalgic Screensaver
-         Modes: 3D Pipes | Flying Windows | Mystify | 3D Starfield | Bounce
-     ======================================================================== */
-  const SS_MODES = [
-    { id: "pipes", label: "3D Pipes" },
-    { id: "windows", label: "Flying Windows" },
-    { id: "mystify", label: "Mystify Your Mind" },
-    { id: "starfield", label: "3D Starfield" },
-    { id: "bounce", label: "Bardsen 98 Bounce" },
-  ];
-  let ssRaf = null;
-  let ssResizeHandler = null;
-  const savedSsMode = storageGet(SS_MODE_KEY, "pipes");
-  let ssMode = SS_MODES.some((m) => m.id === savedSsMode)
-    ? savedSsMode
-    : "pipes";
-  let cornerHits = parseInt(storageGet(CORNER_KEY, "0"), 10) || 0;
-  let idleTimer = null;
-  let ssActivatedAt = 0;
-  let ssLastMouse = null;
-  let ssHintTimer = null;
-
-  function updateScreensaverHint() {
-    const idx = SS_MODES.findIndex((m) => m.id === ssMode);
-    const meta = SS_MODES[idx] || SS_MODES[0];
-    screensaverHint.textContent = `[${idx + 1}/5] ${meta.label.toUpperCase()} · Space or 1-5 to switch · Move mouse or Esc to wake`;
-    screensaverHint.style.opacity = "1";
-    clearTimeout(ssHintTimer);
-    ssHintTimer = setTimeout(() => {
-      if (!screensaverOverlay.hidden) screensaverHint.style.opacity = "0.28";
-    }, 3500);
-  }
-
-  function resetIdleTimer() {
-    clearTimeout(idleTimer);
-    if (REDUCED_MOTION_MQ.matches) return;
-    idleTimer = setTimeout(() => {
-      if (
-        document.visibilityState === "visible" &&
-        screensaverOverlay.hidden &&
-        bsodOverlay.hidden
-      ) {
-        startScreensaver();
-      }
-    }, 60000);
-  }
-
-  ["mousemove", "mousedown", "keydown", "touchstart", "wheel"].forEach((ev) => {
-    document.addEventListener(ev, resetIdleTimer, { passive: true });
-  });
-  resetIdleTimer();
-
-  function startScreensaver() {
-    closeAllPopups();
-    if (ssRaf) cancelAnimationFrame(ssRaf);
-    screensaverOverlay.hidden = false;
-    ssActivatedAt = Date.now();
-    ssLastMouse = null;
-    updateScreensaverHint();
-
-    const ctx = screensaverCanvas.getContext("2d");
-    let w = 0;
-    let h = 0;
-
-    // --- State for Mode 1: Iconic Win98 OpenGL 3D Pipes ---
-    const PIPE_COLORS = [
-      { hi: "#99ffff", mid: "#00b8b8", lo: "#004d4d" },
-      { hi: "#99ccff", mid: "#1e6eff", lo: "#001f7a" },
-      { hi: "#ff99aa", mid: "#e0243c", lo: "#5c0010" },
-      { hi: "#fff299", mid: "#e6b800", lo: "#664d00" },
-      { hi: "#99ffbb", mid: "#00b84c", lo: "#00471c" },
-      { hi: "#f0a3ff", mid: "#b829e6", lo: "#4a0066" },
-      { hi: "#ffffff", mid: "#b8c0c8", lo: "#485058" },
-    ];
-    const GX = 13;
-    const GY = 9;
-    const GZ = 9;
-    const DIRS = [
-      [1, 0, 0],
-      [-1, 0, 0],
-      [0, 1, 0],
-      [0, -1, 0],
-      [0, 0, 1],
-      [0, 0, -1],
-    ];
-    let pipeGrid = new Uint8Array(GX * GY * GZ);
-    let pipeUsed = 0;
-    let pipeHead = null;
-    let pipeDir = 0;
-    let pipeCol = PIPE_COLORS[0];
-    let pipeStepT = 0;
-    let pipeNext = null;
-    let pipeClearCountdown = 0;
-    let pipeRot = 0.58;
-
-    function pIdx(x, y, z) {
-      return x + y * GX + z * GX * GY;
-    }
-    function pIn(x, y, z) {
-      return x >= 0 && x < GX && y >= 0 && y < GY && z >= 0 && z < GZ;
-    }
-    function pProj(x, y, z) {
-      const cx = x - (GX - 1) / 2;
-      const cy = y - (GY - 1) / 2;
-      const cz = z - (GZ - 1) / 2;
-      const cosY = Math.cos(pipeRot);
-      const sinY = Math.sin(pipeRot);
-      const rx = cx * cosY - cz * sinY;
-      const rz = cx * sinY + cz * cosY;
-      const tilt = 0.36;
-      const ry = cy * Math.cos(tilt) - rz * Math.sin(tilt);
-      const rz2 = cy * Math.sin(tilt) + rz * Math.cos(tilt);
-      const dist = 16.5;
-      const fov = Math.min(w, h) * 0.92;
-      const scale = fov / (dist + rz2);
-      return {
-        x: w * 0.5 + rx * scale,
-        y: h * 0.5 - ry * scale,
-        r: Math.max(4, scale * 0.24),
-      };
-    }
-
-    function drawPipeJoint(px, py, r, col, isValve = false) {
-      const rad = isValve ? r * 1.45 : r * 1.18;
-      const g = ctx.createRadialGradient(
-        px - rad * 0.35,
-        py - rad * 0.35,
-        rad * 0.08,
-        px,
-        py,
-        rad,
-      );
-      g.addColorStop(0, "#ffffff");
-      g.addColorStop(0.28, col.hi);
-      g.addColorStop(0.68, col.mid);
-      g.addColorStop(1, col.lo);
-      ctx.beginPath();
-      ctx.arc(px, py, rad, 0, Math.PI * 2);
-      ctx.fillStyle = g;
-      ctx.fill();
-      if (isValve) {
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = Math.max(1.5, r * 0.16);
-        ctx.stroke();
-      }
-    }
-
-    function drawPipeTube(p1, p2, col) {
-      const dx = p2.x - p1.x;
-      const dy = p2.y - p1.y;
-      const len = Math.hypot(dx, dy);
-      if (len < 0.5) return;
-      const nx = -dy / len;
-      const ny = dx / len;
-      const r = (p1.r + p2.r) * 0.5;
-      const g = ctx.createLinearGradient(
-        p1.x - nx * r,
-        p1.y - ny * r,
-        p1.x + nx * r,
-        p1.y + ny * r,
-      );
-      g.addColorStop(0, col.lo);
-      g.addColorStop(0.28, col.mid);
-      g.addColorStop(0.48, col.hi);
-      g.addColorStop(0.62, "#ffffff");
-      g.addColorStop(0.78, col.mid);
-      g.addColorStop(1, col.lo);
-      ctx.strokeStyle = g;
-      ctx.lineWidth = r * 2;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
-      ctx.stroke();
-    }
-
-    function spawnPipe() {
-      for (let tries = 0; tries < 80; tries++) {
-        const x = Math.floor(Math.random() * GX);
-        const y = Math.floor(Math.random() * GY);
-        const z = Math.floor(Math.random() * GZ);
-        if (!pipeGrid[pIdx(x, y, z)]) {
-          pipeGrid[pIdx(x, y, z)] = 1;
-          pipeUsed++;
-          pipeHead = [x, y, z];
-          pipeDir = Math.floor(Math.random() * 6);
-          pipeCol = PIPE_COLORS[Math.floor(Math.random() * PIPE_COLORS.length)];
-          pipeNext = null;
-          pipeStepT = 1;
-          const pt = pProj(x, y, z);
-          drawPipeJoint(pt.x, pt.y, pt.r, pipeCol, true);
-          return true;
-        }
-      }
-      return false;
-    }
-
-    function resetPipes() {
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(0, 0, w, h);
-      pipeGrid = new Uint8Array(GX * GY * GZ);
-      pipeUsed = 0;
-      pipeClearCountdown = 0;
-      pipeRot = 0.42 + Math.random() * 0.55;
-      spawnPipe();
-    }
-
-    // --- State for Mode 2: Classic Win98 Flying Windows ---
-    const winFlags = Array.from({ length: 42 }, () => ({
-      x: (Math.random() - 0.5) * 1400,
-      y: (Math.random() - 0.5) * 900,
-      z: Math.random() * 1200 + 80,
-      speed: 5.5 + Math.random() * 4.5,
-      tint: Math.floor(Math.random() * 4),
-    }));
-
-    function drawWin98Flag(cx, cy, size) {
-      const s = Math.max(2, size);
-      const pane = s * 0.44;
-      const gap = Math.max(1, s * 0.08);
-      const wave = s * 0.12;
-      // Trailing pixel squares (iconic Flying Windows logo tail!)
-      const trail = Math.max(1.5, s * 0.14);
-      ctx.fillStyle = "#00a4ef";
-      ctx.fillRect(cx - s * 0.92, cy - pane * 0.7, trail, trail);
-      ctx.fillStyle = "#f25022";
-      ctx.fillRect(cx - s * 0.72, cy - pane * 0.4, trail, trail);
-      ctx.fillStyle = "#7fba00";
-      ctx.fillRect(cx - s * 0.85, cy + pane * 0.25, trail, trail);
-      ctx.fillStyle = "#ffb900";
-      ctx.fillRect(cx - s * 0.65, cy + pane * 0.55, trail, trail);
-
-      // 4 classic Win98 waving panes
-      // Top-left (Red)
-      ctx.fillStyle = "#ff2a1a";
-      ctx.beginPath();
-      ctx.moveTo(cx - pane - gap * 0.5, cy - pane - gap * 0.5 + wave);
-      ctx.lineTo(cx - gap * 0.5, cy - pane - gap * 0.5);
-      ctx.lineTo(cx - gap * 0.5, cy - gap * 0.5);
-      ctx.lineTo(cx - pane - gap * 0.5, cy - gap * 0.5 + wave);
-      ctx.closePath();
-      ctx.fill();
-
-      // Top-right (Green)
-      ctx.fillStyle = "#22dd33";
-      ctx.beginPath();
-      ctx.moveTo(cx + gap * 0.5, cy - pane - gap * 0.5);
-      ctx.lineTo(cx + pane + gap * 0.5, cy - pane - gap * 0.5 - wave);
-      ctx.lineTo(cx + pane + gap * 0.5, cy - gap * 0.5 - wave);
-      ctx.lineTo(cx + gap * 0.5, cy - gap * 0.5);
-      ctx.closePath();
-      ctx.fill();
-
-      // Bottom-left (Blue)
-      ctx.fillStyle = "#1a88ff";
-      ctx.beginPath();
-      ctx.moveTo(cx - pane - gap * 0.5, cy + gap * 0.5 + wave);
-      ctx.lineTo(cx - gap * 0.5, cy + gap * 0.5);
-      ctx.lineTo(cx - gap * 0.5, cy + pane + gap * 0.5);
-      ctx.lineTo(cx - pane - gap * 0.5, cy + pane + gap * 0.5 + wave);
-      ctx.closePath();
-      ctx.fill();
-
-      // Bottom-right (Yellow)
-      ctx.fillStyle = "#ffdd00";
-      ctx.beginPath();
-      ctx.moveTo(cx + gap * 0.5, cy + gap * 0.5);
-      ctx.lineTo(cx + pane + gap * 0.5, cy + gap * 0.5 - wave);
-      ctx.lineTo(cx + pane + gap * 0.5, cy + pane + gap * 0.5 - wave);
-      ctx.lineTo(cx + gap * 0.5, cy + pane + gap * 0.5);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // --- State for Mode 3: Classic Win98 Mystify Your Mind ---
-    function makeMystifyPoly(hue) {
-      return {
-        hue,
-        trail: [],
-        pts: Array.from({ length: 4 }, () => ({
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
-          vx: (Math.random() < 0.5 ? -1 : 1) * (2.4 + Math.random() * 2.8),
-          vy: (Math.random() < 0.5 ? -1 : 1) * (2.4 + Math.random() * 2.8),
-        })),
-      };
-    }
-    const mystifyPolys = [makeMystifyPoly(185), makeMystifyPoly(315)];
-
-    // --- State for Mode 4: Upgraded 3D Warp Starfield ---
-    const stars = Array.from({ length: 240 }, () => ({
-      x: (Math.random() - 0.5) * 1800,
-      y: (Math.random() - 0.5) * 1200,
-      z: Math.random() * 1200 + 40,
-      pz: 1200,
-      tint: ["#ffffff", "#cceeff", "#fff2cc"][Math.floor(Math.random() * 3)],
-    }));
-
-    // --- State for Mode 5: Bardsen 98 Window Bounce ---
-    const BOUNCE_COLORS = [
-      "#00ffff",
-      "#ffff00",
-      "#00ff00",
-      "#ff66ff",
-      "#ff6666",
-      "#ffffff",
-    ];
-    let bx = 120;
-    let by = 90;
-    let vx = 3.1;
-    let vy = 2.4;
-    let bColor = 0;
-    const bw = 216;
-    const bh = 78;
-
-    let activeDrawMode = null;
-
-    function resize() {
-      w = screensaverCanvas.width = window.innerWidth;
-      h = screensaverCanvas.height = window.innerHeight;
-      if (ssMode === "pipes") resetPipes();
-    }
-    resize();
-    if (ssResizeHandler) window.removeEventListener("resize", ssResizeHandler);
-    ssResizeHandler = resize;
-    window.addEventListener("resize", ssResizeHandler);
-
-    function frame() {
-      if (screensaverOverlay.hidden) return;
-
-      if (activeDrawMode !== ssMode) {
-        activeDrawMode = ssMode;
-        ctx.fillStyle = "#000000";
-        ctx.fillRect(0, 0, w, h);
-        if (ssMode === "pipes") resetPipes();
-      }
-
-      if (ssMode === "pipes") {
-        if (pipeClearCountdown > 0) {
-          pipeClearCountdown--;
-          ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
-          ctx.fillRect(0, 0, w, h);
-          if (pipeClearCountdown === 0) resetPipes();
-        } else {
-          pipeStepT += 0.24;
-          if (!pipeNext) {
-            // Choose next neighboring voxel (prefer straight ~65% of the time!)
-            const candidates = [];
-            const [hx, hy, hz] = pipeHead;
-            DIRS.forEach((d, idx) => {
-              const nx = hx + d[0];
-              const ny = hy + d[1];
-              const nz = hz + d[2];
-              if (pIn(nx, ny, nz) && !pipeGrid[pIdx(nx, ny, nz)]) {
-                candidates.push({ idx, pos: [nx, ny, nz] });
-              }
-            });
-            if (!candidates.length) {
-              const endPt = pProj(hx, hy, hz);
-              drawPipeJoint(endPt.x, endPt.y, endPt.r, pipeCol, true);
-              if (pipeUsed > GX * GY * GZ * 0.3 || !spawnPipe()) {
-                pipeClearCountdown = 36;
-              }
-            } else {
-              const straight = candidates.find((c) => c.idx === pipeDir);
-              const pick =
-                straight && Math.random() < 0.62
-                  ? straight
-                  : candidates[Math.floor(Math.random() * candidates.length)];
-              const turned = pick.idx !== pipeDir;
-              if (turned) {
-                const jPt = pProj(hx, hy, hz);
-                drawPipeJoint(jPt.x, jPt.y, jPt.r, pipeCol, Math.random() < 0.14);
-              }
-              pipeDir = pick.idx;
-              pipeNext = pick.pos;
-              pipeGrid[pIdx(pipeNext[0], pipeNext[1], pipeNext[2])] = 1;
-              pipeUsed++;
-              pipeStepT = 0;
-            }
-          }
-          if (pipeNext) {
-            const tPrev = Math.max(0, pipeStepT - 0.24);
-            const tCur = Math.min(1, pipeStepT);
-            const x1 = pipeHead[0] + (pipeNext[0] - pipeHead[0]) * tPrev;
-            const y1 = pipeHead[1] + (pipeNext[1] - pipeHead[1]) * tPrev;
-            const z1 = pipeHead[2] + (pipeNext[2] - pipeHead[2]) * tPrev;
-            const x2 = pipeHead[0] + (pipeNext[0] - pipeHead[0]) * tCur;
-            const y2 = pipeHead[1] + (pipeNext[1] - pipeHead[1]) * tCur;
-            const z2 = pipeHead[2] + (pipeNext[2] - pipeHead[2]) * tCur;
-            drawPipeTube(pProj(x1, y1, z1), pProj(x2, y2, z2), pipeCol);
-            if (pipeStepT >= 1) {
-              pipeHead = pipeNext;
-              pipeNext = null;
-            }
-          }
-        }
-      } else if (ssMode === "windows") {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
-        ctx.fillRect(0, 0, w, h);
-        const cx = w / 2;
-        const cy = h / 2;
-        winFlags.sort((a, b) => b.z - a.z);
-        winFlags.forEach((f) => {
-          f.z -= f.speed;
-          if (f.z <= 28) {
-            f.x = (Math.random() - 0.5) * 1400;
-            f.y = (Math.random() - 0.5) * 900;
-            f.z = 1200;
-          }
-          const k = 420 / f.z;
-          const sx = cx + f.x * k;
-          const sy = cy + f.y * k;
-          const sz = Math.max(3, (1 - f.z / 1200) * 58);
-          if (sx > -80 && sx < w + 80 && sy > -80 && sy < h + 80) {
-            drawWin98Flag(sx, sy, sz);
-          }
-        });
-      } else if (ssMode === "mystify") {
-        ctx.fillStyle = "#000000";
-        ctx.fillRect(0, 0, w, h);
-        mystifyPolys.forEach((poly) => {
-          poly.hue = (poly.hue + 0.45) % 360;
-          poly.pts.forEach((p) => {
-            p.x += p.vx;
-            p.y += p.vy;
-            if (p.x <= 0 || p.x >= w) {
-              p.vx = -p.vx;
-              p.x = Math.max(0, Math.min(w, p.x));
-            }
-            if (p.y <= 0 || p.y >= h) {
-              p.vy = -p.vy;
-              p.y = Math.max(0, Math.min(h, p.y));
-            }
-          });
-          poly.trail.push({
-            hue: poly.hue,
-            pts: poly.pts.map((p) => [p.x, p.y]),
-          });
-          if (poly.trail.length > 14) poly.trail.shift();
-
-          poly.trail.forEach((snap, ti) => {
-            const alpha = ((ti + 1) / poly.trail.length) * 0.92;
-            ctx.strokeStyle = `hsla(${snap.hue}, 100%, 60%, ${alpha.toFixed(2)})`;
-            ctx.lineWidth = ti === poly.trail.length - 1 ? 2.2 : 1.3;
-            ctx.beginPath();
-            snap.pts.forEach(([px, py], i) => {
-              if (i === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            });
-            ctx.closePath();
-            ctx.stroke();
-          });
-        });
-      } else if (ssMode === "starfield") {
-        ctx.fillStyle = "rgba(0, 0, 8, 0.32)";
-        ctx.fillRect(0, 0, w, h);
-        const cx = w / 2;
-        const cy = h / 2;
-        stars.forEach((s) => {
-          s.pz = s.z;
-          s.z -= 9.5;
-          if (s.z <= 12) {
-            s.x = (Math.random() - 0.5) * 1800;
-            s.y = (Math.random() - 0.5) * 1200;
-            s.z = 1200;
-            s.pz = 1200;
-          }
-          const k1 = 440 / s.pz;
-          const k2 = 440 / s.z;
-          const x1 = cx + s.x * k1;
-          const y1 = cy + s.y * k1;
-          const x2 = cx + s.x * k2;
-          const y2 = cy + s.y * k2;
-          const lw = Math.max(1, (1 - s.z / 1200) * 3.2);
-          ctx.strokeStyle = s.tint;
-          ctx.lineWidth = lw;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
-        });
-      } else {
-        ctx.fillStyle = "#000000";
-        ctx.fillRect(0, 0, w, h);
-        bx += vx;
-        by += vy;
-        let hitX = false;
-        let hitY = false;
-        if (bx <= 0 || bx + bw >= w) {
-          vx = -vx;
-          bx = Math.max(0, Math.min(w - bw, bx));
-          hitX = true;
-        }
-        if (by <= 0 || by + bh >= h) {
-          vy = -vy;
-          by = Math.max(0, Math.min(h - bh, by));
-          hitY = true;
-        }
-        if (hitX || hitY) {
-          bColor = (bColor + 1) % BOUNCE_COLORS.length;
-          if (hitX && hitY) {
-            cornerHits++;
-            storageSet(CORNER_KEY, String(cornerHits));
-            sfx.holo();
-          }
-        }
-        // Authentic mini Win98 window bouncing!
-        ctx.fillStyle = "#c0c0c0";
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.fillStyle = "#000080";
-        ctx.fillRect(bx + 3, by + 3, bw - 6, 20);
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 12px Tahoma, sans-serif";
-        ctx.fillText("Bardsen 98 SE", bx + 10, by + 17);
-        ctx.fillStyle = "#000000";
-        ctx.font = "bold 17px Consolas, monospace";
-        ctx.fillText("BARDSEN.GG", bx + 56, by + 48);
-        ctx.fillStyle = "#404040";
-        ctx.font = "11px Tahoma, sans-serif";
-        ctx.fillText(`Corner hits: ${cornerHits}`, bx + 68, by + 66);
-        drawWin98Flag(bx + 32, by + 48, 22);
-        ctx.strokeStyle = BOUNCE_COLORS[bColor];
-        ctx.lineWidth = 2;
-        ctx.strokeRect(bx, by, bw, bh);
-      }
-
-      ssRaf = requestAnimationFrame(frame);
-    }
-    ssRaf = requestAnimationFrame(frame);
-  }
-
-  function setScreensaverMode(modeId) {
-    if (!SS_MODES.some((m) => m.id === modeId)) return;
-    ssMode = modeId;
-    storageSet(SS_MODE_KEY, ssMode);
-    updateScreensaverHint();
-  }
-
-  function cycleScreensaverMode() {
-    const idx = SS_MODES.findIndex((m) => m.id === ssMode);
-    const next = SS_MODES[(idx + 1) % SS_MODES.length];
-    setScreensaverMode(next.id);
-  }
-
-  function stopScreensaver() {
-    if (screensaverOverlay.hidden) return;
-    screensaverOverlay.hidden = true;
-    if (ssRaf) cancelAnimationFrame(ssRaf);
-    ssRaf = null;
-    if (ssResizeHandler) {
-      window.removeEventListener("resize", ssResizeHandler);
-      ssResizeHandler = null;
-    }
-    clearTimeout(ssHintTimer);
-    resetIdleTimer();
-  }
-
-  screensaverOverlay.addEventListener("mousemove", (e) => {
-    if (Date.now() - ssActivatedAt < 650) return;
-    if (!ssLastMouse) {
-      ssLastMouse = { x: e.clientX, y: e.clientY };
-      return;
-    }
-    if (
-      Math.hypot(e.clientX - ssLastMouse.x, e.clientY - ssLastMouse.y) > 14
-    ) {
-      stopScreensaver();
-    }
-  });
-  screensaverOverlay.addEventListener("mousedown", stopScreensaver);
-  screensaverOverlay.addEventListener("touchstart", stopScreensaver, {
-    passive: true,
-  });
 
   /* ========================================================================
      15. Global Keyboard Shortcuts & Escape Precedence Stack
      ======================================================================== */
   document.addEventListener("keydown", (e) => {
+    if (isBooting) {
+      e.preventDefault();
+      finishReboot(false);
+      return;
+    }
     if (!bsodOverlay.hidden) {
       e.preventDefault();
       recoverBsod();
       return;
     }
-    if (!screensaverOverlay.hidden) {
-      e.preventDefault();
-      if (e.key === " ") {
-        cycleScreensaverMode();
-      } else if (/^[1-5]$/.test(e.key)) {
-        setScreensaverMode(SS_MODES[parseInt(e.key, 10) - 1].id);
-      } else {
-        stopScreensaver();
-      }
+    if (window.BardsenScreensaver && window.BardsenScreensaver.isActive()) {
       return;
     }
 
@@ -2883,45 +2226,114 @@
   });
 
   /* ========================================================================
-     16. Drag-to-Scroll ONLY on Explorer (keeps ReadMe.txt text selectable!)
+     16. Zero-Highlight Pointer Drag-to-Scroll Across All Scrollable Windows
+         (Mouse-only; 6px threshold; keeps clicks & scrollbars intact;
+          double-click or Shift/Alt+drag still selects text normally!)
      ======================================================================== */
-  const explorerView = document.querySelector("#explorer-window .explorer-view");
-  if (explorerView) {
-    let isDown = false;
-    let startY = 0;
-    let scrollTop = 0;
-    explorerView.style.cursor = "grab";
-    explorerView.addEventListener("mousedown", (e) => {
-      if (e.button !== 0) return;
+  const DRAG_SCROLL_SELECTOR =
+    ".explorer-view, .tabpanel-body, .dialup-panel, .cmd-screen";
+  let dragPane = null;
+  let dragPointerId = null;
+  let dragStartY = 0;
+  let dragStartScroll = 0;
+  let dragMoved = false;
+  let suppressNextClick = false;
+
+  document.addEventListener(
+    "mousedown",
+    (e) => {
+      if (!FINE_POINTER_MQ.matches || e.button !== 0) return;
+      if (e.detail >= 2 || e.shiftKey || e.altKey) return;
+      const pane = e.target.closest(DRAG_SCROLL_SELECTOR);
+      if (!pane || pane.scrollHeight <= pane.clientHeight + 1) return;
       if (
-        ["A", "INPUT", "TEXTAREA", "BUTTON", "LABEL", "CODE"].includes(
-          e.target.tagName,
-        ) ||
-        e.target.closest("a, button")
+        e.target.closest(
+          "input, textarea, select, option, [contenteditable], .pack-rip-strip, .pr-hit-sleeve, summary",
+        )
       ) {
         return;
       }
-      isDown = true;
-      explorerView.style.cursor = "grabbing";
-      explorerView.style.userSelect = "none";
-      startY = e.pageY - explorerView.offsetTop;
-      scrollTop = explorerView.scrollTop;
-    });
-    const stopDrag = () => {
-      if (!isDown) return;
-      isDown = false;
-      explorerView.style.cursor = "grab";
-      explorerView.style.removeProperty("user-select");
-    };
-    explorerView.addEventListener("mouseleave", stopDrag);
-    explorerView.addEventListener("mouseup", stopDrag);
-    explorerView.addEventListener("mousemove", (e) => {
-      if (!isDown) return;
+      const rect = pane.getBoundingClientRect();
+      const sbW = Math.max(18, pane.offsetWidth - pane.clientWidth);
+      if (e.clientX >= rect.right - sbW) return;
+      // Block Chromium's native text-selection anchor BEFORE mousemove starts!
       e.preventDefault();
-      const y = e.pageY - explorerView.offsetTop;
-      explorerView.scrollTop = scrollTop - (y - startY) * 1.2;
-    });
+    },
+    true,
+  );
+
+  document.addEventListener("dragstart", (e) => {
+    if (e.target.closest && e.target.closest(DRAG_SCROLL_SELECTOR)) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    if (e.detail >= 2 || e.shiftKey || e.altKey) return;
+    const pane = e.target.closest(DRAG_SCROLL_SELECTOR);
+    if (!pane || pane.scrollHeight <= pane.clientHeight + 1) return;
+    if (
+      e.target.closest(
+        "input, textarea, select, option, [contenteditable], .pack-rip-strip, .pr-hit-sleeve, summary",
+      )
+    ) {
+      return;
+    }
+    const rect = pane.getBoundingClientRect();
+    const sbW = Math.max(18, pane.offsetWidth - pane.clientWidth);
+    if (e.clientX >= rect.right - sbW) return;
+
+    dragPane = pane;
+    dragPointerId = e.pointerId;
+    dragStartY = e.clientY;
+    dragStartScroll = pane.scrollTop;
+    dragMoved = false;
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!dragPane || e.pointerId !== dragPointerId) return;
+    const dy = e.clientY - dragStartY;
+    if (!dragMoved && Math.abs(dy) >= 6) {
+      dragMoved = true;
+      document.documentElement.classList.add("is-drag-scrolling");
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount) sel.removeAllRanges();
+    }
+    if (dragMoved) {
+      dragPane.scrollTop = dragStartScroll - dy * 1.15;
+    }
+  });
+
+  function endDragScroll(e) {
+    if (!dragPane) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== dragPointerId) return;
+    if (dragMoved) {
+      suppressNextClick = true;
+      setTimeout(() => {
+        suppressNextClick = false;
+      }, 60);
+    }
+    document.documentElement.classList.remove("is-drag-scrolling");
+    dragPane = null;
+    dragPointerId = null;
+    dragMoved = false;
   }
+
+  window.addEventListener("pointerup", endDragScroll);
+  window.addEventListener("pointercancel", endDragScroll);
+  window.addEventListener("blur", () => endDragScroll());
+  window.addEventListener(
+    "click",
+    (e) => {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    true,
+  );
 
   /* ========================================================================
      17. Initial Render & Deep-Link Hash Activation

@@ -2,13 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <title>Daniel // Bardsen.gg</title>
     <meta
       name="description"
       content="Explore Daniel's interactive Windows 98 digital desktop: social profiles, gaming, homelab & Bardsen Hosting projects, Bardsen-DOS terminal, and direct contact."
     />
-    <meta name="theme-color" content="#008080" />
+    <meta name="theme-color" content="#006c75" />
     <link rel="canonical" href="https://bardsen.gg/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Bardsen.gg" />
@@ -60,14 +63,12 @@
         "sameAs": [
           "https://dan.bardsen.org",
           "https://github.com/BARDTINI",
-          "https://modrinth.com/user/bardtini",
           "https://twitch.tv/BARDTINI",
           "https://youtube.com/@dunl",
           "https://www.tiktok.com/@BARDTINI",
           "https://www.instagram.com/ivarsoey",
-          "https://www.snapchat.com/add/bardtini",
-          "https://www.reddit.com/user/BARDTINI",
-          "https://steamcommunity.com/id/BARDTINI"
+          "https://steamcommunity.com/id/BARDTINI",
+          "https://overwatch.blizzard.com/en-us/career/Danyul-11965/"
         ]
       }
     </script>
@@ -77,20 +78,7 @@
     <link rel="stylesheet" href="98.css" />
     <link rel="stylesheet" href="desktop.css" />
   </head>
-  <body data-wallpaper="teal" class="crt-mode">
-    <script>
-      (function () {
-        try {
-          var wp = localStorage.getItem("bardsen_wallpaper");
-          if (wp) document.body.dataset.wallpaper = wp;
-          if (localStorage.getItem("bardsen_crt") === "0") {
-            document.body.classList.remove("crt-mode");
-          } else {
-            document.body.classList.add("crt-mode");
-          }
-        } catch (_) {}
-      })();
-    </script>
+  <body data-wallpaper="grid" class="crt-mode">
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <symbol id="px-start" viewBox="0 0 16 16" shape-rendering="crispEdges">
 <rect x="4" y="3" width="11" height="9" fill="#000"/>
@@ -1035,8 +1023,74 @@
 </symbol>
 </svg>
 
+    <div class="desktop-watermark" aria-hidden="true">
+      Bardsen 98 SE<br />Build 2222
+    </div>
+
     <main class="desktop">
-      <!-- Left Column: Notepad ReadMe.txt (matches DEFAULT_ORDER -> 0 initial CLS) -->
+      <!-- Desktop Shortcuts Rail (always visible on widescreen >=1280px, or when all windows closed) -->
+      <div
+        id="desktop-shortcuts"
+        class="desktop-shortcuts"
+        role="region"
+        aria-label="Desktop Shortcuts"
+      >
+        <button
+          type="button"
+          class="desktop-shortcut"
+          data-open-window="notepad-window"
+        >
+          <span class="desktop-shortcut-icon"
+            ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-notepad"></use></svg></span
+          >
+          <span class="desktop-shortcut-label">ReadMe.txt</span>
+        </button>
+        <button
+          type="button"
+          class="desktop-shortcut"
+          data-open-window="explorer-window"
+        >
+          <span class="desktop-shortcut-icon"
+            ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-folder"></use></svg></span
+          >
+          <span class="desktop-shortcut-label">Explorer</span>
+        </button>
+        <button
+          type="button"
+          class="desktop-shortcut"
+          data-open-window="dialup-window"
+        >
+          <span class="desktop-shortcut-icon"
+            ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-modem"></use></svg></span
+          >
+          <span class="desktop-shortcut-label">Dialup Me</span>
+        </button>
+        <button
+          type="button"
+          class="desktop-shortcut"
+          data-open-window="cmd-window"
+        >
+          <span class="desktop-shortcut-icon"
+            ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-cmd"></use></svg></span
+          >
+          <span class="desktop-shortcut-label">Bardsen-DOS</span>
+        </button>
+        <button
+          type="button"
+          class="desktop-shortcut"
+          data-open-window="packripper-window"
+        >
+          <span class="desktop-shortcut-icon">
+            <svg class="px-icon-lg" aria-hidden="true"><use href="#px-pack"></use></svg>
+            <span id="packs-free-pip" class="shortcut-free-pip" hidden
+              >FREE</span
+            >
+          </span>
+          <span class="desktop-shortcut-label">PackRipper98</span>
+        </button>
+      </div>
+
+      <!-- Column 1: Notepad ReadMe.txt -->
       <div class="col-left">
         <div id="notepad-window" class="window window-flex">
           <div class="title-bar">
@@ -1237,6 +1291,7 @@
                           href="https://bardsen.org"
                           target="_blank"
                           rel="noopener noreferrer"
+                          data-quest="hosting"
                         >
                           <svg class="px-icon-sm" aria-hidden="true"><use href="#px-hosting"></use></svg> Bardsen Hosting
                         </a>
@@ -1310,16 +1365,7 @@
                         I collect, open, and sell Pokémon TCG booster packs
                         across both Japanese and English sets, and make
                         short-form TikTok videos covering pack openings, tech
-                        hardware breakdowns, and vlogs. (Try
-                        <button
-                          type="button"
-                          class="spotlight-copy-btn"
-                          data-open-window="packripper-window"
-                          style="vertical-align: middle"
-                        >
-                          <svg class="px-icon-sm" aria-hidden="true"><use href="#px-pack"></use></svg> PackRipper98.exe
-                        </button>
-                        for a retro pack rip!)
+                        hardware breakdowns, and vlogs.
                       </p>
 
                       <p>
@@ -1330,18 +1376,12 @@
                       </p>
 
                       <p>
-                        <b>[ Contact &amp; Support ]</b><br />
+                        <b>[ Contact ]</b><br />
                         Use the Dialup window for the fastest reply, message me
-                        on Discord <b>@dunl</b>, email
+                        on Discord <b>@dunl</b>, or email
                         <a
                           href="mailto:daniel@bardsen.gg?subject=Bardsen.gg%20-%20Contact"
                           >daniel@bardsen.gg</a
-                        >, or support my projects via
-                        <a
-                          href="https://paypal.me/DBardsen"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          >PayPal</a
                         >.
                       </p>
                     </div>
@@ -1527,7 +1567,8 @@
                           <ul>
                             <li>
                               Desktop: AMD Radeon RX 9070 XT + 27" Samsung
-                              Odyssey OLED G6 (1440p @ 360 Hz)
+                              Odyssey OLED G6 (1440p @ 360 Hz) &amp; 24" onn.
+                              FHD (1080p @ 180 Hz)
                             </li>
                             <li>
                               Laptop: 2021 Razer Blade 14 (AMD Ryzen 9 / RTX
@@ -1550,13 +1591,9 @@
                           </summary>
                           <ul>
                             <li>Interface: MOTU M2 USB Audio Interface</li>
-                            <li>
-                              Microphone: Shure SM7B Dynamic Mic on Blue Compass
-                              Boom Arm
-                            </li>
+                            <li>Microphone: Shure SM7B Dynamic Mic</li>
                             <li>
                               Monitoring: FiiO FH3 IEMs (Balanced silicone tips)
-                              &amp; Beyerdynamic MMX 330 PRO
                             </li>
                           </ul>
                         </details>
@@ -1666,8 +1703,8 @@
         </div>
       </div>
 
-      <!-- Right Column: Explorer ABOVE Dialup (matches DEFAULT_ORDER) -->
-      <div class="col-right" data-count="2">
+      <!-- Column 2: Explorer -->
+      <div class="col-right" data-count="1">
         <!-- Explorer Window -->
         <div id="explorer-window" class="window window-flex">
           <div class="title-bar">
@@ -1766,14 +1803,6 @@
                   type="button"
                   class="menu-dropdown-item"
                   role="menuitem"
-                  data-menu-action="cycle-wallpaper"
-                >
-                  Cycle Wallpaper
-                </button>
-                <button
-                  type="button"
-                  class="menu-dropdown-item"
-                  role="menuitem"
                   data-menu-action="toggle-crt"
                 >
                   Toggle CRT Mode
@@ -1784,7 +1813,7 @@
                   role="menuitem"
                   data-menu-action="launch-screensaver"
                 >
-                  Launch Screensaver
+                  Launch 3D Pipes Screensaver
                 </button>
               </div>
             </div>
@@ -1908,6 +1937,7 @@
                         href="https://bardsen.org"
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-quest="hosting"
                         >Visit</a
                       >
                     </div>
@@ -1984,6 +2014,7 @@
                         href="https://discord.gg/d3qaDWXzMu"
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-quest="discord"
                         >Join</a
                       >
                     </div>
@@ -2000,6 +2031,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     class="app-icon"
+                    data-quest="github"
                     data-tooltip="github.com/BARDTINI"
                   >
                     <span class="app-icon-graphic"
@@ -2008,22 +2040,11 @@
                     <b>GitHub</b>
                   </a>
                   <a
-                    href="https://modrinth.com/user/bardtini"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="app-icon"
-                    data-tooltip="modrinth.com/user/bardtini"
-                  >
-                    <span class="app-icon-graphic"
-                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-modrinth"></use></svg></span
-                    >
-                    <b>Modrinth</b>
-                  </a>
-                  <a
                     href="https://bardsen.org"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="app-icon"
+                    data-quest="hosting"
                     data-tooltip="bardsen.org — Game & web hosting"
                   >
                     <span class="app-icon-graphic"
@@ -2070,6 +2091,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     class="app-icon"
+                    data-quest="twitch"
                     data-tooltip="twitch.tv/BARDTINI"
                   >
                     <span class="app-icon-graphic">
@@ -2088,6 +2110,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     class="app-icon"
+                    data-quest="youtube"
                     data-tooltip="youtube.com/@dunl"
                   >
                     <span class="app-icon-graphic"
@@ -2100,6 +2123,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     class="app-icon"
+                    data-quest="tiktok"
                     data-tooltip="tiktok.com/@BARDTINI"
                   >
                     <span class="app-icon-graphic"
@@ -2112,6 +2136,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     class="app-icon"
+                    data-quest="instagram"
                     data-tooltip="instagram.com/ivarsoey"
                   >
                     <span class="app-icon-graphic"
@@ -2120,53 +2145,18 @@
                     <b>Instagram</b>
                   </a>
                   <a
-                    href="https://www.snapchat.com/add/bardtini"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="app-icon"
-                    data-tooltip="snapchat.com/add/bardtini"
-                  >
-                    <span class="app-icon-graphic"
-                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-snapchat"></use></svg></span
-                    >
-                    <b>Snapchat</b>
-                  </a>
-                  <a
                     id="icon-discord"
                     href="https://discord.gg/d3qaDWXzMu"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="app-icon"
+                    data-quest="discord"
                     data-tooltip="Bardsen Hosting Community"
                   >
                     <span class="app-icon-graphic"
                       ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-discord"></use></svg></span
                     >
                     <b>Discord</b>
-                  </a>
-                  <a
-                    href="https://www.reddit.com/user/BARDTINI"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="app-icon"
-                    data-tooltip="reddit.com/u/BARDTINI"
-                  >
-                    <span class="app-icon-graphic"
-                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-reddit"></use></svg></span
-                    >
-                    <b>Reddit</b>
-                  </a>
-                  <a
-                    href="https://paypal.me/DBardsen"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="app-icon"
-                    data-tooltip="paypal.me/DBardsen — Support"
-                  >
-                    <span class="app-icon-graphic"
-                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-paypal"></use></svg></span
-                    >
-                    <b>PayPal</b>
                   </a>
                   <a
                     href="mailto:daniel@bardsen.gg?subject=Bardsen.gg%20-%20Contact"
@@ -2211,11 +2201,12 @@
                     <b>Fortnite.exe</b>
                   </a>
                   <a
-                    href="https://steamcommunity.com/id/BARDTINI/stats/2357570/achievements/"
+                    id="icon-overwatch"
+                    href="https://overwatch.blizzard.com/en-us/career/Danyul-11965/"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="app-icon"
-                    data-tooltip="Overwatch 2 — Steam Stats"
+                    data-tooltip="Overwatch 2 — Danyul#11965 Stats"
                   >
                     <span class="app-icon-graphic"
                       ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-overwatch"></use></svg></span
@@ -2258,6 +2249,17 @@
                     >
                     <b>Roblox.exe</b>
                   </a>
+                  <button
+                    type="button"
+                    class="app-icon"
+                    data-open-window="packripper-window"
+                    data-tooltip="Daily free pack & Support-to-Rip foil packs!"
+                  >
+                    <span class="app-icon-graphic"
+                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-pack"></use></svg></span
+                    >
+                    <b>PackRipper98.exe</b>
+                  </button>
                 </div>
               </fieldset>
 
@@ -2286,7 +2288,7 @@
                 style="flex: 2"
                 aria-live="polite"
               >
-                20 Object(s)
+                17 Object(s)
               </div>
               <div class="status-cell" style="flex: 1">
                 <svg class="px-icon-sm" aria-hidden="true"><use href="#px-computer"></use></svg> My Computer
@@ -2294,7 +2296,10 @@
             </div>
           </div>
         </div>
+      </div>
 
+      <!-- Column 3 (Widescreen >=1680px) / Stacked with Explorer on <1680px -->
+      <div class="col-far" data-count="1">
         <!-- Dialup Window -->
         <div id="dialup-window" class="window window-flex dialup-window">
           <div class="title-bar">
@@ -2448,13 +2453,13 @@
           </div>
         </div>
 
-        <!-- PackRipper98.exe Window (opened on demand) -->
+        <!-- PackRipper98.exe v2 Window (opened on demand; rendered by packripper.js) -->
         <div id="packripper-window" class="window window-flex is-hidden">
           <div class="title-bar">
             <div class="title-bar-text">
               <svg class="px-icon title-bar-icon" aria-hidden="true"><use href="#px-pack"></use></svg>
               <span class="title-bar-title"
-                >PackRipper98.exe — Foil Booster Simulator</span
+                >PackRipper98.exe — Support-to-Rip Booster Sim</span
               >
             </div>
             <div class="title-bar-controls">
@@ -2464,176 +2469,9 @@
             </div>
           </div>
           <div class="window-body-flex">
-            <div class="pack-stats-bar">
-              <span class="pack-stat-chip"
-                >Binder: <strong id="pr-collected">0/16</strong></span
-              >
-              <span class="pack-stat-chip"
-                >Packs Ripped: <strong id="pr-packs">0</strong></span
-              >
-              <span class="pack-stat-chip"
-                >Est. Value: <strong id="pr-value">0 kr ($0)</strong></span
-              >
-            </div>
-
-            <div class="tabs-shell" id="packripper-tabs">
-              <menu role="tablist" aria-label="PackRipper views">
-                <li role="tab" aria-selected="true" data-pr-tab="opener">
-                  <button
-                    type="button"
-                    id="tab-pr-opener"
-                    aria-controls="panel-pr-opener"
-                  >
-                    <svg class="px-icon-sm" aria-hidden="true"><use href="#px-pack"></use></svg> Rip Packs
-                  </button>
-                </li>
-                <li role="tab" aria-selected="false" data-pr-tab="binder">
-                  <button
-                    type="button"
-                    id="tab-pr-binder"
-                    aria-controls="panel-pr-binder"
-                  >
-                    <svg class="px-icon-sm" aria-hidden="true"><use href="#px-floppy"></use></svg> Binder
-                  </button>
-                </li>
-              </menu>
-
-              <div
-                class="window"
-                role="tabpanel"
-                id="panel-pr-opener"
-                aria-labelledby="tab-pr-opener"
-              >
-                <div class="tabpanel-body">
-                  <div id="pr-stage" class="pack-stage">
-                    <div id="pr-sealed" class="pack-sealed">
-                      <div class="pack-crimp-top"></div>
-                      <button
-                        type="button"
-                        id="pr-rip-strip"
-                        class="pack-rip-strip"
-                      >
-                        &rsaquo;&rsaquo; SLICE / CLICK TO RIP &rsaquo;&rsaquo;
-                      </button>
-                      <div class="pack-art-badge">
-                        <svg class="px-icon-xl" aria-hidden="true"><use href="#px-pack"></use></svg>
-                        <div class="pack-art-title">BARDSEN '98</div>
-                        <div class="pack-art-sub">
-                          5 Retro Foil Cards &middot; 1 Guaranteed Rare+
-                        </div>
-                      </div>
-                      <div class="pack-crimp-bottom"></div>
-                    </div>
-
-                    <div
-                      id="pr-cards-grid"
-                      class="pack-cards-grid"
-                      hidden
-                    ></div>
-
-                    <div class="pack-controls">
-                      <button type="button" id="pr-flip-all" hidden>
-                        Flip All Cards
-                      </button>
-                      <button
-                        type="button"
-                        id="pr-new-pack"
-                        class="default"
-                        hidden
-                      >
-                        Grab Another Pack
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div
-                class="window"
-                role="tabpanel"
-                id="panel-pr-binder"
-                aria-labelledby="tab-pr-binder"
-                hidden
-              >
-                <div class="tabpanel-body">
-                  <div class="binder-valuation-bar">
-                    <span id="pr-binder-summary"
-                      >Collect all 16 Bardsen '98 cards!</span
-                    >
-                    <button
-                      type="button"
-                      id="pr-reset-binder"
-                      class="spotlight-copy-btn"
-                    >
-                      Reset Binder
-                    </button>
-                  </div>
-                  <div id="pr-binder-grid" class="binder-grid"></div>
-                </div>
-              </div>
-            </div>
+            <div id="packripper-root" class="packripper-root"></div>
           </div>
         </div>
-      </div>
-
-      <!-- Desktop Shortcuts (shown when all windows are closed/minimized) -->
-      <div
-        id="desktop-shortcuts"
-        class="desktop-shortcuts"
-        role="region"
-        aria-label="Desktop Shortcuts"
-        hidden
-      >
-        <button
-          type="button"
-          class="desktop-shortcut"
-          data-open-window="notepad-window"
-        >
-          <span class="desktop-shortcut-icon"
-            ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-notepad"></use></svg></span
-          >
-          <span class="desktop-shortcut-label">ReadMe.txt</span>
-        </button>
-        <button
-          type="button"
-          class="desktop-shortcut"
-          data-open-window="explorer-window"
-        >
-          <span class="desktop-shortcut-icon"
-            ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-folder"></use></svg></span
-          >
-          <span class="desktop-shortcut-label">Explorer</span>
-        </button>
-        <button
-          type="button"
-          class="desktop-shortcut"
-          data-open-window="dialup-window"
-        >
-          <span class="desktop-shortcut-icon"
-            ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-modem"></use></svg></span
-          >
-          <span class="desktop-shortcut-label">Dialup Me</span>
-        </button>
-        <button
-          type="button"
-          class="desktop-shortcut"
-          data-open-window="cmd-window"
-        >
-          <span class="desktop-shortcut-icon"
-            ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-cmd"></use></svg></span
-          >
-          <span class="desktop-shortcut-label">Bardsen-DOS</span>
-        </button>
-        <button
-          type="button"
-          class="desktop-shortcut"
-          data-open-window="packripper-window"
-        >
-          <span class="desktop-shortcut-icon"
-            ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-pack"></use></svg></span
-          >
-          <span class="desktop-shortcut-label">PackRipper98</span>
-        </button>
       </div>
     </main>
 
@@ -2683,14 +2521,6 @@
         type="button"
         class="context-menu-item"
         role="menuitem"
-        data-ctx-action="cycle-wallpaper"
-      >
-        <svg class="px-icon-sm" aria-hidden="true"><use href="#px-computer"></use></svg> Cycle Wallpaper
-      </button>
-      <button
-        type="button"
-        class="context-menu-item"
-        role="menuitem"
         data-ctx-action="toggle-crt"
       >
         <svg class="px-icon-sm" aria-hidden="true"><use href="#px-crt"></use></svg> Toggle CRT Mode
@@ -2701,7 +2531,7 @@
         role="menuitem"
         data-ctx-action="launch-screensaver"
       >
-        <svg class="px-icon-sm" aria-hidden="true"><use href="#px-star"></use></svg> Launch Screensaver
+        <svg class="px-icon-sm" aria-hidden="true"><use href="#px-star"></use></svg> 3D Pipes Screensaver
       </button>
       <div class="menu-divider" role="separator"></div>
       <button
@@ -2802,6 +2632,7 @@
             href="https://twitch.tv/BARDTINI"
             target="_blank"
             rel="noopener noreferrer"
+            data-quest="twitch"
             ><svg class="px-icon" aria-hidden="true"><use href="#px-twitch"></use></svg> Twitch</a
           >
           <a
@@ -2810,6 +2641,7 @@
             href="https://youtube.com/@dunl"
             target="_blank"
             rel="noopener noreferrer"
+            data-quest="youtube"
             ><svg class="px-icon" aria-hidden="true"><use href="#px-youtube"></use></svg> YouTube</a
           >
           <a
@@ -2818,6 +2650,7 @@
             href="https://www.tiktok.com/@BARDTINI"
             target="_blank"
             rel="noopener noreferrer"
+            data-quest="tiktok"
             ><svg class="px-icon" aria-hidden="true"><use href="#px-tiktok"></use></svg> TikTok</a
           >
           <a
@@ -2826,15 +2659,8 @@
             href="https://www.instagram.com/ivarsoey"
             target="_blank"
             rel="noopener noreferrer"
+            data-quest="instagram"
             ><svg class="px-icon" aria-hidden="true"><use href="#px-instagram"></use></svg> Instagram</a
-          >
-          <a
-            class="start-menu-item"
-            role="menuitem"
-            href="https://www.snapchat.com/add/bardtini"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><svg class="px-icon" aria-hidden="true"><use href="#px-snapchat"></use></svg> Snapchat</a
           >
           <a
             class="start-menu-item"
@@ -2842,31 +2668,23 @@
             href="https://discord.gg/d3qaDWXzMu"
             target="_blank"
             rel="noopener noreferrer"
+            data-quest="discord"
             ><svg class="px-icon" aria-hidden="true"><use href="#px-discord"></use></svg> Discord</a
           >
           <a
             class="start-menu-item"
             role="menuitem"
-            href="https://www.reddit.com/user/BARDTINI"
+            href="https://github.com/BARDTINI"
             target="_blank"
             rel="noopener noreferrer"
-            ><svg class="px-icon" aria-hidden="true"><use href="#px-reddit"></use></svg> Reddit</a
+            data-quest="github"
+            ><svg class="px-icon" aria-hidden="true"><use href="#px-github"></use></svg> GitHub</a
           >
           <a
             class="start-menu-item"
             role="menuitem"
-            href="https://modrinth.com/user/bardtini"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><svg class="px-icon" aria-hidden="true"><use href="#px-modrinth"></use></svg> Modrinth</a
-          >
-          <a
-            class="start-menu-item"
-            role="menuitem"
-            href="https://paypal.me/DBardsen"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><svg class="px-icon" aria-hidden="true"><use href="#px-paypal"></use></svg> PayPal</a
+            href="mailto:daniel@bardsen.gg?subject=Bardsen.gg%20-%20Contact"
+            ><svg class="px-icon" aria-hidden="true"><use href="#px-mail"></use></svg> Email</a
           >
         </div>
         <div class="menu-divider" role="separator"></div>
@@ -2892,84 +2710,6 @@
         </button>
         <button
           type="button"
-          id="wallpaper-toggle"
-          class="start-menu-item"
-          role="menuitem"
-          aria-expanded="false"
-          aria-controls="wallpaper-submenu"
-        >
-          <span class="wp-swatch" id="wallpaper-current-swatch"></span>
-          <span style="flex: 1">Desktop Wallpaper</span>
-          <span id="wallpaper-arrow" aria-hidden="true">&#9656;</span>
-        </button>
-        <div id="wallpaper-submenu" class="wallpaper-submenu" hidden>
-          <button
-            type="button"
-            class="start-menu-item wp-option"
-            role="menuitem"
-            data-wallpaper="teal"
-          >
-            <span class="wp-swatch" style="background: #008080"></span>Classic
-            Teal<span class="wp-check"></span>
-          </button>
-          <button
-            type="button"
-            class="start-menu-item wp-option"
-            role="menuitem"
-            data-wallpaper="teal-dither"
-          >
-            <span class="wp-swatch" style="background: #007070"></span>Teal
-            Dither<span class="wp-check"></span>
-          </button>
-          <button
-            type="button"
-            class="start-menu-item wp-option"
-            role="menuitem"
-            data-wallpaper="grid"
-          >
-            <span class="wp-swatch" style="background: #006666"></span>98 Setup
-            Grid<span class="wp-check"></span>
-          </button>
-          <button
-            type="button"
-            class="start-menu-item wp-option"
-            role="menuitem"
-            data-wallpaper="rivets"
-          >
-            <span class="wp-swatch" style="background: #3a6ea5"></span>Blue
-            Rivets<span class="wp-check"></span>
-          </button>
-          <button
-            type="button"
-            class="start-menu-item wp-option"
-            role="menuitem"
-            data-wallpaper="midnight"
-          >
-            <span class="wp-swatch" style="background: #1b2838"></span
-            >Midnight<span class="wp-check"></span>
-          </button>
-          <button
-            type="button"
-            class="start-menu-item wp-option"
-            role="menuitem"
-            data-wallpaper="slate"
-          >
-            <span class="wp-swatch" style="background: #3a6ea5"></span>Slate<span
-              class="wp-check"
-            ></span>
-          </button>
-          <button
-            type="button"
-            class="start-menu-item wp-option"
-            role="menuitem"
-            data-wallpaper="black"
-          >
-            <span class="wp-swatch" style="background: #121212"></span>Classic
-            Black<span class="wp-check"></span>
-          </button>
-        </div>
-        <button
-          type="button"
           class="start-menu-item"
           role="menuitem"
           data-start-action="toggle-crt"
@@ -2982,7 +2722,7 @@
           role="menuitem"
           data-start-action="screensaver"
         >
-          <svg class="px-icon" aria-hidden="true"><use href="#px-star"></use></svg> Win98 Screensaver
+          <svg class="px-icon" aria-hidden="true"><use href="#px-star"></use></svg> 3D Pipes Screensaver
         </button>
         <div class="menu-divider" role="separator"></div>
         <button
@@ -3035,6 +2775,8 @@
           <span class="modem-stats-val" id="modem-feed-twitch"
             >Checking...</span
           >
+          <span>Overwatch 2:</span>
+          <span class="modem-stats-val" id="modem-feed-ow">Checking...</span>
           <span>GitHub:</span>
           <span class="modem-stats-val" id="modem-feed-github">Idle</span>
         </div>
@@ -3288,19 +3030,86 @@
       </div>
     </div>
 
-    <!-- Nostalgic Win98 5-Mode Screensaver (3D Pipes / Flying Windows / Mystify / Starfield / Bounce) -->
+    <!-- Authentic Win98 Reboot Sequence Overlay (Award BIOS POST -> Win98 Cloud Boot Splash) -->
+    <div
+      id="boot-overlay"
+      class="boot-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Restarting Bardsen 98 SE"
+      hidden
+    >
+      <div id="boot-post" class="boot-post" hidden>
+        <div class="boot-post-head">
+          <div>
+            <strong>Bardsen Modular BIOS v98.SE</strong>, An Energy Star Ally<br />
+            Copyright (C) 1998-2026, Daniel Baardsen Software Inc.
+          </div>
+          <div class="boot-epa-badge" aria-hidden="true">ENERGY<br />STAR</div>
+        </div>
+        <pre id="boot-post-log" class="boot-post-log"></pre>
+        <div class="boot-post-foot">
+          <span>Click or press any key to skip POST</span>
+          <span>04/23/98-i440BX-BARDSEN-98SE</span>
+        </div>
+      </div>
+      <div id="boot-splash" class="boot-splash" hidden>
+        <div class="boot-splash-center">
+          <div class="boot-splash-flag"><svg class="px-icon-xl" aria-hidden="true"><use href="#px-start"></use></svg></div>
+          <div class="boot-splash-brand">
+            <span class="boot-splash-sub">Bardsen</span>
+            <span class="boot-splash-title">Windows <strong>98</strong></span>
+            <span class="boot-splash-ed">Second Edition &middot; bardsen.gg</span>
+          </div>
+        </div>
+        <div class="boot-splash-bar" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- Nostalgic Win98 5-Mode Screensaver (WebGL1 OpenGL 3D Pipes default) -->
     <div
       id="screensaver-overlay"
       class="screensaver-overlay"
       aria-label="Screensaver — Press Space or 1-5 to switch mode, move mouse or press Esc to wake"
       hidden
     >
-      <canvas id="screensaver-canvas" class="screensaver-canvas"></canvas>
-      <div id="screensaver-hint" class="screensaver-hint">
-        3D PIPES &middot; Space or 1&ndash;5 to switch &middot; Move mouse or Esc to wake
+      <canvas
+        id="screensaver-gl-canvas"
+        class="screensaver-canvas"
+        hidden
+      ></canvas>
+      <canvas
+        id="screensaver-canvas"
+        class="screensaver-canvas"
+        hidden
+      ></canvas>
+      <div id="screensaver-hud" class="screensaver-hud">
+        <button
+          type="button"
+          id="ss-prev-btn"
+          class="ss-hud-btn"
+          aria-label="Previous screensaver"
+        >
+          &#9664;
+        </button>
+        <span id="screensaver-hint" class="screensaver-hint">
+          [1/5] 3D PIPES (OPENGL) &middot; Space / 1&ndash;5 &middot; T: Teapot
+          &middot; Esc to wake
+        </span>
+        <button
+          type="button"
+          id="ss-next-btn"
+          class="ss-hud-btn"
+          aria-label="Next screensaver"
+        >
+          &#9654;
+        </button>
+        <button type="button" id="ss-wake-btn" class="ss-hud-btn">Wake</button>
       </div>
     </div>
 
+    <script src="screensaver.js" defer></script>
+    <script src="packripper.js" defer></script>
     <script src="app.js" defer></script>
   </body>
 </html>

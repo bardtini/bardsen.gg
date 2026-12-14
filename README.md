@@ -8,11 +8,11 @@ The personal homepage and interactive Windows 98 digital desktop of Daniel Baard
 
 - **Custom 16-Color VGA Pixel-Art Icon Set**: 37 inline crisp-edge pixel SVG icons across title bars, taskbar, Explorer, Start Menu, and apps
 - **Tabbed `ReadMe.txt` Profile**: Overview, Homelab & Hosting (with hardware scale bars), Rig & Audio (Win98 Device Manager tree), and Gaming & SMP with URL hash deep-links (`#homelab`, `#rig`, `#gaming`)
-- **Explorer with Win98 Network Places Details View**: 1-tap category filters, live search (`/` to focus, `Esc` to clear), 1-click `connect.bardsen.org` IP copy, expanded social/project links (including Snapchat, Modrinth, PayPal, Email, and 1-click Discord `@dunl` copy), and CORS-verified live telemetry badges (Bardsen SMP, Discord community, Twitch ON AIR, GitHub build number)
-- **Living Win98 System Tray & Default CRT Mode**: blinking twin-monitor 56K modem status popover, Sound Blaster 16 Web Audio SFX toggle (muted by default; synthesized V.90 56K handshake on Dialup!), text-safe Trinitron CRT mode enabled by default, and interactive Norway / US East / Local dual-timezone clock + mini calendar
-- **`Bardsen-DOS` (`cmd.exe`) & Recoverable BSOD**: interactive terminal (`help`, `neofetch`, `idrac`, `docker ps`, `ping smp`, `matrix`, `bsod`) plus a standalone GitHub Pages Win98 BSOD `404.html`
-- **`PackRipper98.exe`**: retro Pokémon/Homelab booster pack simulator with rip-strip interaction, pure-CSS 3D holographic card tilt, and a `localStorage` Binder
-- **Right-Click Desktop Menu & 5-Mode Classic Win98 Screensaver**: desktop context menu, 7 Win98 wallpapers (including classic dithered patterns), and an idle canvas screensaver featuring **3D Pipes**, **Flying Windows**, **Mystify Your Mind**, **3D Starfield**, and **Bardsen 98 Bounce**
+- **Explorer with Win98 Network Places Details View**: 1-tap category filters, live search (`/` to focus, `Esc` to clear), 1-click `connect.bardsen.org` IP copy, verified social/gaming/project links (including live `Danyul#11965` Overwatch 2 stats), and CORS-verified live telemetry (Bardsen SMP, Discord community, Twitch ON AIR, Overwatch 2 rank, GitHub build number)
+- **Living Win98 System Tray, Locked 98 Setup Grid & Ephemeral CRT Mode**: blinking twin-monitor 56K modem status popover, Sound Blaster 16 Web Audio SFX toggle (resets to muted on refresh), text-safe Trinitron CRT mode (resets to ON on refresh), authentic Award BIOS POST + Win98 Cloud Boot `Restart Desktop` sequence, and interactive Norway / US East / Local dual-timezone clock + mini calendar
+- **`Bardsen-DOS` (`cmd.exe`) & Recoverable BSOD**: interactive terminal (`help`, `neofetch`, `idrac`, `docker ps`, `ping smp`, `ow`, `reboot`, `matrix`, `bsod`) plus a standalone GitHub Pages Win98 BSOD `404.html`
+- **`PackRipper98.exe` v2**: Support-to-Rip booster pack simulator with 1 free daily pack + 10 Daniel-benefiting coin quests, 3 booster sets, tactile stacked slow-peel reveals, BGS-98 slab grading, 1-click `<canvas>` PNG Pull Slab export, and a `localStorage` Binder
+- **Widescreen 3-Zone Desktop & WebGL1 OpenGL 3D Pipes Screensaver**: full-bleed widescreen layout (`<= 2480px`) with always-visible left Win98 desktop icons, zero-highlight Pointer drag-scrolling across all windows, and a `dt`-normalized 5-mode screensaver led by true WebGL1 **3D Pipes** (curved elbows, ball joints, Candy Cane pipes, rare Utah Teapot Easter egg) + Flying Windows, Mystify, 3D Starfield, and Bardsen 98 Bounce
 - **Mobile Single-Window Focus Shell**: thumb-friendly 38px taskbar, 16px anti-zoom inputs, and zero nested scroll traps on screens `<= 960px`
 - **PWA & SEO Ready**: custom `1200×630` Win98 OpenGraph card (`og-card.png`), `site.webmanifest`, `robots.txt`, `sitemap.xml`, preloaded `.woff2` fonts, and optimized `360×360` WebP avatars
 
@@ -20,9 +20,11 @@ The personal homepage and interactive Windows 98 digital desktop of Daniel Baard
 
 ```text
 .
-├── index.html                # Semantic markup + embedded 37-icon pixel-art SVG sprite
-├── desktop.css               # Bardsen 98 SE layout, micro-apps, CRT, and mobile shell styles
-├── app.js                    # Window manager, telemetry, Web Audio synth, DOS, PackRipper98, screensaver
+├── index.html                # Semantic markup + embedded pixel-art SVG sprite
+├── desktop.css               # Bardsen 98 SE widescreen layout, CRT, boot splash & mobile shell
+├── app.js                    # Window manager, reboot POST/splash, telemetry, Web Audio, DOS, drag-scroll
+├── screensaver.js            # WebGL1 OpenGL 3D Pipes + dt-scaled 5-mode Win98 screensaver
+├── packripper.js             # PackRipper98 v2: Support-to-Rip quests, 3 sets, slow-peel & BGS-98 slabs
 ├── 98.css                    # Windows 98 UI stylesheet (with font-display: swap)
 ├── ms_sans_serif*.woff(2)    # Self-hosted 98.css pixel webfonts
 ├── pfp/                      # Optimized 360×360 WebP profile photos (1.webp, 2.webp)

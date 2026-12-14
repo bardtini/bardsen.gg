@@ -49,6 +49,20 @@
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+html.is-drag-scrolling,
+html.is-drag-scrolling * {
+  -webkit-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+  cursor: grabbing !important;
 }
 
 /* Override 98.css bitmap -webkit-font-smoothing:none & transparent shadow-text buttons
@@ -246,68 +260,46 @@ menu[role="tablist"],
    ========================================================================== */
 
 body {
-  background-color: var(--win-teal);
+  background-color: #006c75;
+  background-image:
+    radial-gradient(ellipse at center, transparent 58%, rgba(0, 24, 30, 0.26) 100%),
+    linear-gradient(to right, rgba(0, 255, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 255, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0, 255, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 255, 255, 0.11) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    64px 64px,
+    64px 64px,
+    16px 16px,
+    16px 16px;
   font-family: var(--font-ui);
   margin: 0;
-  padding: 14px 14px 44px;
+  padding: 14px 16px 44px;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
 }
 
-/* Classic Win98 Wallpapers */
-body[data-wallpaper="teal"] {
-  background-color: #008080;
-  background-image: none;
-}
-
-body[data-wallpaper="teal-dither"] {
-  background-color: #008080;
-  background-image:
-    linear-gradient(45deg, #007272 25%, transparent 25%),
-    linear-gradient(-45deg, #007272 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #007272 75%),
-    linear-gradient(-45deg, transparent 75%, #007272 75%);
-  background-size: 4px 4px;
-  background-position:
-    0 0,
-    0 2px,
-    2px -2px,
-    -2px 0;
-}
-
+/* Locked Dual-Scale 98 Setup Grid Wallpaper */
 body[data-wallpaper="grid"] {
   background-color: #006c75;
-  background-image:
-    linear-gradient(to right, rgba(0, 255, 255, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 255, 255, 0.12) 1px, transparent 1px);
-  background-size: 16px 16px;
 }
 
-body[data-wallpaper="rivets"] {
-  background-color: #2b3a4a;
-  background-image:
-    radial-gradient(#4c647d 1px, transparent 1px),
-    radial-gradient(#17202a 1px, transparent 1px);
-  background-size: 16px 16px;
-  background-position:
-    0 0,
-    1px 1px;
-}
-
-body[data-wallpaper="midnight"] {
-  background-color: #1b2838;
-  background-image: none;
-}
-
-body[data-wallpaper="slate"] {
-  background-color: #3a6ea5;
-  background-image: none;
-}
-
-body[data-wallpaper="black"] {
-  background-color: #121212;
-  background-image: none;
+/* Subtle Win98 SE Build Watermark behind windows */
+.desktop-watermark {
+  position: fixed;
+  right: 16px;
+  bottom: 40px;
+  z-index: 1;
+  pointer-events: none;
+  text-align: right;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.65);
+  user-select: none;
 }
 
 /* Text-Safe Trinitron CRT Mode (ON by default; subtle scanlines + curved vignette) */
@@ -377,34 +369,47 @@ body.crt-mode.crt-flash::after {
 .desktop {
   display: flex;
   gap: 14px;
-  max-width: 1420px;
+  width: 100%;
+  max-width: 2480px;
   margin: 0 auto;
   height: 100%;
   position: relative;
+  z-index: 2;
 }
 
 .col-left {
-  flex: 1.22;
+  flex: 1.18;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-width: 350px;
+  min-width: 340px;
   height: 100%;
   min-height: 0;
 }
 
 .col-right {
-  flex: 1;
+  flex: 1.12;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-width: 350px;
+  min-width: 340px;
+  height: 100%;
+  min-height: 0;
+}
+
+.col-far {
+  flex: 0.88;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 320px;
   height: 100%;
   min-height: 0;
 }
 
 .col-left.is-empty,
 .col-right.is-empty,
+.col-far.is-empty,
 .window.is-hidden {
   display: none;
 }
@@ -422,16 +427,46 @@ body.crt-mode.crt-flash::after {
   min-height: 0;
 }
 
-/* Pin Dialup cleanly when sharing col-right with Explorer or other open windows */
-.col-right[data-count="2"] #dialup-window {
-  flex: 0 0 288px;
-  max-height: 52%;
+/* Pin Dialup cleanly when sharing a 2+ window column */
+.col-right[data-count="2"] #dialup-window,
+.col-far[data-count="2"] #dialup-window {
+  flex: 0 0 300px;
+  max-height: 48%;
 }
 
 .col-right[data-count="3"] #dialup-window,
-.col-right[data-count="4"] #dialup-window {
-  flex: 0 0 236px;
-  max-height: 44%;
+.col-right[data-count="4"] #dialup-window,
+.col-far[data-count="3"] #dialup-window {
+  flex: 0 0 244px;
+  max-height: 42%;
+}
+
+@media (min-width: 1680px) {
+  .desktop {
+    gap: 16px;
+  }
+
+  .desktop.is-wide-3col .col-left {
+    flex: 1.12;
+  }
+
+  .desktop.is-wide-3col .col-right {
+    flex: 1.24;
+  }
+
+  .desktop.is-wide-3col .col-far {
+    flex: 0.86;
+  }
+
+  .desktop.is-wide-3col .col-far[data-count="1"] #dialup-window {
+    flex: 0 0 520px;
+    max-height: 76%;
+  }
+
+  .desktop.is-wide-3col .app-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px 8px;
+  }
 }
 
 /* Subtle 100ms Win98 Window-Appear Micro-Animation */
@@ -2372,6 +2407,21 @@ input.cmd-input:focus-visible {
   width: 100%;
 }
 
+.desktop-shortcuts.is-rail {
+  width: 102px;
+  flex: 0 0 102px;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: 2px 0;
+  gap: 10px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.desktop-shortcuts.is-rail::-webkit-scrollbar {
+  display: none;
+}
+
 .desktop-shortcut,
 .desktop-shortcut:hover,
 .desktop-shortcut:active,
@@ -2393,10 +2443,27 @@ input.cmd-input:focus-visible {
 }
 
 .desktop-shortcut-icon {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.55));
+}
+
+.shortcut-free-pip {
+  position: absolute;
+  top: -5px;
+  right: -14px;
+  padding: 1px 4px;
+  background: #ffff00;
+  color: #000000;
+  border: 1px solid #000000;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: bold;
+  line-height: 1.15;
+  text-shadow: none;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
 }
 
 .desktop-shortcut-label {
@@ -2936,7 +3003,385 @@ span.modem-led-rx {
   animation: bsod-blink 800ms steps(2, end) infinite;
 }
 
-/* Idle Starfield / Flying Windows Screensaver Canvas */
+/* Authentic Win98 Reboot Sequence (#boot-overlay, under CRT scanlines z=9500) */
+.boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9400;
+  background: #000000;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  cursor: pointer;
+  user-select: none;
+}
+
+.boot-post {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 36px;
+  background: #000000;
+  color: #c8c8c8;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.boot-post-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
+  color: #ffffff;
+}
+
+.boot-epa-badge {
+  padding: 6px 12px;
+  border: 2px solid #00cc44;
+  color: #ffee00;
+  font-weight: bold;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.boot-post-log {
+  margin: 0;
+  flex: 1;
+  white-space: pre-wrap;
+  color: #d8d8d8;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.boot-post-foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #333333;
+  color: #ffff55;
+  font-size: 13px;
+}
+
+.boot-splash {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse 36% 24% at 22% 28%, rgba(255, 255, 255, 0.72), transparent 70%),
+    radial-gradient(ellipse 42% 26% at 78% 22%, rgba(255, 255, 255, 0.65), transparent 72%),
+    radial-gradient(ellipse 46% 30% at 54% 72%, rgba(255, 255, 255, 0.55), transparent 72%),
+    linear-gradient(180deg, #5695d4 0%, #8fc4ee 52%, #cae5fb 100%);
+  color: #000000;
+}
+
+.boot-splash-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px;
+}
+
+.boot-splash-flag .px-icon-xl {
+  width: 84px;
+  height: 84px;
+  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.25));
+}
+
+.boot-splash-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.boot-splash-sub {
+  font-size: 18px;
+  font-weight: bold;
+  color: #000080;
+  letter-spacing: 0.5px;
+}
+
+.boot-splash-title {
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 400;
+  color: #000000;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.boot-splash-title strong {
+  font-weight: 800;
+  color: #000080;
+}
+
+.boot-splash-ed {
+  font-size: 14px;
+  font-weight: bold;
+  color: #203860;
+  margin-top: 4px;
+}
+
+@keyframes win98-boot-bar {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 200% 0%;
+  }
+}
+
+.boot-splash-bar {
+  height: 18px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #1b4f9c 0%,
+    #4fa8e8 22%,
+    #b6e3ff 38%,
+    #4fa8e8 54%,
+    #1b4f9c 75%,
+    #4fa8e8 100%
+  );
+  background-size: 200% 100%;
+  border-top: 2px solid #ffffff;
+  animation: win98-boot-bar 1.15s linear infinite;
+}
+
+/* PackRipper98 v2 Win98 Polish */
+.packripper-root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 6px;
+}
+
+.pr-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: bold;
+  background: #ffffe1;
+  color: #000000;
+  border: 1px solid #000000;
+  box-shadow: var(--win-bevel-raised);
+}
+
+.pr-toast--success {
+  background: #e6ffe6;
+  border-color: #006600;
+}
+
+.pr-toast--gold {
+  background: #fff6c2;
+  border-color: #806000;
+}
+
+.pr-daily-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #eef6ff;
+  box-shadow: var(--win-bevel-cell);
+  margin-bottom: 10px;
+}
+
+.pr-daily-banner.is-claimed {
+  background: #f2f2ee;
+}
+
+.pr-daily-title {
+  font-weight: bold;
+  color: var(--win-navy);
+  font-size: 12px;
+}
+
+.pr-daily-sub {
+  font-size: 11px;
+  color: #333333;
+}
+
+.pr-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.pr-shelf-pack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: #f4f4ef;
+  box-shadow: var(--win-bevel-raised);
+  text-align: center;
+}
+
+.pr-shelf-foil {
+  width: 100%;
+  padding: 12px 8px;
+  border: 2px solid #000000;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #000000;
+  font-weight: bold;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pr-pack--base,
+.pack-sealed.pr-pack--base {
+  background: linear-gradient(135deg, #000080 0%, #0066aa 48%, #008080 100%);
+}
+
+.pr-pack--hyperion,
+.pack-sealed.pr-pack--hyperion {
+  background: linear-gradient(135deg, #101820 0%, #004d26 52%, #009944 100%);
+}
+
+.pr-pack--tokyo,
+.pack-sealed.pr-pack--tokyo {
+  background: linear-gradient(135deg, #6b1d5c 0%, #c08a00 50%, #2a2a72 100%);
+}
+
+.pack-sealed.is-godpack {
+  box-shadow:
+    0 0 18px rgba(255, 215, 0, 0.85),
+    4px 4px 0 rgba(0, 0, 0, 0.4);
+  border-color: #ffff00;
+}
+
+.pack-rip-strip,
+.pr-hit-sleeve {
+  touch-action: none;
+}
+
+.pr-hit-sleeve {
+  position: relative;
+  width: 168px;
+  min-height: 224px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: repeating-linear-gradient(
+    45deg,
+    #000080 0px,
+    #000080 7px,
+    #1040a0 7px,
+    #1040a0 14px
+  );
+  color: #ffff00;
+  border: 3px solid #000000;
+  font-weight: bold;
+  text-align: center;
+  cursor: grab;
+  user-select: none;
+}
+
+.pr-hit-sleeve.pr-aura-rare {
+  box-shadow: 0 0 14px 3px rgba(30, 110, 255, 0.85);
+  border-color: #4499ff;
+}
+
+.pr-hit-sleeve.pr-aura-holo {
+  box-shadow: 0 0 18px 4px rgba(190, 50, 255, 0.9);
+  border-color: #ee66ff;
+}
+
+.pr-hit-sleeve.pr-aura-secret {
+  box-shadow: 0 0 22px 6px rgba(255, 215, 0, 0.95);
+  border-color: #ffee00;
+}
+
+.pr-quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pr-quest-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  background: #ffffff;
+  border: 1px solid #c8c8c8;
+  box-shadow: inset 1px 1px 0 #ffffff;
+}
+
+.pr-quest-item.is-done {
+  background: #f0f7f0;
+  opacity: 0.85;
+}
+
+.pr-quest-title {
+  font-weight: bold;
+  color: var(--win-navy);
+  font-size: 12px;
+}
+
+.pr-quest-desc {
+  font-size: 11px;
+  color: #444444;
+}
+
+.pr-quest-reward {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 5px;
+  background: #ffffc0;
+  border: 1px solid #806000;
+  color: #000000;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.pr-grade-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  font-size: 10px;
+  font-weight: bold;
+  border: 1px solid #000000;
+  white-space: nowrap;
+}
+
+.pr-grade--8 {
+  background: #dfdfdf;
+  color: #000000;
+}
+
+.pr-grade--9 {
+  background: #cce6ff;
+  color: #000080;
+}
+
+.pr-grade--10 {
+  background: linear-gradient(90deg, #ffe066, #fff6b3, #f2b705);
+  color: #000000;
+  border-color: #805500;
+}
+
+/* Idle 5-Mode Screensaver Canvas & Interactive HUD */
 #screensaver-overlay,
 .screensaver-overlay {
   position: fixed;
@@ -2945,6 +3390,7 @@ span.modem-led-rx {
   background: #000000;
   overflow: hidden;
   cursor: none;
+  touch-action: none;
 }
 
 .screensaver-canvas {
@@ -2953,23 +3399,47 @@ span.modem-led-rx {
   height: 100%;
 }
 
-.screensaver-hint {
+.screensaver-hud {
   position: fixed;
-  bottom: 18px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
-  padding: 5px 12px;
-  background: rgba(0, 0, 24, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: rgba(255, 255, 255, 0.82);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  max-width: calc(100vw - 16px);
+  background: rgba(0, 0, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  z-index: 9810;
+  cursor: default;
+  transition: opacity 400ms ease;
+}
+
+.screensaver-hint {
+  color: rgba(255, 255, 255, 0.88);
   font-family: var(--font-mono);
   font-size: 12px;
   white-space: nowrap;
-  max-width: calc(100vw - 24px);
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
-  transition: opacity 400ms ease;
+}
+
+.ss-hud-btn,
+button.ss-hud-btn,
+button.ss-hud-btn:active {
+  min-width: 24px;
+  min-height: 22px;
+  padding: 1px 7px;
+  background: var(--win-silver);
+  color: #000000;
+  box-shadow: var(--win-bevel-raised);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -3001,23 +3471,28 @@ span.modem-led-rx {
 
 @media (max-width: 960px) {
   body {
-    padding: 8px 8px 46px;
+    padding: 8px 8px calc(48px + env(safe-area-inset-bottom, 0px));
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
+  }
+
+  .desktop-watermark {
+    display: none;
   }
 
   .desktop {
     flex-direction: column;
     gap: 0;
     width: 100%;
-    height: calc(100vh - 54px);
-    height: calc(100dvh - 54px);
+    height: calc(100vh - 56px - env(safe-area-inset-bottom, 0px));
+    height: calc(100dvh - 56px - env(safe-area-inset-bottom, 0px));
     overflow: hidden;
   }
 
   .col-left,
-  .col-right {
+  .col-right,
+  .col-far {
     flex: 1 1 0;
     width: 100%;
     min-width: 0;
@@ -3035,7 +3510,10 @@ span.modem-led-rx {
   #packripper-window,
   .col-right[data-count="2"] #dialup-window,
   .col-right[data-count="3"] #dialup-window,
-  .col-right[data-count="4"] #dialup-window {
+  .col-right[data-count="4"] #dialup-window,
+  .col-far[data-count="1"] #dialup-window,
+  .col-far[data-count="2"] #dialup-window,
+  .col-far[data-count="3"] #dialup-window {
     width: 100%;
     flex: 1 1 0;
     height: 100%;
@@ -3078,14 +3556,14 @@ span.modem-led-rx {
     transform: translate(-50%, -50%);
   }
 
-  /* 16px inputs kill iOS Safari auto-zoom */
-  input[type="email"],
-  input[type="number"],
-  input[type="password"],
-  input[type="search"],
-  input[type="tel"],
-  input[type="text"],
-  input[type="url"],
+  /* 16px inputs kill iOS Safari auto-zoom (exempt readonly address bar!) */
+  input[type="email"]:not([readonly]),
+  input[type="number"]:not([readonly]),
+  input[type="password"]:not([readonly]),
+  input[type="search"]:not([readonly]),
+  input[type="tel"]:not([readonly]),
+  input[type="text"]:not([readonly]),
+  input[type="url"]:not([readonly]),
   select,
   textarea,
   input.cmd-input {
@@ -3199,10 +3677,10 @@ span.modem-led-rx {
     gap: 8px;
   }
 
-  /* Thumb-friendly 38px Win98 Taskbar */
+  /* Thumb-friendly Win98 Taskbar with iOS Home Indicator safe-area inset */
   .taskbar {
-    height: 38px;
-    padding: 3px 4px;
+    height: calc(40px + env(safe-area-inset-bottom, 0px));
+    padding: 3px 4px calc(3px + env(safe-area-inset-bottom, 0px));
     gap: 3px;
   }
 
@@ -3283,6 +3761,11 @@ span.modem-led-rx {
 
 /* Extra-narrow phone adjustments */
 @media (max-width: 560px) {
+  .title-bar-controls button[aria-label="Maximize"],
+  .title-bar-controls button[aria-label="Restore"] {
+    display: none;
+  }
+
   .np-head {
     display: none;
   }
