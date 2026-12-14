@@ -11,7 +11,7 @@ The personal homepage and interactive Windows 98 digital desktop of Daniel Baard
 - **Explorer with 3-Card Win98 Network Places Strip**: 1-tap category filters, live search (`/` to focus, `Esc` to clear), 3 pinned Network Places cards (`Bardsen Hosting`, live `Bardsen SMP` + 1-click Copy IP, live `Discord`), and verified links including live `Danyul#11965` Overwatch 2 stats
 - **Living Win98 System Tray, Locked 98 Setup Grid & Ephemeral CRT Mode**: blinking twin-monitor 56K modem status popover, Sound Blaster 16 Web Audio SFX toggle (resets to muted on refresh), text-safe Trinitron CRT mode (resets to ON on refresh), authentic Award BIOS POST + Win98 Cloud Boot `Restart Desktop` sequence, and interactive Norway / US East / Local dual-timezone clock + mini calendar
 - **`Bardsen-DOS` (`cmd.exe`) & Recoverable BSOD**: interactive terminal (`help`, `neofetch`, `hosting`, `docker ps`, `ping smp`, `ow`, `reboot`, `matrix`, `bsod`) plus a standalone GitHub Pages Win98 BSOD `404.html`
-- **`PackRipper98.exe`**: Simple 3-tab English booster pack simulator (`Base Set '98` free daily/100 BC & `1st Edition Holo` 200 BC), 1-click support quests to earn Bardsen Coins, 5-card flip reveal, PNG pull export, and 16-card English binder
+- **`PackRipper98.exe`**: Simple 3-tab English booster pack simulator (`Base Set '98` free daily/100 BC & `1st Edition Holo` 200 BC) backed by real server verification on `bardsen.org/api/packs/*` (Discord OAuth guild membership, Bardsen SMP in-game chat verification, `bardsen.org` Paymenter account/customer OTP, unique referral visitor tracking, and verified Dialup messages) plus 16-card English binder & PNG pull export
 - **Widescreen 3-Zone Desktop & Authentic Win98 OpenGL 3D Pipes**: full-bleed widescreen layout (`<= 2480px`) with always-visible left Win98 desktop icons, zero-highlight Pointer drag-scrolling across all windows, and a `dt`-normalized 5-mode screensaver led by true WebGL1 **3D Pipes** (straight-on full-screen perspective, chunky solid glossy pipes, sequential single-pipe growth, rare matching-color Utah Teapot) + Flying Windows, Mystify, 3D Starfield, and Bardsen 98 Bounce
 - **Mobile Single-Window Focus Shell**: thumb-friendly 38px taskbar, 16px anti-zoom inputs, and zero nested scroll traps on screens `<= 960px`
 - **PWA & SEO Ready**: custom `1200×630` Win98 OpenGraph card (`og-card.png`), `site.webmanifest`, `robots.txt`, `sitemap.xml`, preloaded `.woff2` fonts, and optimized `360×360` WebP avatars
@@ -24,7 +24,7 @@ The personal homepage and interactive Windows 98 digital desktop of Daniel Baard
 ├── desktop.css               # Bardsen 98 SE widescreen layout, CRT, boot splash & mobile shell
 ├── app.js                    # Window manager, reboot POST/splash, telemetry, Web Audio, DOS, drag-scroll
 ├── screensaver.js            # WebGL1 OpenGL 3D Pipes + dt-scaled 5-mode Win98 screensaver
-├── packripper.js             # PackRipper98: simple 3-tab English packs, support quests & 16-card binder
+├── packripper.js             # PackRipper98: 3-tab English packs + real bardsen.org server verification
 ├── 98.css                    # Windows 98 UI stylesheet (with font-display: swap)
 ├── ms_sans_serif*.woff(2)    # Self-hosted 98.css pixel webfonts
 ├── pfp/                      # Optimized 360×360 WebP profile photos (1.webp, 2.webp)

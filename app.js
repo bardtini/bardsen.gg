@@ -312,9 +312,6 @@
     btn.addEventListener("click", () => {
       copyText(value).then(() => {
         sfx.copy();
-        if (value === "connect.bardsen.org" && window.BardsenPackRipper) {
-          window.BardsenPackRipper.creditAction("smp");
-        }
         const labelEl = btn.querySelector(".btn-label") || btn;
         const orig = btn.dataset.defaultLabel || labelEl.textContent;
         labelEl.textContent = "Copied!";
@@ -336,12 +333,6 @@
   });
   document.querySelectorAll("[data-start-copy]").forEach((btn) => {
     wireCopyButton(btn, btn.dataset.startCopy, true);
-  });
-  document.addEventListener("click", (e) => {
-    const qLink = e.target.closest("[data-quest]");
-    if (qLink && window.BardsenPackRipper) {
-      window.BardsenPackRipper.creditAction(qLink.dataset.quest);
-    }
   });
 
   /* ========================================================================
@@ -1117,9 +1108,6 @@
       } else if (action === "copy-smp") {
         copyText("connect.bardsen.org").then(() => {
           sfx.copy();
-          if (window.BardsenPackRipper) {
-            window.BardsenPackRipper.creditAction("smp");
-          }
         });
       }
     });
@@ -1748,6 +1736,7 @@
     trayModemBtn.classList.add("modem-led-tx", "is-blinking");
     sfx.modemHandshake();
 
+    const msgLen = String(msgInput.value || "").trim().length;
     const data = new FormData(form);
     const stepTimer1 = setTimeout(() => {
       if (isDialing) {
@@ -1766,11 +1755,21 @@
       clearTimeout(stepTimer1);
       if (response.ok) {
         setDialProgress(100);
-        const awarded =
-          window.BardsenPackRipper &&
-          window.BardsenPackRipper.creditAction("dialup");
+        let awarded = false;
+        if (window.BardsenPackRipper) {
+          if (typeof window.BardsenPackRipper.creditDialup === "function") {
+            awarded = Boolean(
+              await window.BardsenPackRipper.creditDialup(msgLen),
+            );
+          } else if (
+            msgLen >= 25 &&
+            typeof window.BardsenPackRipper.creditAction === "function"
+          ) {
+            awarded = Boolean(window.BardsenPackRipper.creditAction("dialup"));
+          }
+        }
         statusLog.textContent = awarded
-          ? "STATUS: PACKET DELIVERED! (200 OK) • +250 BC PACK CREDITED!"
+          ? "STATUS: PACKET DELIVERED! (200 OK) • +200 BC VERIFIED!"
           : "STATUS: PACKET DELIVERED! (200 OK)";
         sfx.copy();
         form.reset();

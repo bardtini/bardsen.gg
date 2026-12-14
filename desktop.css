@@ -3129,6 +3129,13 @@ span.modem-led-rx {
   flex-shrink: 0;
 }
 
+.pr-topbar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .pr-coin-badge {
   display: inline-flex;
   align-items: center;
@@ -3139,6 +3146,55 @@ span.modem-led-rx {
   font-size: 12px;
   font-weight: bold;
   color: var(--win-navy);
+}
+
+.pr-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: bold;
+  background: #efefea;
+  color: #333333;
+  box-shadow: var(--win-bevel-cell);
+  white-space: nowrap;
+}
+
+.pr-status-dot {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  flex-shrink: 0;
+  background: #808080;
+  border: 1px solid #000000;
+}
+
+.pr-status-pill--live {
+  background: #e8ffe8;
+  color: #005500;
+}
+
+.pr-status-pill--live .pr-status-dot {
+  background: #00bb00;
+}
+
+.pr-status-pill--connecting {
+  background: #eef4ff;
+  color: var(--win-navy);
+}
+
+.pr-status-pill--connecting .pr-status-dot {
+  background: #0088ff;
+}
+
+.pr-status-pill--offline {
+  background: #f2ece8;
+  color: #663300;
+}
+
+.pr-status-pill--offline .pr-status-dot {
+  background: #cc6600;
 }
 
 .pr-daily-pill {
@@ -3215,6 +3271,26 @@ button.pr-tab.is-active {
   background: #e8f1ff;
   border-color: #000080;
   color: #000080;
+}
+
+.pr-toast--error {
+  background: #ffe8e8;
+  border-color: #990000;
+  color: #800000;
+}
+
+.pr-offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 9px;
+  background: #ffffe1;
+  border: 1px solid #806000;
+  box-shadow: var(--win-bevel-cell);
+  font-size: 11.5px;
+  color: #000000;
 }
 
 .pr-panel {
@@ -3646,16 +3722,25 @@ button.pr-flip-all-btn {
   color: #ffffff;
 }
 
-.pr-action-btn--primary:hover,
-.pr-flip-all-btn:hover,
-.pr-quest-btn:hover,
+.pr-action-btn--primary:not(:disabled):hover,
+.pr-flip-all-btn:not(:disabled):hover,
+.pr-quest-btn:not(:disabled):hover,
 .pr-sell-dupes-btn:not(:disabled):hover,
-.pr-action-btn:hover {
+.pr-action-btn:not(:disabled):hover {
   background: #1060b8;
   color: #ffffff;
 }
 
-/* Tab 2: Earn Coins */
+.pr-quest-btn:disabled,
+.pr-action-btn:disabled,
+.pr-open-btn:disabled {
+  background: var(--win-silver);
+  color: var(--win-grey);
+  text-shadow: 1px 1px 0 var(--win-white);
+  cursor: not-allowed;
+}
+
+/* Tab 2: Server-Verified Earn Coins Task Cards */
 .pr-earn-header {
   margin: 0;
   padding: 6px 8px;
@@ -3669,7 +3754,98 @@ button.pr-flip-all-btn {
 .pr-quest-list {
   display: flex;
   flex-direction: column;
+  gap: 7px;
+}
+
+.pr-task-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  background: #f6f6f2;
+  border: 1px solid #b8b8b0;
+  box-shadow: var(--win-bevel-cell);
+}
+
+.pr-task-card.is-done {
+  background: #eef8ee;
+  border-color: #7ab87a;
+}
+
+.pr-task-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pr-task-desc {
+  margin: 0;
+  font-size: 11.5px;
+  color: #222222;
+  line-height: 1.4;
+}
+
+.pr-task-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pr-task-meta {
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--win-navy);
+}
+
+.pr-inline-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 5px;
+  width: 100%;
+}
+
+.pr-input {
+  flex: 1 1 170px;
+  min-width: 0;
+  min-height: 25px;
+  padding: 2px 6px;
+  background: var(--win-white);
+  color: #000000;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.pr-input--code {
+  flex: 0 1 110px;
+  font-family: var(--font-mono);
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.pr-code-box,
+.pr-ref-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 8px;
+  background: var(--win-white);
+  box-shadow: var(--win-bevel-sunken);
+  width: 100%;
+}
+
+.pr-code-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: bold;
+  color: var(--win-navy);
+  word-break: break-all;
 }
 
 .pr-quest-item {

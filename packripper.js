@@ -1,7 +1,7 @@
 /* ==========================================================================
-   PackRipper98 v3 — packripper.js
-   ADHD-friendly, 100% English booster pack simulator for bardsen.gg
-   Zero dependencies | Win98 UI | LocalStorage v3 with v2/v1 migration
+   PackRipper98 v4 — packripper.js
+   Server-verified, ADHD-friendly, 100% English booster pack simulator for bardsen.gg
+   Zero dependencies | Win98 UI | Real bardsen.org/api/packs verification
    ========================================================================== */
 (function () {
   "use strict";
@@ -9,9 +9,21 @@
   const STORAGE_KEY = "bardsen_packripper_v3";
   const V2_KEY = "bardsen_packripper_v2";
   const V1_KEY = "bardsen_packripper_v1";
-  const USD_TO_NOK = 10.6;
+  const TOKEN_KEY = "bardsen_packs_token";
+  const REF_STORAGE_KEY = "bardsen_packs_ref";
+  const REF_SENT_KEY = "bardsen_packs_ref_sent";
+
+  const DEFAULT_API_BASE = "https://bardsen.org/api/packs";
+  const DISCORD_INVITE_URL = "https://discord.gg/d3qaDWXzMu";
+  const HOSTING_URL = "https://bardsen.org";
+  const SITE_URL = "https://bardsen.gg";
   const SMP_IP = "connect.bardsen.org";
-  const SHARE_COPY_TEXT = "Check out Daniel's Win98 desktop: https://bardsen.gg/";
+  const USD_TO_NOK = 10.6;
+  const DIALUP_MIN_CHARS = 25;
+  const DIALUP_REWARD_BC = 200;
+  const REFERRAL_DWELL_MS = 6500;
+  const REF_CODE_RE = /^[A-Za-z0-9]{4,12}$/;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const RARITY_META = {
     common:   { label: "Common",      dust: 10,  border: "#787878", bgTop: "#f8f8f2", bgBot: "#e5e5dc", artTop: "#007a7a", artBot: "#003366", badgeBg: "#c8c8c8", badgeFg: "#000000" },
@@ -43,7 +55,10 @@
 
   const CARD_BY_ID = Object.create(null);
   const CARDS_BY_RARITY = { common: [], uncommon: [], rare: [], holo: [], secret: [] };
-  CARDS.forEach((c) => { CARD_BY_ID[c.id] = c; CARDS_BY_RARITY[c.rarity].push(c); });
+  CARDS.forEach((c) => {
+    CARD_BY_ID[c.id] = c;
+    CARDS_BY_RARITY[c.rarity].push(c);
+  });
 
   const V1_ID_MAP = {
     1: "floppy", 2: "modem", 3: "setup-grid", 5: "fh3-tip", 7: "keychron-k2",
@@ -58,100 +73,194 @@
   const PACK_BY_ID = Object.create(null);
   PACKS.forEach((p) => { PACK_BY_ID[p.id] = p; });
 
-  const QUESTS = [
-    { id: "hosting",   title: "Visit Bardsen Hosting",  sub: "bardsen.org",                           reward: 150, type: "external", url: "https://bardsen.org",                icon: "px-hosting",   cta: "Visit" },
-    { id: "discord",   title: "Join Discord Community", sub: "discord.gg/d3qaDWXzMu",                 reward: 150, type: "external", url: "https://discord.gg/d3qaDWXzMu",      icon: "px-discord",   cta: "Join" },
-    { id: "smp",       title: "Copy Bardsen SMP IP",    sub: SMP_IP,                                  reward: 100, type: "copy-smp",                                       icon: "px-smp",       cta: "Copy IP" },
-    { id: "dialup",    title: "Send a Dialup Message",  sub: "Auto-credits when your message sends",  reward: 250, type: "dialup",                                         icon: "px-modem",     cta: "Open Dialup" },
-    { id: "share",     title: "Share bardsen.gg",       sub: "+100 BC first time · +50 BC/day after", reward: 100, repeatReward: 50, type: "share",                        icon: "px-globe",     cta: "Copy Link" },
-    { id: "twitch",    title: "Visit Twitch",           sub: "twitch.tv/BARDTINI",                    reward: 60,  type: "external", url: "https://twitch.tv/BARDTINI",         icon: "px-twitch",    cta: "Visit" },
-    { id: "youtube",   title: "Visit YouTube",          sub: "youtube.com/@dunl",                     reward: 60,  type: "external", url: "https://youtube.com/@dunl",          icon: "px-youtube",   cta: "Visit" },
-    { id: "tiktok",    title: "Visit TikTok",           sub: "tiktok.com/@BARDTINI",                  reward: 60,  type: "external", url: "https://www.tiktok.com/@BARDTINI",   icon: "px-tiktok",    cta: "Visit" },
-    { id: "instagram", title: "Visit Instagram",        sub: "instagram.com/ivarsoey",                reward: 60,  type: "external", url: "https://www.instagram.com/ivarsoey", icon: "px-instagram", cta: "Visit" },
-    { id: "github",    title: "Visit GitHub",           sub: "github.com/BARDTINI",                   reward: 60,  type: "external", url: "https://github.com/BARDTINI",        icon: "px-github",    cta: "Visit" },
-  ];
-  const QUEST_BY_ID = Object.create(null);
-  QUESTS.forEach((q) => { QUEST_BY_ID[q.id] = q; });
-
-  // 1. Utilities — Storage, Dates, Formatting, Safe SFX, Clipboard
+  // =========================================================================
+  // 1. Utilities — Storage, API Base, Dates, Formatting, Safe SFX, Clipboard
+  // =========================================================================
   const memStore = Object.create(null);
-  const storageGet = (k) => { try { const v = window.localStorage.getItem(k); if (v !== null) return v; } catch (_) {} return k in memStore ? memStore[k] : null; };
-  const storageSet = (k, v) => { memStore[k] = v; try { window.localStorage.setItem(k, v); } catch (_) {} };
-  const getLocalDateKey = (d) => { const dt = d || new Date(); return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`; };
-  function getCountdownToMidnight() {
-    const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const s = Math.max(0, Math.floor((next.getTime() - now.getTime()) / 1000));
-    return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((n) => String(n).padStart(2, "0")).join(":");
+  const sessMem = Object.create(null);
+
+  function storageGet(k) {
+    try {
+      const v = window.localStorage.getItem(k);
+      if (v !== null) return v;
+    } catch (_) {}
+    return k in memStore ? memStore[k] : null;
   }
+  function storageSet(k, v) {
+    memStore[k] = v;
+    try { window.localStorage.setItem(k, v); } catch (_) {}
+  }
+  function storageRemove(k) {
+    delete memStore[k];
+    try { window.localStorage.removeItem(k); } catch (_) {}
+  }
+  function sessionGet(k) {
+    try {
+      const v = window.sessionStorage.getItem(k);
+      if (v !== null) return v;
+    } catch (_) {}
+    return k in sessMem ? sessMem[k] : null;
+  }
+  function sessionSet(k, v) {
+    sessMem[k] = v;
+    try { window.sessionStorage.setItem(k, v); } catch (_) {}
+  }
+
+  function getApiBase() {
+    const raw = (typeof window.BARDSEN_PACKS_API === "string" && window.BARDSEN_PACKS_API.trim())
+      ? window.BARDSEN_PACKS_API.trim()
+      : DEFAULT_API_BASE;
+    return raw.replace(/\/+$/, "");
+  }
+
+  function getApiOrigin() {
+    try {
+      return new URL(getApiBase(), window.location.href).origin;
+    } catch (_) {
+      return "https://bardsen.org";
+    }
+  }
+
+  function isLocalDevOrigin(origin) {
+    return /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(String(origin || ""));
+  }
+
+  function isAllowedAuthOrigin(origin) {
+    if (origin === "https://bardsen.org") return true;
+    const apiOrigin = getApiOrigin();
+    if (origin === apiOrigin && isLocalDevOrigin(apiOrigin)) return true;
+    return false;
+  }
+
+  function getLocalDateKey(d) {
+    const dt = d || new Date();
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  }
+
+  function formatDuration(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+      .map((n) => String(n).padStart(2, "0"))
+      .join(":");
+  }
+
+  function getCountdownToMidnight() {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    return formatDuration((next.getTime() - now.getTime()) / 1000);
+  }
+
   const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-  const esc = (str) => String(str).replace(/[&<>"']/g, (ch) => ESC_MAP[ch]);
+  const esc = (str) => String(str == null ? "" : str).replace(/[&<>"']/g, (ch) => ESC_MAP[ch]);
   const toNok = (usd) => Math.round(usd * USD_TO_NOK);
   const fmtUsdNok = (usd) => `$${Math.round(usd).toLocaleString("en-US")} (~${toNok(Math.round(usd)).toLocaleString("en-US")} NOK)`;
   const fmtCardPrice = (usd) => `$${Math.round(usd).toLocaleString("en-US")} · ${toNok(Math.round(usd)).toLocaleString("en-US")} NOK`;
+
   const SFX_FALLBACK = {
-    foilTear: ["foilTear", "tear", "open"], cardFlip: ["cardFlip", "click"],
-    rareChime: ["rareChime", "copy"], holoFanfare: ["holoFanfare", "holo"],
-    coinClink: ["coinClink", "copy"], click: ["click"], open: ["open"], copy: ["copy"],
+    foilTear: ["foilTear", "tear", "open"],
+    cardFlip: ["cardFlip", "click"],
+    rareChime: ["rareChime", "copy"],
+    holoFanfare: ["holoFanfare", "holo"],
+    coinClink: ["coinClink", "copy"],
+    click: ["click"],
+    open: ["open"],
+    copy: ["copy"],
   };
   function playSfx(name) {
     try {
       const sfx = window.BardsenSFX;
       if (!sfx) return;
-      for (const fn of (SFX_FALLBACK[name] || [name])) { if (typeof sfx[fn] === "function") { sfx[fn](); return; } }
+      for (const fn of (SFX_FALLBACK[name] || [name])) {
+        if (typeof sfx[fn] === "function") { sfx[fn](); return; }
+      }
     } catch (_) {}
   }
+
   async function copyTextSafe(text) {
-    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; } } catch (_) {}
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
     try {
       const ta = document.createElement("textarea");
-      ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;pointer-events:none";
-      document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); document.body.removeChild(ta);
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
       return Boolean(ok);
-    } catch (_) { return false; }
+    } catch (_) {
+      return false;
+    }
   }
 
-  // 2. Persistent State + Clean v2 / v1 Migration
-  const defaultState = () => ({ v: 3, coins: 0, packsOpened: 0, lastDailyDate: null, quests: {}, shareLastDate: null, cards: {} });
+  // =========================================================================
+  // 2. Local Fallback State + Authoritative Server Session State
+  // =========================================================================
+  const defaultLocalState = () => ({
+    v: 3,
+    coins: 0,
+    packsOpened: 0,
+    lastDailyDate: null,
+    quests: {},
+    cards: {},
+  });
 
-  function sanitizeState(raw) {
-    const out = defaultState();
+  function sanitizeCardsMap(rawMap) {
+    const out = {};
+    if (!rawMap || typeof rawMap !== "object" || Array.isArray(rawMap)) return out;
+    Object.keys(rawMap).forEach((id) => {
+      if (!CARD_BY_ID[id]) return;
+      const val = rawMap[id];
+      const qty = typeof val === "number" ? Math.floor(val) : Math.floor(Number(val && val.qty) || 0);
+      if (qty > 0) out[id] = qty;
+    });
+    return out;
+  }
+
+  function sanitizeLocalState(raw) {
+    const out = defaultLocalState();
     if (!raw || typeof raw !== "object") return out;
     out.coins = Math.max(0, Math.floor(Number(raw.coins) || 0));
     out.packsOpened = Math.max(0, Math.floor(Number(raw.packsOpened ?? raw.packsRipped) || 0));
     out.lastDailyDate = typeof raw.lastDailyDate === "string" ? raw.lastDailyDate : null;
-    out.shareLastDate = typeof raw.shareLastDate === "string" ? raw.shareLastDate : null;
-    if (raw.quests && typeof raw.quests === "object") {
-      QUESTS.forEach((q) => { if (raw.quests[q.id]) out.quests[q.id] = Number(raw.quests[q.id]) || Date.now(); });
+    if (raw.quests && typeof raw.quests === "object" && raw.quests.dialup) {
+      out.quests.dialup = Number(raw.quests.dialup) || Date.now();
     }
     const src = (raw.cards && typeof raw.cards === "object") ? raw.cards
       : (raw.binder && typeof raw.binder === "object") ? raw.binder : null;
-    if (src) {
-      Object.keys(src).forEach((id) => {
-        if (!CARD_BY_ID[id]) return; // Automatically drops removed v2/v1 cards
-        const val = src[id];
-        const qty = typeof val === "number" ? Math.floor(val) : Math.floor(Number(val && val.qty) || 0);
-        if (qty > 0) out.cards[id] = qty;
-      });
-    }
+    out.cards = sanitizeCardsMap(src);
     return out;
   }
 
-  function loadState() {
-    try { const s3 = storageGet(STORAGE_KEY); if (s3) return sanitizeState(JSON.parse(s3)); } catch (_) {}
+  function loadLocalState() {
+    try {
+      const s3 = storageGet(STORAGE_KEY);
+      if (s3) return sanitizeLocalState(JSON.parse(s3));
+    } catch (_) {}
     try {
       const s2 = storageGet(V2_KEY);
-      if (s2) { const m = sanitizeState(JSON.parse(s2)); storageSet(STORAGE_KEY, JSON.stringify(m)); return m; }
+      if (s2) {
+        const m = sanitizeLocalState(JSON.parse(s2));
+        storageSet(STORAGE_KEY, JSON.stringify(m));
+        return m;
+      }
     } catch (_) {}
     try {
       const s1 = storageGet(V1_KEY);
       if (s1) {
         const v1 = JSON.parse(s1);
         if (v1 && typeof v1 === "object") {
-          const m = defaultState();
+          const m = defaultLocalState();
           m.packsOpened = Math.max(0, Math.floor(Number(v1.packs) || 0));
           if (v1.counts && typeof v1.counts === "object") {
             Object.keys(v1.counts).forEach((k) => {
-              const id = V1_ID_MAP[Number(k)], qty = Math.max(0, Math.floor(Number(v1.counts[k]) || 0));
+              const id = V1_ID_MAP[Number(k)];
+              const qty = Math.max(0, Math.floor(Number(v1.counts[k]) || 0));
               if (id && CARD_BY_ID[id] && qty > 0) m.cards[id] = qty;
             });
           }
@@ -160,13 +269,242 @@
         }
       }
     } catch (_) {}
-    return defaultState();
+    return defaultLocalState();
   }
 
-  const state = loadState();
+  const state = loadLocalState();
   const saveState = () => storageSet(STORAGE_KEY, JSON.stringify(state));
-  const isDailyAvailable = () => state.lastDailyDate !== getLocalDateKey();
+
+  let authToken = (storageGet(TOKEN_KEY) || "").trim();
+
+  const server = {
+    status: "connecting", // "connecting" | "online" | "offline"
+    online: false,
+    refCode: "",
+    dailyAvailable: null, // boolean when provided by server
+    nextDailyMs: null,    // UTC ms timestamp when next free daily unlocks
+    tasks: {
+      discord:  { verified: false, username: "" },
+      smp:      { verified: false, username: "" },
+      hosting:  { accountVerified: false, activeCustomer: false, email: "" },
+      referral: { total: 0, today: 0, dailyCap: 5 },
+      dialup:   { verified: false },
+    },
+  };
+
+  // Interactive inline task UI states (preserved across re-renders)
+  const smpUi = { code: "", command: "", expiresAt: null };
+  const hostingUi = { email: "", sentEmail: "", code: "", codeSent: false };
+  const busy = {
+    open: false,
+    sell: false,
+    discord: false,
+    smpChallenge: false,
+    smpVerify: false,
+    hostingSend: false,
+    hostingVerify: false,
+    retry: false,
+  };
+
+  let sessionPromise = null;
+  let discordPopup = null;
+  let discordPollTimer = null;
+
+  function setAuthToken(tok) {
+    if (typeof tok !== "string" || !tok.trim()) return;
+    authToken = tok.trim();
+    storageSet(TOKEN_KEY, authToken);
+  }
+
+  function clearAuthToken() {
+    authToken = "";
+    storageRemove(TOKEN_KEY);
+  }
+
+  function parseIsoMs(val) {
+    if (typeof val === "number" && Number.isFinite(val) && val > 0) return val;
+    if (typeof val === "string" && val.trim()) {
+      const ms = Date.parse(val);
+      if (Number.isFinite(ms)) return ms;
+    }
+    return null;
+  }
+
+  function applyServerPayload(payload) {
+    if (!payload || typeof payload !== "object") return;
+    const s = (payload.session && typeof payload.session === "object") ? payload.session
+      : (payload.user && typeof payload.user === "object") ? payload.user
+      : (payload.state && typeof payload.state === "object") ? payload.state
+      : payload;
+
+    const tok = payload.token || s.token;
+    if (typeof tok === "string" && tok.trim()) setAuthToken(tok);
+
+    const coinsVal = s.coins ?? payload.coins ?? s.balance ?? payload.balance;
+    if (coinsVal !== undefined && coinsVal !== null && Number.isFinite(Number(coinsVal))) {
+      state.coins = Math.max(0, Math.floor(Number(coinsVal)));
+    }
+
+    const packsVal = s.packsOpened ?? payload.packsOpened ?? s.packs_opened;
+    if (packsVal !== undefined && packsVal !== null && Number.isFinite(Number(packsVal))) {
+      state.packsOpened = Math.max(0, Math.floor(Number(packsVal)));
+    }
+
+    const cardsSrc = (s.cards && !Array.isArray(s.cards)) ? s.cards
+      : (payload.cards && !Array.isArray(payload.cards)) ? payload.cards
+      : (s.collection && !Array.isArray(s.collection)) ? s.collection
+      : (payload.collection && !Array.isArray(payload.collection)) ? payload.collection
+      : null;
+    if (cardsSrc) state.cards = sanitizeCardsMap(cardsSrc);
+
+    const dailyRaw = s.dailyAvailable ?? payload.dailyAvailable ?? s.dailyReady ?? payload.dailyReady ?? s.canClaimDaily;
+    if (typeof dailyRaw === "boolean") {
+      server.dailyAvailable = dailyRaw;
+      if (!dailyRaw) state.lastDailyDate = getLocalDateKey();
+    }
+
+    const nextDailyRaw = s.nextDailyUtc ?? payload.nextDailyUtc ?? s.nextDailyAt ?? payload.nextDailyAt ?? s.dailyResetAt;
+    if (nextDailyRaw === null) {
+      server.nextDailyMs = null;
+    } else if (nextDailyRaw !== undefined) {
+      const ms = parseIsoMs(nextDailyRaw);
+      if (ms !== null) server.nextDailyMs = ms;
+    } else if (dailyRaw === false && server.nextDailyMs !== null && server.nextDailyMs <= Date.now()) {
+      server.nextDailyMs = null;
+    }
+
+    const refCodeRaw = s.refCode ?? payload.refCode ?? s.referralCode ?? payload.referralCode;
+    if (typeof refCodeRaw === "string" && REF_CODE_RE.test(refCodeRaw.trim())) {
+      server.refCode = refCodeRaw.trim();
+    }
+
+    const tasks = s.tasks || payload.tasks || s.verifications || payload.verifications || s;
+    if (tasks && typeof tasks === "object") {
+      if (tasks.discord && typeof tasks.discord === "object") {
+        const d = tasks.discord;
+        if (typeof (d.verified ?? d.done ?? d.claimed) === "boolean") {
+          server.tasks.discord.verified = Boolean(d.verified ?? d.done ?? d.claimed);
+        }
+        if (d.username || d.tag || d.handle) {
+          server.tasks.discord.username = String(d.username || d.tag || d.handle).replace(/^@/, "");
+        }
+      }
+      if (tasks.smp && typeof tasks.smp === "object") {
+        const m = tasks.smp;
+        if (typeof (m.verified ?? m.done ?? m.claimed) === "boolean") {
+          server.tasks.smp.verified = Boolean(m.verified ?? m.done ?? m.claimed);
+        }
+        if (m.username || m.mcUsername || m.player) {
+          server.tasks.smp.username = String(m.username || m.mcUsername || m.player);
+        }
+        if (!server.tasks.smp.verified && (m.pendingCode || m.code || m.challengeCode)) {
+          smpUi.code = String(m.pendingCode || m.code || m.challengeCode);
+          smpUi.command = String(m.command || `!pack ${smpUi.code}`);
+          smpUi.expiresAt = parseIsoMs(m.expiresAt);
+        }
+      }
+      if (tasks.hosting && typeof tasks.hosting === "object") {
+        const h = tasks.hosting;
+        if (typeof (h.accountVerified ?? h.verified ?? h.done) === "boolean") {
+          server.tasks.hosting.accountVerified = Boolean(h.accountVerified ?? h.verified ?? h.done);
+        }
+        if (typeof (h.activeCustomer ?? h.paidVerified ?? h.customerVerified) === "boolean") {
+          server.tasks.hosting.activeCustomer = Boolean(h.activeCustomer ?? h.paidVerified ?? h.customerVerified);
+        }
+        if (h.email || h.maskedEmail) {
+          server.tasks.hosting.email = String(h.email || h.maskedEmail);
+          if (!hostingUi.email && EMAIL_RE.test(server.tasks.hosting.email) && !server.tasks.hosting.email.includes("*")) {
+            hostingUi.email = server.tasks.hosting.email;
+          }
+        }
+      }
+      const refObj = tasks.referral || tasks.referrals || s.referrals || payload.referrals;
+      if (refObj && typeof refObj === "object") {
+        if (typeof refObj.refCode === "string" && REF_CODE_RE.test(refObj.refCode.trim())) {
+          server.refCode = refObj.refCode.trim();
+        }
+        const totalVal = refObj.total ?? refObj.count ?? refObj.verifiedTotal;
+        const todayVal = refObj.today ?? refObj.todayCount ?? refObj.verifiedToday;
+        const capVal = refObj.dailyCap ?? refObj.maxPerDay ?? refObj.limit;
+        if (Number.isFinite(Number(totalVal))) server.tasks.referral.total = Math.max(0, Math.floor(Number(totalVal)));
+        if (Number.isFinite(Number(todayVal))) server.tasks.referral.today = Math.max(0, Math.floor(Number(todayVal)));
+        if (Number.isFinite(Number(capVal)) && Number(capVal) > 0) server.tasks.referral.dailyCap = Math.floor(Number(capVal));
+      }
+      if (tasks.dialup && typeof tasks.dialup === "object") {
+        const dl = tasks.dialup;
+        if (typeof (dl.verified ?? dl.done ?? dl.claimed) === "boolean") {
+          server.tasks.dialup.verified = Boolean(dl.verified ?? dl.done ?? dl.claimed);
+          if (server.tasks.dialup.verified && !state.quests.dialup) state.quests.dialup = Date.now();
+        }
+      }
+    }
+
+    // Flat fallbacks & server.py top-level refCount/refToday/refDailyCap fields
+    const refTotalFlat = s.refCount ?? payload.refCount ?? s.referralsTotal ?? payload.referralsTotal;
+    const refTodayFlat = s.refToday ?? payload.refToday ?? s.referralsToday ?? payload.referralsToday;
+    const refCapFlat = s.refDailyCap ?? payload.refDailyCap;
+    if (refTotalFlat !== undefined && Number.isFinite(Number(refTotalFlat))) {
+      server.tasks.referral.total = Math.max(0, Math.floor(Number(refTotalFlat)));
+    }
+    if (refTodayFlat !== undefined && Number.isFinite(Number(refTodayFlat))) {
+      server.tasks.referral.today = Math.max(0, Math.floor(Number(refTodayFlat)));
+    }
+    if (refCapFlat !== undefined && Number.isFinite(Number(refCapFlat)) && Number(refCapFlat) > 0) {
+      server.tasks.referral.dailyCap = Math.floor(Number(refCapFlat));
+    }
+    if (typeof (s.discordVerified ?? payload.discordVerified) === "boolean") {
+      server.tasks.discord.verified = Boolean(s.discordVerified ?? payload.discordVerified);
+    }
+    if (s.discordUsername || payload.discordUsername) {
+      server.tasks.discord.username = String(s.discordUsername || payload.discordUsername).replace(/^@/, "");
+    }
+    if (typeof (s.smpVerified ?? payload.smpVerified) === "boolean") {
+      server.tasks.smp.verified = Boolean(s.smpVerified ?? payload.smpVerified);
+    }
+    if (s.mcUsername || payload.mcUsername || s.smpUsername || payload.smpUsername) {
+      server.tasks.smp.username = String(s.mcUsername || payload.mcUsername || s.smpUsername || payload.smpUsername);
+    }
+    if (typeof (s.hostingAccountVerified ?? payload.hostingAccountVerified) === "boolean") {
+      server.tasks.hosting.accountVerified = Boolean(s.hostingAccountVerified ?? payload.hostingAccountVerified);
+    }
+    if (typeof (s.hostingActiveCustomer ?? payload.hostingActiveCustomer) === "boolean") {
+      server.tasks.hosting.activeCustomer = Boolean(s.hostingActiveCustomer ?? payload.hostingActiveCustomer);
+    }
+    if (typeof (s.dialupVerified ?? payload.dialupVerified ?? s.dialupClaimed ?? payload.dialupClaimed) === "boolean") {
+      server.tasks.dialup.verified = Boolean(s.dialupVerified ?? payload.dialupVerified ?? s.dialupClaimed ?? payload.dialupClaimed);
+      if (server.tasks.dialup.verified && !state.quests.dialup) state.quests.dialup = Date.now();
+    }
+    if (Number.isFinite(Number(s.referralsTotal ?? payload.referralsTotal))) {
+      server.tasks.referral.total = Math.max(0, Math.floor(Number(s.referralsTotal ?? payload.referralsTotal)));
+    }
+    if (Number.isFinite(Number(s.referralsToday ?? payload.referralsToday))) {
+      server.tasks.referral.today = Math.max(0, Math.floor(Number(s.referralsToday ?? payload.referralsToday)));
+    }
+
+    saveState();
+  }
+
+  function isDailyAvailable() {
+    if (server.online) {
+      if (server.dailyAvailable === true) return true;
+      if (server.dailyAvailable === false) {
+        if (server.nextDailyMs !== null && server.nextDailyMs <= Date.now()) return true;
+        return false;
+      }
+      if (server.nextDailyMs !== null) return server.nextDailyMs <= Date.now();
+    }
+    return state.lastDailyDate !== getLocalDateKey();
+  }
+
+  function getDailyCountdownText() {
+    if (server.online && server.nextDailyMs !== null && server.nextDailyMs > Date.now()) {
+      return formatDuration((server.nextDailyMs - Date.now()) / 1000);
+    }
+    return getCountdownToMidnight();
+  }
+
   const getBalance = () => state.coins;
+  const isDialupDone = () => (server.online ? server.tasks.dialup.verified : Boolean(state.quests.dialup));
 
   function computeCollectionStats() {
     let owned = 0, totalUsd = 0, extraCount = 0, extraBc = 0;
@@ -175,14 +513,222 @@
       if (qty <= 0) return;
       owned += 1;
       totalUsd += qty * c.usd;
-      if (qty > 1) { extraCount += qty - 1; extraBc += (qty - 1) * RARITY_META[c.rarity].dust; }
+      if (qty > 1) {
+        extraCount += qty - 1;
+        extraBc += (qty - 1) * RARITY_META[c.rarity].dust;
+      }
     });
     return { owned, total: CARDS.length, totalUsd, totalNok: toNok(totalUsd), extraCount, extraBc };
   }
 
-  // 3. Pack Engine (5 English Cards per Pack)
-  function drawPackCards(packId) {
-    const picked = new Set(), out = [];
+  // =========================================================================
+  // 3. Backend HTTP Client & Session Bootstrap
+  // =========================================================================
+  async function apiRequest(path, opts) {
+    const o = opts || {};
+    const method = o.method || "POST";
+    const timeoutMs = o.timeoutMs || 8000;
+    const url = `${getApiBase()}${path}`;
+    const headers = { Accept: "application/json" };
+    if (o.body !== undefined) headers["Content-Type"] = "application/json";
+    if (o.auth !== false && authToken) headers.Authorization = `Bearer ${authToken}`;
+
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers,
+        body: o.body !== undefined ? JSON.stringify(o.body) : undefined,
+        credentials: "omit",
+        mode: "cors",
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (timer) clearTimeout(timer);
+
+      const ct = String(res.headers.get("content-type") || "").toLowerCase();
+      const text = await res.text();
+      let data = null;
+      if (text) {
+        try { data = JSON.parse(text); } catch (_) { data = null; }
+      }
+
+      // Non-JSON 404/405/5xx (e.g. nginx proxy before backend deploys) = server offline
+      const isJson = Boolean(data && typeof data === "object") || ct.includes("application/json");
+      if (!isJson && !res.ok) {
+        return { ok: false, networkError: true, status: res.status, data: null, error: "Verification server unavailable." };
+      }
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
+        return { ok: false, networkError: true, status: res.status, data, error: "Verification server unavailable." };
+      }
+      if (!res.ok) {
+        const errMsg = (data && (data.error || data.message)) || `Server error (${res.status})`;
+        return { ok: false, networkError: false, status: res.status, data, error: String(errMsg) };
+      }
+      return { ok: true, networkError: false, status: res.status, data: data || {} };
+    } catch (_) {
+      if (timer) clearTimeout(timer);
+      return { ok: false, networkError: true, status: 0, data: null, error: "Cannot reach verification server." };
+    }
+  }
+
+  function markServerOffline() {
+    server.online = false;
+    server.status = "offline";
+    updateChrome();
+    renderActiveTabSafe();
+  }
+
+  async function syncSession(opts) {
+    const o = opts || {};
+    if (sessionPromise) return sessionPromise;
+
+    if (!server.online && !o.silent) {
+      server.status = "connecting";
+      updateChrome();
+    }
+
+    sessionPromise = (async () => {
+      try {
+        const hadToken = Boolean(authToken);
+        const hasLegacyCards = Object.keys(state.cards).length > 0 || state.packsOpened > 0;
+        const body = (!hadToken && hasLegacyCards)
+          ? { migrate: { cards: { ...state.cards }, packsOpened: state.packsOpened } }
+          : {};
+
+        let res = await apiRequest("/session", { method: "POST", body, timeoutMs: 8000 });
+
+        // If stored token expired/invalid, clear once and request a fresh session
+        if (!res.ok && !res.networkError && res.status === 401 && hadToken) {
+          clearAuthToken();
+          const retryBody = hasLegacyCards
+            ? { migrate: { cards: { ...state.cards }, packsOpened: state.packsOpened } }
+            : {};
+          res = await apiRequest("/session", { method: "POST", body: retryBody, auth: false, timeoutMs: 8000 });
+        }
+
+        if (res.ok && res.data && typeof res.data === "object") {
+          const prevOnline = server.online;
+          server.online = true;
+          server.status = "online";
+          applyServerPayload(res.data);
+          updateChrome();
+          if (!o.silent || !prevOnline || activeTab !== "earn" || !isEditingHostingInput()) {
+            renderActiveTabSafe();
+          }
+          return true;
+        }
+
+        server.online = false;
+        server.status = "offline";
+        updateChrome();
+        renderActiveTabSafe();
+        return false;
+      } finally {
+        sessionPromise = null;
+      }
+    })();
+
+    return sessionPromise;
+  }
+
+  // =========================================================================
+  // 4. Automatic Referral Tracking on Page Load (6,500 ms Visible Tab Dwell)
+  // =========================================================================
+  let referralTrackerStarted = false;
+
+  async function sendReferralHit(refCode, dwellMs) {
+    // Let any in-flight initial session complete briefly so self-referral bearer token is sent
+    if (sessionPromise) {
+      try {
+        await Promise.race([
+          sessionPromise,
+          new Promise((resolve) => setTimeout(resolve, 1500)),
+        ]);
+      } catch (_) {}
+    }
+    const res = await apiRequest("/referral/hit", {
+      method: "POST",
+      body: { refCode, dwellMs: Math.max(REFERRAL_DWELL_MS, Math.round(dwellMs)) },
+      timeoutMs: 8000,
+    });
+    if (!res.networkError) {
+      sessionSet(REF_SENT_KEY, refCode);
+    }
+  }
+
+  function startReferralTracker() {
+    if (referralTrackerStarted) return;
+    referralTrackerStarted = true;
+
+    let refCode = "";
+    try {
+      const urlRef = new URLSearchParams(window.location.search).get("ref");
+      if (urlRef && REF_CODE_RE.test(urlRef.trim())) {
+        refCode = urlRef.trim();
+        sessionSet(REF_STORAGE_KEY, refCode);
+      }
+    } catch (_) {}
+
+    if (!refCode) {
+      const storedRef = sessionGet(REF_STORAGE_KEY);
+      if (storedRef && REF_CODE_RE.test(storedRef.trim())) {
+        refCode = storedRef.trim();
+      }
+    }
+
+    if (!refCode || sessionGet(REF_SENT_KEY) === refCode) return;
+
+    let accumulatedMs = 0;
+    let visibleSince = document.hidden ? null : Date.now();
+    let timerId = null;
+    let sent = false;
+
+    function finish() {
+      if (sent) return;
+      sent = true;
+      if (timerId) { clearTimeout(timerId); timerId = null; }
+      document.removeEventListener("visibilitychange", onVisibility);
+      const totalDwell = accumulatedMs + (visibleSince !== null ? Date.now() - visibleSince : 0);
+      sendReferralHit(refCode, totalDwell);
+    }
+
+    function schedule() {
+      if (sent || document.hidden) return;
+      const elapsed = accumulatedMs + (visibleSince !== null ? Date.now() - visibleSince : 0);
+      const remaining = REFERRAL_DWELL_MS - elapsed;
+      if (remaining <= 0) { finish(); return; }
+      if (timerId) clearTimeout(timerId);
+      timerId = setTimeout(() => {
+        if (!document.hidden) finish();
+      }, remaining + 20);
+    }
+
+    function onVisibility() {
+      if (sent) return;
+      if (document.hidden) {
+        if (visibleSince !== null) {
+          accumulatedMs += Date.now() - visibleSince;
+          visibleSince = null;
+        }
+        if (timerId) { clearTimeout(timerId); timerId = null; }
+      } else {
+        visibleSince = Date.now();
+        schedule();
+      }
+    }
+
+    document.addEventListener("visibilitychange", onVisibility);
+    if (!document.hidden) schedule();
+  }
+
+  // =========================================================================
+  // 5. Pack Engine (Server-Authoritative Online + Local Daily Fallback Offline)
+  // =========================================================================
+  function drawLocalPackCards(packId) {
+    const picked = new Set();
+    const out = [];
     const add = (rarity) => {
       const pool = CARDS_BY_RARITY[rarity];
       const fresh = pool.filter((c) => !picked.has(c.id));
@@ -208,18 +754,112 @@
     return out;
   }
 
+  function extractPulledSlots(data, prevCards) {
+    const rawList = Array.isArray(data.pull) ? data.pull
+      : Array.isArray(data.pulled) ? data.pulled
+      : Array.isArray(data.pulledCards) ? data.pulledCards
+      : Array.isArray(data.drawn) ? data.drawn
+      : Array.isArray(data.slots) ? data.slots
+      : Array.isArray(data.cards) ? data.cards
+      : (data.pack && Array.isArray(data.pack.cards)) ? data.pack.cards
+      : null;
+
+    if (!rawList || rawList.length === 0) return null;
+
+    const seenNew = new Set();
+    const slots = [];
+    rawList.slice(0, 5).forEach((entry, index) => {
+      const id = typeof entry === "string"
+        ? entry
+        : (entry && (entry.id || entry.cardId || (entry.card && entry.card.id)));
+      const card = id ? CARD_BY_ID[id] : null;
+      if (!card) return;
+      const explicitNew = entry && typeof entry === "object" && typeof entry.isNew === "boolean" ? entry.isNew : null;
+      const isNew = explicitNew !== null ? explicitNew : (!(prevCards[card.id] > 0) && !seenNew.has(card.id));
+      seenNew.add(card.id);
+      const isHit = (entry && typeof entry === "object" && typeof entry.isHit === "boolean") ? entry.isHit : index === 4;
+      slots.push({ card, index, flipped: false, isHit, isNew });
+    });
+
+    return slots.length > 0 ? slots : null;
+  }
+
   const canOpenPack = (pack) => (pack.dailyEligible && isDailyAvailable()) || state.coins >= pack.cost;
 
-  function openSelectedPack() {
+  async function openSelectedPack() {
+    if (busy.open) return;
+    if (server.status === "connecting" && sessionPromise) {
+      busy.open = true;
+      renderOpenPanel();
+      await sessionPromise;
+      busy.open = false;
+    }
+
     const pack = PACK_BY_ID[selectedPackId] || PACKS[0];
     const useDaily = pack.dailyEligible && isDailyAvailable();
-    if (!useDaily && state.coins < pack.cost) { playSfx("click"); switchTab("earn"); return; }
+    if (!useDaily && state.coins < pack.cost) {
+      playSfx("click");
+      switchTab("earn");
+      return;
+    }
+
+    if (server.online) {
+      busy.open = true;
+      renderOpenPanel();
+      const prevCards = { ...state.cards };
+      const res = await apiRequest("/open", {
+        method: "POST",
+        body: { packId: pack.id, useDaily },
+        timeoutMs: 10000,
+      });
+      busy.open = false;
+
+      if (res.networkError) {
+        markServerOffline();
+        showToast("Verification server offline — click again to open locally.", "info");
+        return;
+      }
+      if (!res.ok) {
+        if (res.data) applyServerPayload(res.data);
+        showToast(res.error || "Could not open pack.", "error");
+        updateChrome();
+        renderOpenPanel();
+        return;
+      }
+
+      const slots = extractPulledSlots(res.data, prevCards);
+      const hasCollectionMap = Boolean(
+        (res.data.cards && !Array.isArray(res.data.cards)) ||
+        (res.data.session && res.data.session.cards && !Array.isArray(res.data.session.cards)) ||
+        (res.data.collection && !Array.isArray(res.data.collection)),
+      );
+      applyServerPayload(res.data);
+
+      if (!slots) {
+        showToast("Unexpected pack response from server. Please retry.", "error");
+        updateChrome();
+        renderOpenPanel();
+        return;
+      }
+      if (!hasCollectionMap) {
+        slots.forEach((s) => { state.cards[s.card.id] = (state.cards[s.card.id] || 0) + 1; });
+        saveState();
+      }
+
+      activePull = { pack, slots };
+      playSfx("foilTear");
+      updateChrome();
+      renderOpenPanel();
+      return;
+    }
+
+    // Offline local fallback (1 Free Daily Pack + local balance)
     if (useDaily) state.lastDailyDate = getLocalDateKey();
     else state.coins -= pack.cost;
     state.packsOpened += 1;
 
     const seenNew = new Set();
-    const slots = drawPackCards(pack.id).map((card, index) => {
+    const slots = drawLocalPackCards(pack.id).map((card, index) => {
       const isNew = !(state.cards[card.id] > 0) && !seenNew.has(card.id);
       seenNew.add(card.id);
       state.cards[card.id] = (state.cards[card.id] || 0) + 1;
@@ -233,7 +873,9 @@
     renderOpenPanel();
   }
 
-  // 4. Crisp 800x360 <canvas> Pull PNG Exporter (Stamped BARDSEN.GG)
+  // =========================================================================
+  // 6. Crisp 800x360 <canvas> Pull PNG Exporter (Stamped BARDSEN.GG)
+  // =========================================================================
   function drawPixelSymbol(ctx, symbolId, dx, dy, size) {
     const sym = document.getElementById(symbolId);
     const rects = sym ? sym.querySelectorAll("rect") : [];
@@ -293,7 +935,6 @@
     canvas.height = H;
     const ctx = canvas.getContext("2d");
 
-    // Win98 outer frame + navy title bar
     ctx.fillStyle = "#c0c0c0";
     ctx.fillRect(0, 0, W, H);
     ctx.lineWidth = 2;
@@ -310,7 +951,6 @@
     drawText(ctx, `PackRipper98 — ${pull.pack.name}`, 18, 27, "bold 14px Tahoma, Verdana, sans-serif", "#ffffff", "left");
     drawText(ctx, "BARDSEN.GG", W - 18, 27, "bold 14px Tahoma, Verdana, sans-serif", "#ffff00", "right");
 
-    // Sunken teal stage + 5 English cards across
     ctx.fillStyle = "#083a44";
     ctx.fillRect(8, 42, W - 16, 272);
     ctx.strokeStyle = "#000000";
@@ -367,7 +1007,6 @@
       drawText(ctx, fmtCardPrice(card.usd), cx, y + 228, "bold 11px Tahoma, Verdana, sans-serif", "#005500", "center", cardW - 10);
     });
 
-    // Bottom Win98 status bar
     const stats = computeCollectionStats();
     ctx.fillStyle = "#dfdfdf";
     ctx.fillRect(8, 322, W - 16, 28);
@@ -380,50 +1019,343 @@
 
   function savePullPng() {
     if (!activePull) return;
-    const canvas = renderPullCanvas(activePull), filename = `bardsen-gg-pull-${getLocalDateKey()}.png`;
+    const canvas = renderPullCanvas(activePull);
+    const filename = `bardsen-gg-pull-${getLocalDateKey()}.png`;
     const download = (url, revoke) => {
       const a = document.createElement("a");
-      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       if (revoke) setTimeout(() => URL.revokeObjectURL(url), 2000);
       playSfx("copy");
       showToast("Saved 800×360 Pull PNG!", "success");
     };
-    if (typeof canvas.toBlob === "function") canvas.toBlob((b) => download(b ? URL.createObjectURL(b) : canvas.toDataURL("image/png"), Boolean(b)), "image/png");
-    else download(canvas.toDataURL("image/png"), false);
+    if (typeof canvas.toBlob === "function") {
+      canvas.toBlob((b) => download(b ? URL.createObjectURL(b) : canvas.toDataURL("image/png"), Boolean(b)), "image/png");
+    } else {
+      download(canvas.toDataURL("image/png"), false);
+    }
   }
 
-  // 5. Quests & Duplicate Dusting Economy
-  const isQuestDone = (q) => (q.id === "share" ? state.shareLastDate === getLocalDateKey() : Boolean(state.quests[q.id]));
+  // =========================================================================
+  // 7. Server-Verified Earn Actions & Duplicate Dusting
+  // =========================================================================
+  function stopDiscordPoll() {
+    if (discordPollTimer) {
+      clearInterval(discordPollTimer);
+      discordPollTimer = null;
+    }
+  }
 
-  function creditAction(questId) {
-    const q = QUEST_BY_ID[questId];
-    if (!q) return { credited: false, amount: 0 };
-    const today = getLocalDateKey();
-    let amount = 0;
+  function startDiscordOAuth() {
+    if (!server.online || !authToken || server.tasks.discord.verified) return;
+    playSfx("click");
 
-    if (q.id === "share") {
-      if (state.shareLastDate === today) return { credited: false, amount: 0 };
-      amount = state.quests.share ? q.repeatReward : q.reward;
-      state.quests.share = state.quests.share || Date.now();
-      state.shareLastDate = today;
-    } else {
-      if (state.quests[q.id]) return { credited: false, amount: 0 };
-      amount = q.reward;
-      state.quests[q.id] = Date.now();
+    const w = 520, h = 680;
+    const dualLeft = window.screenLeft !== undefined ? window.screenLeft : window.screenX;
+    const dualTop = window.screenTop !== undefined ? window.screenTop : window.screenY;
+    const winW = window.innerWidth || document.documentElement.clientWidth || screen.width;
+    const winH = window.innerHeight || document.documentElement.clientHeight || screen.height;
+    const left = Math.max(0, Math.round(dualLeft + (winW - w) / 2));
+    const top = Math.max(0, Math.round(dualTop + (winH - h) / 2));
+    const url = `${getApiBase()}/auth/discord/start?token=${encodeURIComponent(authToken)}`;
+
+    const popup = window.open(
+      url,
+      "bardsen_packs_discord_oauth",
+      `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`,
+    );
+
+    if (!popup) {
+      showToast("Popup blocked — allow popups for bardsen.gg to verify Discord.", "error");
+      return;
     }
 
-    state.coins += amount;
-    saveState();
-    playSfx("coinClink");
-    showToast(`+${amount} BC earned!`, "success");
-    updateChrome();
-    renderActiveTab();
-    return { credited: true, amount };
+    discordPopup = popup;
+    busy.discord = true;
+    renderEarnPanel();
+
+    stopDiscordPoll();
+    const startedAt = Date.now();
+    discordPollTimer = setInterval(() => {
+      if (!discordPopup || discordPopup.closed || Date.now() - startedAt > 300000) {
+        stopDiscordPoll();
+        discordPopup = null;
+        if (busy.discord) {
+          busy.discord = false;
+          renderEarnPanel();
+          syncSession({ silent: true });
+        }
+      }
+    }, 600);
   }
 
-  function sellExtraDupes() {
+  function handleWindowMessage(e) {
+    if (!isAllowedAuthOrigin(e.origin)) return;
+    const data = e.data;
+    if (!data || typeof data !== "object" || data.type !== "bardsen_packs_discord") return;
+
+    stopDiscordPoll();
+    busy.discord = false;
+    try {
+      if (discordPopup && !discordPopup.closed) discordPopup.close();
+    } catch (_) {}
+    discordPopup = null;
+
+    const failed = data.ok === false || Boolean(data.error);
+    if (failed) {
+      const code = String(data.code || "").toLowerCase();
+      const rawErr = String(data.error || data.message || "");
+      const msg = (code === "not_in_guild" || code === "not_member")
+        ? "Join the Bardsen Hosting Discord server first, then click Verify Discord!"
+        : (rawErr || "Discord verification failed — make sure you joined the server first.");
+      showToast(msg, "error");
+      renderEarnPanel();
+      return;
+    }
+
+    applyServerPayload(data);
+    const uname = String(
+      data.username || data.discordUsername || (data.discord && data.discord.username) || server.tasks.discord.username || "",
+    ).replace(/^@/, "");
+    server.tasks.discord.verified = true;
+    if (uname) server.tasks.discord.username = uname;
+
+    const awarded = Math.max(0, Math.floor(Number(data.awarded ?? data.coinsAdded ?? data.reward ?? 250) || 0));
+    if (awarded > 0) playSfx("coinClink");
+    else playSfx("copy");
+
+    const who = uname ? `@${uname}` : "Discord";
+    const toastText = data.alreadyVerified
+      ? `${who} is already verified!`
+      : `Verified ${who}! +${awarded || 250} BC`;
+    showToast(toastText, "success");
+
+    updateChrome();
+    renderActiveTabSafe();
+    syncSession({ silent: true });
+  }
+
+  async function requestSmpChallenge() {
+    if (!server.online || busy.smpChallenge || server.tasks.smp.verified) return;
+    playSfx("click");
+    busy.smpChallenge = true;
+    renderEarnPanel();
+
+    const res = await apiRequest("/smp/challenge", { method: "POST", body: {}, timeoutMs: 10000 });
+    busy.smpChallenge = false;
+
+    if (res.networkError) {
+      markServerOffline();
+      showToast("Verification server is offline.", "error");
+      return;
+    }
+    if (!res.ok) {
+      showToast(res.error || "Could not create SMP code.", "error");
+      renderEarnPanel();
+      return;
+    }
+
+    const code = String(res.data.code || res.data.challengeCode || "").trim();
+    const command = String(res.data.command || (code ? `!pack ${code}` : "")).trim();
+    if (!command) {
+      showToast("Server did not return an SMP code. Try again.", "error");
+      renderEarnPanel();
+      return;
+    }
+    smpUi.code = code;
+    smpUi.command = command;
+    smpUi.expiresAt = parseIsoMs(res.data.expiresAt);
+    playSfx("copy");
+    showToast(`Type "${command}" in chat on ${SMP_IP}, then click Verify in Game!`, "info");
+    renderEarnPanel();
+  }
+
+  async function verifySmpChallenge() {
+    if (!server.online || busy.smpVerify || server.tasks.smp.verified) return;
+    playSfx("click");
+    busy.smpVerify = true;
+    renderEarnPanel();
+
+    const body = smpUi.code ? { code: smpUi.code } : {};
+    const res = await apiRequest("/smp/verify", { method: "POST", body, timeoutMs: 10000 });
+    busy.smpVerify = false;
+
+    if (res.networkError) {
+      markServerOffline();
+      showToast("Verification server is offline.", "error");
+      return;
+    }
+    if (!res.ok || res.data.verified === false) {
+      showToast(res.error || (res.data && res.data.message) || `Code not seen in ${SMP_IP} chat yet — type ${smpUi.command || "!pack CODE"} in-game and retry!`, "error");
+      renderEarnPanel();
+      return;
+    }
+
+    applyServerPayload(res.data);
+    const mcUser = String(res.data.mcUsername || res.data.username || res.data.player || server.tasks.smp.username || "Player");
+    server.tasks.smp.verified = true;
+    server.tasks.smp.username = mcUser;
+    smpUi.code = "";
+    smpUi.command = "";
+    smpUi.expiresAt = null;
+
+    const awarded = Math.max(0, Math.floor(Number(res.data.awarded ?? res.data.coinsAdded ?? res.data.reward ?? 250) || 0));
+    playSfx("coinClink");
+    showToast(`Verified MC: ${mcUser}! +${awarded || 250} BC`, "success");
+    updateChrome();
+    renderEarnPanel();
+  }
+
+  async function requestHostingCode() {
+    if (!server.online || busy.hostingSend || server.tasks.hosting.activeCustomer) return;
+    const email = String(hostingUi.email || "").trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) {
+      showToast("Enter your bardsen.org account email first.", "error");
+      return;
+    }
+
+    playSfx("click");
+    busy.hostingSend = true;
+    renderEarnPanel();
+
+    const res = await apiRequest("/hosting/request-code", {
+      method: "POST",
+      body: { email },
+      timeoutMs: 12000,
+    });
+    busy.hostingSend = false;
+
+    if (res.networkError) {
+      markServerOffline();
+      showToast("Verification server is offline.", "error");
+      return;
+    }
+    if (!res.ok) {
+      showToast(res.error || "Could not send code — make sure that email is registered on bardsen.org.", "error");
+      renderEarnPanel();
+      return;
+    }
+
+    hostingUi.email = email;
+    hostingUi.sentEmail = email;
+    hostingUi.code = "";
+    hostingUi.codeSent = true;
+    playSfx("copy");
+    showToast(`6-digit code sent to ${email}! Check your inbox.`, "info");
+    renderEarnPanel();
+  }
+
+  async function verifyHostingCode() {
+    if (!server.online || busy.hostingVerify || server.tasks.hosting.activeCustomer) return;
+    const email = String(hostingUi.sentEmail || hostingUi.email || "").trim().toLowerCase();
+    const code = String(hostingUi.code || "").replace(/\s+/g, "");
+
+    if (!EMAIL_RE.test(email)) {
+      showToast("Enter your bardsen.org email and request a code first.", "error");
+      return;
+    }
+    if (!/^\d{6}$/.test(code)) {
+      showToast("Enter the exact 6-digit code from your email.", "error");
+      return;
+    }
+
+    playSfx("click");
+    busy.hostingVerify = true;
+    renderEarnPanel();
+
+    const res = await apiRequest("/hosting/verify-code", {
+      method: "POST",
+      body: { email, code },
+      timeoutMs: 10000,
+    });
+    busy.hostingVerify = false;
+
+    if (res.networkError) {
+      markServerOffline();
+      showToast("Verification server is offline.", "error");
+      return;
+    }
+    if (!res.ok) {
+      showToast(res.error || "Invalid or expired 6-digit code.", "error");
+      renderEarnPanel();
+      return;
+    }
+
+    applyServerPayload(res.data);
+    if (typeof res.data.accountVerified === "boolean") server.tasks.hosting.accountVerified = res.data.accountVerified;
+    if (typeof res.data.activeCustomer === "boolean") server.tasks.hosting.activeCustomer = res.data.activeCustomer;
+    if (res.data.email) server.tasks.hosting.email = String(res.data.email);
+
+    hostingUi.code = "";
+    hostingUi.codeSent = false;
+
+    const awarded = Math.max(0, Math.floor(Number(res.data.awarded ?? res.data.coinsAdded ?? res.data.reward ?? 0) || 0));
+    if (awarded > 0) playSfx("coinClink");
+    else playSfx("copy");
+
+    if (server.tasks.hosting.activeCustomer) {
+      showToast(awarded > 0 ? `Active Bardsen Hosting server verified! +${awarded} BC` : "Active Bardsen Hosting customer verified!", "success");
+    } else if (server.tasks.hosting.accountVerified) {
+      showToast(
+        awarded > 0
+          ? `Bardsen Hosting account verified! +${awarded} BC (Activate a paid server for +700 BC more!)`
+          : (res.data.message || "Free account already verified — activate a paid server to claim the +700 BC bonus!"),
+        awarded > 0 ? "success" : "info",
+      );
+    } else {
+      showToast(res.data.message || "Email verified!", "success");
+    }
+
+    updateChrome();
+    renderEarnPanel();
+  }
+
+  async function sellExtraDupes() {
+    if (busy.sell) return;
     const stats = computeCollectionStats();
     if (stats.extraCount <= 0 || stats.extraBc <= 0) return;
+
+    if (server.online) {
+      busy.sell = true;
+      renderBinderPanel();
+
+      const res = await apiRequest("/sell-dupes", { method: "POST", body: {}, timeoutMs: 10000 });
+      busy.sell = false;
+
+      if (res.networkError) {
+        markServerOffline();
+        showToast("Verification server offline — click again to sell locally.", "info");
+        return;
+      }
+      if (!res.ok) {
+        showToast(res.error || "Could not sell extra dupes.", "error");
+        renderBinderPanel();
+        return;
+      }
+
+      const soldCount = Math.max(0, Math.floor(Number(res.data.soldCount ?? res.data.sold ?? res.data.dupesSold ?? stats.extraCount) || 0));
+      const earned = Math.max(0, Math.floor(Number(res.data.earned ?? res.data.awarded ?? res.data.coinsAdded ?? stats.extraBc) || 0));
+      const hasCardsMap = Boolean(
+        (res.data.cards && !Array.isArray(res.data.cards)) ||
+        (res.data.session && res.data.session.cards && !Array.isArray(res.data.session.cards)),
+      );
+      applyServerPayload(res.data);
+      if (!hasCardsMap) {
+        CARDS.forEach((c) => { if ((state.cards[c.id] || 0) > 1) state.cards[c.id] = 1; });
+        saveState();
+      }
+
+      playSfx("coinClink");
+      showToast(`Sold ${soldCount} extra ${soldCount === 1 ? "dupe" : "dupes"} for +${earned} BC!`, "success");
+      updateChrome();
+      renderBinderPanel();
+      return;
+    }
+
+    // Offline local fallback
     CARDS.forEach((c) => { if ((state.cards[c.id] || 0) > 1) state.cards[c.id] = 1; });
     state.coins += stats.extraBc;
     saveState();
@@ -433,9 +1365,97 @@
     renderBinderPanel();
   }
 
-  // 6. UI Chrome, Tabs, Toast & Visibility-Gated Countdown Timer
-  let rootEl = null, activeTab = "open", selectedPackId = "base98", activePull = null;
-  let toastState = null, toastTimer = null, countdownTimer = null, globalListenersBound = false;
+  async function creditDialup(messageLength) {
+    const len = Number(messageLength) || 0;
+    if (len < DIALUP_MIN_CHARS) {
+      if (!isDialupDone()) {
+        showToast(`Message sent! Write ${DIALUP_MIN_CHARS}+ characters next time to earn +${DIALUP_REWARD_BC} BC.`, "info");
+      }
+      return false;
+    }
+
+    if (server.status === "connecting" && sessionPromise) {
+      try {
+        await Promise.race([
+          sessionPromise,
+          new Promise((resolve) => setTimeout(resolve, 3000)),
+        ]);
+      } catch (_) {}
+    }
+
+    if (isDialupDone()) return false;
+
+    if (server.online) {
+      const res = await apiRequest("/dialup/claim", {
+        method: "POST",
+        body: { messageLength: Math.floor(len) },
+        timeoutMs: 8000,
+      });
+
+      if (!res.networkError) {
+        if (!res.ok) {
+          if (res.data) applyServerPayload(res.data);
+          return false;
+        }
+        applyServerPayload(res.data);
+        const awarded = Math.max(0, Math.floor(Number(res.data.awarded ?? res.data.coinsAdded ?? res.data.reward ?? DIALUP_REWARD_BC) || 0));
+        const credited = res.data.credited !== false && (awarded > 0 || res.data.verified === true);
+        if (!credited) return false;
+
+        server.tasks.dialup.verified = true;
+        state.quests.dialup = Date.now();
+        saveState();
+        playSfx("coinClink");
+        showToast(`Real Dialup message verified! +${awarded || DIALUP_REWARD_BC} BC`, "success");
+        updateChrome();
+        renderActiveTabSafe();
+        return true;
+      }
+
+      markServerOffline();
+    }
+
+    // Offline local fallback (only after Formspree 200 OK with >= 25 chars)
+    if (state.quests.dialup) return false;
+    state.quests.dialup = Date.now();
+    state.coins += DIALUP_REWARD_BC;
+    saveState();
+    playSfx("coinClink");
+    showToast(`Real Dialup message delivered! +${DIALUP_REWARD_BC} BC`, "success");
+    updateChrome();
+    renderActiveTabSafe();
+    return true;
+  }
+
+  // Only accept real verified "dialup"; ignore all old click-only quest IDs!
+  function creditAction(actionId) {
+    if (actionId !== "dialup") return false;
+    if (isDialupDone()) return false;
+    if (server.online) {
+      creditDialup(DIALUP_MIN_CHARS);
+      return true;
+    }
+    state.quests.dialup = Date.now();
+    state.coins += DIALUP_REWARD_BC;
+    saveState();
+    playSfx("coinClink");
+    showToast(`Real Dialup message delivered! +${DIALUP_REWARD_BC} BC`, "success");
+    updateChrome();
+    renderActiveTabSafe();
+    return true;
+  }
+
+  // =========================================================================
+  // 8. UI Chrome, Tabs, Toast & Visibility-Gated Countdown Timer
+  // =========================================================================
+  let rootEl = null;
+  let activeTab = "open";
+  let selectedPackId = "base98";
+  let activePull = null;
+  let toastState = null;
+  let toastTimer = null;
+  let countdownTimer = null;
+  let globalListenersBound = false;
 
   function isWindowVisible() {
     if (document.hidden) return false;
@@ -443,29 +1463,76 @@
     if (!win) return Boolean(rootEl && rootEl.offsetParent !== null);
     return !win.classList.contains("is-hidden") && !win.classList.contains("is-mobile-inactive");
   }
-  const stopCountdownTimer = () => { if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; } };
+
+  function isEditingHostingInput() {
+    const el = document.activeElement;
+    if (!el || !rootEl || !rootEl.contains(el)) return false;
+    return el.hasAttribute("data-pr-hosting-email") || el.hasAttribute("data-pr-hosting-code");
+  }
+
+  const stopCountdownTimer = () => {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+  };
+
   function syncCountdownTimer() {
-    if (!isWindowVisible() || isDailyAvailable()) { stopCountdownTimer(); return; }
+    if (!isWindowVisible() || isDailyAvailable()) {
+      stopCountdownTimer();
+      return;
+    }
     if (countdownTimer) return;
     countdownTimer = setInterval(() => {
       if (!isWindowVisible()) { stopCountdownTimer(); return; }
-      if (isDailyAvailable()) { stopCountdownTimer(); updateChrome(); if (activeTab === "open") renderOpenPanel(); return; }
+      if (isDailyAvailable()) {
+        stopCountdownTimer();
+        updateChrome();
+        if (activeTab === "open") renderOpenPanel();
+        return;
+      }
       updateDailyPill();
     }, 1000);
   }
-  const updateFreePip = () => { const pip = document.getElementById("packs-free-pip"); if (pip) pip.hidden = !isDailyAvailable(); };
+
+  function updateFreePip() {
+    const pip = document.getElementById("packs-free-pip");
+    if (pip) pip.hidden = !isDailyAvailable();
+  }
+
   function updateDailyPill() {
     const pill = rootEl && rootEl.querySelector("[data-pr-daily]");
     if (!pill) return;
     const ready = isDailyAvailable();
-    pill.textContent = ready ? "Free Daily Pack: READY" : `Free Daily in ${getCountdownToMidnight()}`;
+    pill.textContent = ready ? "Free Daily Pack: READY" : `Free Daily in ${getDailyCountdownText()}`;
     pill.className = ready ? "pr-daily-pill pr-daily-pill--ready" : "pr-daily-pill pr-daily-pill--wait";
   }
+
+  function updateServerStatusPill() {
+    const pill = rootEl && rootEl.querySelector("[data-pr-status]");
+    const label = rootEl && rootEl.querySelector("[data-pr-status-label]");
+    if (!pill || !label) return;
+    if (server.status === "online") {
+      pill.className = "pr-status-pill pr-status-pill--live";
+      pill.title = "Connected to bardsen.org verification server";
+      label.textContent = "Live";
+    } else if (server.status === "connecting") {
+      pill.className = "pr-status-pill pr-status-pill--connecting";
+      pill.title = "Connecting to bardsen.org verification server";
+      label.textContent = "Connecting...";
+    } else {
+      pill.className = "pr-status-pill pr-status-pill--offline";
+      pill.title = "Verification server offline — Free Daily Pack & Dialup Message still work";
+      label.textContent = "Offline";
+    }
+  }
+
   function updateChrome() {
     updateFreePip();
     if (!rootEl) return;
     const coinsNode = rootEl.querySelector("[data-pr-coins]");
     if (coinsNode) coinsNode.textContent = state.coins.toLocaleString("en-US");
+    updateServerStatusPill();
     updateDailyPill();
     const stats = computeCollectionStats();
     const binderTab = rootEl.querySelector('[data-pr-tab="binder"]');
@@ -477,12 +1544,17 @@
     });
     syncCountdownTimer();
   }
+
   function showToast(message, tone) {
     toastState = { message, tone: tone || "info" };
     if (toastTimer) clearTimeout(toastTimer);
     renderToast();
-    toastTimer = setTimeout(() => { toastState = null; renderToast(); }, 3600);
+    toastTimer = setTimeout(() => {
+      toastState = null;
+      renderToast();
+    }, 4200);
   }
+
   function renderToast() {
     const el = rootEl && rootEl.querySelector("[data-pr-toast]");
     if (!el) return;
@@ -490,10 +1562,14 @@
     el.className = toastState ? `pr-toast pr-toast--${toastState.tone}` : "pr-toast";
     el.textContent = toastState ? toastState.message : "";
   }
+
   function switchTab(tabId) {
     if (tabId !== "open" && tabId !== "earn" && tabId !== "binder") return;
-    activeTab = tabId; updateChrome(); renderActiveTab();
+    activeTab = tabId;
+    updateChrome();
+    renderActiveTab();
   }
+
   function renderActiveTab() {
     if (!rootEl) return;
     if (activeTab === "open") renderOpenPanel();
@@ -501,11 +1577,23 @@
     else renderBinderPanel();
   }
 
+  function renderActiveTabSafe() {
+    if (!rootEl) return;
+    if (activeTab === "earn" && isEditingHostingInput()) return;
+    renderActiveTab();
+  }
+
   function buildShell() {
     const stats = computeCollectionStats();
     rootEl.innerHTML = `<div class="pr-app">
       <div class="pr-topbar">
-        <span class="pr-coin-badge">Coins: <strong data-pr-coins>${state.coins.toLocaleString("en-US")}</strong> BC</span>
+        <div class="pr-topbar-left">
+          <span class="pr-coin-badge">Coins: <strong data-pr-coins>${state.coins.toLocaleString("en-US")}</strong> BC</span>
+          <span class="pr-status-pill pr-status-pill--connecting" data-pr-status title="Connecting to bardsen.org verification server">
+            <span class="pr-status-dot" aria-hidden="true"></span>
+            <span data-pr-status-label>Connecting...</span>
+          </span>
+        </div>
         <span class="pr-daily-pill" data-pr-daily></span>
       </div>
       <div class="pr-tabs" role="tablist" aria-label="PackRipper98 Tabs">
@@ -519,7 +1607,10 @@
 
     const tabs = Array.from(rootEl.querySelectorAll("[data-pr-tab]"));
     tabs.forEach((btn, idx) => {
-      btn.addEventListener("click", () => { playSfx("click"); switchTab(btn.dataset.prTab); });
+      btn.addEventListener("click", () => {
+        playSfx("click");
+        switchTab(btn.dataset.prTab);
+      });
       btn.addEventListener("keydown", (e) => {
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
         e.preventDefault();
@@ -532,15 +1623,13 @@
 
     const panel = rootEl.querySelector("[data-pr-panel]");
     panel.addEventListener("click", handlePanelClick);
-    panel.addEventListener("keydown", (e) => {
-      if ((e.key === "Enter" || e.key === " ") && e.target.tagName !== "BUTTON" && e.target.closest("[data-pr-open-pack]")) {
-        e.preventDefault();
-        openSelectedPack();
-      }
-    });
+    panel.addEventListener("input", handlePanelInput);
+    panel.addEventListener("keydown", handlePanelKeydown);
   }
 
-  // 7. Tab 1 (Open Pack), Tab 2 (Earn Coins) & Tab 3 (My Cards)
+  // =========================================================================
+  // 9. Tab 1 (Open Pack), Tab 2 (5 Real Verified Tasks) & Tab 3 (My Cards)
+  // =========================================================================
   function cardFaceHtml(card, opts) {
     const meta = RARITY_META[card.rarity];
     const badge = opts.isNew ? `<span class="pr-card-new">NEW</span>`
@@ -561,7 +1650,8 @@
   function renderOpenPanel() {
     const panel = rootEl && rootEl.querySelector("[data-pr-panel]");
     if (!panel) return;
-    const dailyReady = isDailyAvailable(), pack = PACK_BY_ID[selectedPackId] || PACKS[0];
+    const dailyReady = isDailyAvailable();
+    const pack = PACK_BY_ID[selectedPackId] || PACKS[0];
 
     const selectorHtml = PACKS.map((p) => {
       const sel = p.id === selectedPackId;
@@ -572,8 +1662,16 @@
 
     let stageHtml = "";
     if (!activePull) {
-      const useDaily = pack.dailyEligible && dailyReady, affordable = useDaily || state.coins >= pack.cost;
-      const cta = useDaily ? "OPEN FREE DAILY PACK" : affordable ? `OPEN PACK (${pack.cost} BC)` : "NEED MORE COINS → EARN COINS";
+      const useDaily = pack.dailyEligible && dailyReady;
+      const affordable = useDaily || state.coins >= pack.cost;
+      const cta = busy.open
+        ? "OPENING PACK..."
+        : useDaily
+          ? "OPEN FREE DAILY PACK"
+          : affordable
+            ? `OPEN PACK (${pack.cost} BC)`
+            : "NEED MORE COINS → EARN COINS";
+
       stageHtml = `<div class="pr-stage">
         <div class="pr-pack-card ${esc(pack.themeClass)}" data-pr-open-pack role="button" tabindex="0" aria-label="${esc(pack.name)} — ${esc(cta)}">
           <div class="pr-pack-crimp"></div>
@@ -585,7 +1683,7 @@
           </div>
           <div class="pr-pack-crimp"></div>
         </div>
-        <button type="button" class="pr-open-btn${affordable ? "" : " pr-open-btn--earn"}" data-pr-open-pack>${esc(cta)}</button>
+        <button type="button" class="pr-open-btn${affordable ? "" : " pr-open-btn--earn"}" data-pr-open-pack${busy.open ? " disabled" : ""}>${esc(cta)}</button>
       </div>`;
     } else {
       const allFlipped = activePull.slots.every((s) => s.flipped);
@@ -601,7 +1699,7 @@
         : `<div class="pr-pull-footer">
             <div class="pr-pull-summary">Pull Value: <strong>${esc(fmtUsdNok(totalUsd))}</strong></div>
             <div class="pr-pull-actions">
-              <button type="button" class="pr-action-btn pr-action-btn--primary" data-pr-again>${canOpenPack(pack) ? "Open Another" : "Earn More Coins"}</button>
+              <button type="button" class="pr-action-btn pr-action-btn--primary" data-pr-again${busy.open ? " disabled" : ""}>${busy.open ? "Opening..." : canOpenPack(pack) ? "Open Another" : "Earn More Coins"}</button>
               <button type="button" class="pr-action-btn" data-pr-save-png>Save Pull PNG</button>
             </div>
           </div>`;
@@ -614,26 +1712,157 @@
   function renderEarnPanel() {
     const panel = rootEl && rootEl.querySelector("[data-pr-panel]");
     if (!panel) return;
-    const rowsHtml = QUESTS.map((q) => {
-      const done = isQuestDone(q), repeatShare = q.id === "share" && Boolean(state.quests.share) && !done;
-      const reward = `+${repeatShare ? q.repeatReward : q.reward} BC`;
-      const action = done
-        ? `<span class="pr-quest-done">Done &#10003;</span>`
-        : q.type === "external"
-          ? `<a class="pr-quest-btn" href="${esc(q.url)}" target="_blank" rel="noopener noreferrer" data-pr-quest-link="${esc(q.id)}">${esc(q.cta)}</a>`
-          : `<button type="button" class="pr-quest-btn" data-pr-quest-btn="${esc(q.id)}">${esc(repeatShare ? "Share Today" : q.cta)}</button>`;
-      return `<div class="pr-quest-item${done ? " is-done" : ""}">
+
+    const online = server.online;
+    const offlineAttr = online ? "" : ' disabled title="Waiting for bardsen.org verification server"';
+    const offlineBanner = server.status === "offline"
+      ? `<div class="pr-offline-banner" role="alert">
+          <span>Verification server (bardsen.org/api/packs) is offline &mdash; Free Daily Pack &amp; Dialup Message still work!</span>
+          <button type="button" class="pr-quest-btn" data-pr-retry-server${busy.retry ? " disabled" : ""}>${busy.retry ? "Retrying..." : "Retry"}</button>
+        </div>`
+      : server.status === "connecting"
+        ? `<div class="pr-offline-banner"><span>Connecting to bardsen.org verification server...</span></div>`
+        : "";
+
+    // Task 1: Discord OAuth (+250 BC)
+    const dTask = server.tasks.discord;
+    const discordCard = `<div class="pr-task-card${dTask.verified ? " is-done" : ""}">
+      <div class="pr-task-head">
         <div class="pr-quest-left">
-          <svg class="px-icon-md" aria-hidden="true"><use href="#${esc(q.icon)}"></use></svg>
-          <div class="pr-quest-text">
-            <div class="pr-quest-title"><span>${esc(q.title)}</span><span class="pr-quest-reward">${esc(reward)}</span></div>
-            <div class="pr-quest-sub">${esc(q.sub)}</div>
-          </div>
+          <svg class="px-icon-md" aria-hidden="true"><use href="#px-discord"></use></svg>
+          <div class="pr-quest-title"><span>1. Join Bardsen Hosting Discord</span><span class="pr-quest-reward">+250 BC</span></div>
         </div>
-        <div class="pr-quest-right">${action}</div>
-      </div>`;
-    }).join("");
-    panel.innerHTML = `<p class="pr-earn-header">Support Daniel to earn Bardsen Coins (BC) for extra packs.</p><div class="pr-quest-list">${rowsHtml}</div>`;
+        ${dTask.verified ? `<span class="pr-quest-done">Verified${dTask.username ? ` @${esc(dTask.username)}` : ""} &#10003;</span>` : ""}
+      </div>
+      <div class="pr-task-desc">${dTask.verified
+        ? `Verified${dTask.username ? ` @${esc(dTask.username)}` : ""} &mdash; thanks for joining the community!`
+        : "Join the server first, then click Verify Discord (real OAuth check &mdash; 0 BC for just clicking the link)."}</div>
+      ${dTask.verified ? "" : `<div class="pr-task-controls">
+        <a class="pr-quest-btn" href="${DISCORD_INVITE_URL}" target="_blank" rel="noopener noreferrer">Join Discord</a>
+        <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-discord-verify${busy.discord ? " disabled" : offlineAttr}>${busy.discord ? "Waiting for Discord..." : "Verify Discord"}</button>
+      </div>`}
+    </div>`;
+
+    // Task 2: Play on Bardsen SMP (+250 BC)
+    const sTask = server.tasks.smp;
+    const smpControls = sTask.verified
+      ? `<div class="pr-task-controls">
+          <button type="button" class="pr-quest-btn" data-pr-copy-ip>Copy IP (${SMP_IP})</button>
+        </div>`
+      : smpUi.command
+        ? `<div class="pr-code-box">
+            <code class="pr-code-text">${esc(smpUi.command)}</code>
+            <button type="button" class="pr-quest-btn" data-pr-copy-smp-cmd>Copy Command</button>
+            <button type="button" class="pr-quest-btn" data-pr-copy-ip>Copy IP</button>
+          </div>
+          <div class="pr-task-controls">
+            <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-smp-verify${busy.smpVerify ? " disabled" : offlineAttr}>${busy.smpVerify ? "Checking Chat..." : "Verify in Game"}</button>
+            <button type="button" class="pr-quest-btn" data-pr-smp-challenge${busy.smpChallenge ? " disabled" : offlineAttr}>${busy.smpChallenge ? "Getting..." : "New Code"}</button>
+          </div>`
+        : `<div class="pr-task-controls">
+            <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-smp-challenge${busy.smpChallenge ? " disabled" : offlineAttr}>${busy.smpChallenge ? "Getting Code..." : "Get SMP Code"}</button>
+            <button type="button" class="pr-quest-btn" data-pr-copy-ip>Copy IP (${SMP_IP})</button>
+          </div>`;
+
+    const smpCard = `<div class="pr-task-card${sTask.verified ? " is-done" : ""}">
+      <div class="pr-task-head">
+        <div class="pr-quest-left">
+          <svg class="px-icon-md" aria-hidden="true"><use href="#px-smp"></use></svg>
+          <div class="pr-quest-title"><span>2. Play on Bardsen SMP</span><span class="pr-quest-reward">+250 BC</span></div>
+        </div>
+        ${sTask.verified ? `<span class="pr-quest-done">Verified MC: ${esc(sTask.username || "Player")} &#10003;</span>` : ""}
+      </div>
+      <div class="pr-task-desc">${sTask.verified
+        ? `Verified MC: ${esc(sTask.username || "Player")} &#10003; &mdash; see you on ${SMP_IP}!`
+        : smpUi.command
+          ? `Type this exact command in Minecraft chat on ${SMP_IP}, then click Verify in Game:`
+          : `Get your personal code, type it in chat on ${SMP_IP}, and click Verify in Game.`}</div>
+      ${smpControls}
+    </div>`;
+
+    // Task 3: Bardsen Hosting Account (+300 BC / +1,000 BC)
+    const hTask = server.tasks.hosting;
+    const hostingBadge = hTask.activeCustomer
+      ? `<span class="pr-quest-done">Active Server &#10003; (+1,000 BC)</span>`
+      : hTask.accountVerified
+        ? `<span class="pr-quest-done">Account Verified &#10003;</span>`
+        : "";
+    const hostingRewardLabel = hTask.activeCustomer
+      ? "+1,000 BC"
+      : hTask.accountVerified
+        ? "+700 BC Upgrade"
+        : "+300 BC / +1,000 BC";
+    const hostingDesc = hTask.activeCustomer
+      ? "Active Bardsen Hosting customer verified &mdash; full +1,000 BC unlocked!"
+      : hTask.accountVerified
+        ? "Free account verified (+300 BC &#10003;). Activate any paid server on bardsen.org and re-verify below for +700 BC more!"
+        : "Verify your bardsen.org account email for +300 BC &mdash; or +1,000 BC with an active paid server!";
+
+    const hostingBody = hTask.activeCustomer
+      ? `<div class="pr-task-controls">
+          <a class="pr-quest-btn" href="${HOSTING_URL}" target="_blank" rel="noopener noreferrer">Open bardsen.org</a>
+        </div>`
+      : `<div class="pr-inline-form">
+          <input type="email" class="pr-input" data-pr-hosting-email placeholder="your@email.com (bardsen.org)" value="${esc(hostingUi.email)}" autocomplete="email" aria-label="Bardsen Hosting account email"${offlineAttr} />
+          <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-hosting-send${busy.hostingSend ? " disabled" : offlineAttr}>${busy.hostingSend ? "Sending..." : hostingUi.codeSent ? "Resend Code" : "Send Code"}</button>
+          <a class="pr-quest-btn" href="${HOSTING_URL}" target="_blank" rel="noopener noreferrer">Sign up at bardsen.org</a>
+        </div>
+        ${hostingUi.codeSent ? `<div class="pr-inline-form">
+          <input type="text" inputmode="numeric" maxlength="6" class="pr-input pr-input--code" data-pr-hosting-code placeholder="6-digit email code" value="${esc(hostingUi.code)}" autocomplete="one-time-code" aria-label="6-digit email verification code"${offlineAttr} />
+          <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-hosting-verify${busy.hostingVerify ? " disabled" : offlineAttr}>${busy.hostingVerify ? "Verifying..." : "Verify Code"}</button>
+        </div>` : ""}`;
+
+    const hostingCard = `<div class="pr-task-card${hTask.activeCustomer ? " is-done" : ""}">
+      <div class="pr-task-head">
+        <div class="pr-quest-left">
+          <svg class="px-icon-md" aria-hidden="true"><use href="#px-hosting"></use></svg>
+          <div class="pr-quest-title"><span>3. Bardsen Hosting Account</span><span class="pr-quest-reward">${esc(hostingRewardLabel)}</span></div>
+        </div>
+        ${hostingBadge}
+      </div>
+      <div class="pr-task-desc">${hostingDesc}</div>
+      ${hostingBody}
+    </div>`;
+
+    // Task 4: Real Server-Tracked Referrals (+150 BC each, up to 5/day)
+    const rTask = server.tasks.referral;
+    const hasRef = online && Boolean(server.refCode);
+    const refUrl = hasRef ? `${SITE_URL}/?ref=${server.refCode}` : `${SITE_URL}/?ref=...`;
+    const referralCard = `<div class="pr-task-card">
+      <div class="pr-task-head">
+        <div class="pr-quest-left">
+          <svg class="px-icon-md" aria-hidden="true"><use href="#px-globe"></use></svg>
+          <div class="pr-quest-title"><span>4. Bring Real Visitors to bardsen.gg</span><span class="pr-quest-reward">+150 BC each (up to ${rTask.dailyCap}/day)</span></div>
+        </div>
+      </div>
+      <div class="pr-task-desc">0 BC for copying &mdash; earns +150 BC when a real new person visits your link!</div>
+      <div class="pr-ref-box">
+        <code class="pr-code-text">${esc(refUrl)}</code>
+        <button type="button" class="pr-quest-btn${hasRef ? " pr-action-btn--primary" : ""}" data-pr-copy-ref${hasRef ? "" : ' disabled title="Waiting for bardsen.org verification server"'}>Copy My Referral Link</button>
+      </div>
+      <div class="pr-task-meta">Verified referrals: <strong>${rTask.total}</strong> (${rTask.today}/${rTask.dailyCap} today)</div>
+    </div>`;
+
+    // Task 5: Send a Real Message via Dialup Me (+200 BC)
+    const dialDone = isDialupDone();
+    const dialupCard = `<div class="pr-task-card${dialDone ? " is-done" : ""}">
+      <div class="pr-task-head">
+        <div class="pr-quest-left">
+          <svg class="px-icon-md" aria-hidden="true"><use href="#px-modem"></use></svg>
+          <div class="pr-quest-title"><span>5. Send a Real Message via Dialup Me</span><span class="pr-quest-reward">+200 BC</span></div>
+        </div>
+        ${dialDone ? `<span class="pr-quest-done">Verified &#10003;</span>` : ""}
+      </div>
+      <div class="pr-task-desc">${dialDone
+        ? "Real Dialup message verified &#10003; &mdash; +200 BC credited!"
+        : `Send a real message (${DIALUP_MIN_CHARS}+ characters) in Dialup Me. Auto-credits +${DIALUP_REWARD_BC} BC only after delivery!`}</div>
+      ${dialDone ? "" : `<div class="pr-task-controls">
+        <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-open-dialup>Open Dialup</button>
+      </div>`}
+    </div>`;
+
+    panel.innerHTML = `<p class="pr-earn-header">Complete real verified tasks to earn Bardsen Coins (BC) &mdash; zero fake link clicks.</p>` +
+      `${offlineBanner}<div class="pr-quest-list">${discordCard}${smpCard}${hostingCard}${referralCard}${dialupCard}</div>`;
   }
 
   function renderBinderPanel() {
@@ -646,27 +1875,58 @@
       return `<div class="pr-binder-slot--empty"><span class="pr-card-num">#${esc(c.num)}</span><span class="pr-slot-unknown">???</span>` +
         `<span class="pr-rarity-pill pr-rarity-pill--${esc(c.rarity)}">${esc(RARITY_META[c.rarity].label)}</span></div>`;
     }).join("");
+
+    const sellDisabled = stats.extraCount <= 0 || busy.sell;
     panel.innerHTML = `<div class="pr-binder-bar">
       <span class="pr-binder-stats">Owned: <strong>${stats.owned}/${stats.total}</strong> &middot; Est. Value: <strong>${esc(fmtUsdNok(stats.totalUsd))}</strong></span>
-      <button type="button" class="pr-sell-dupes-btn" data-pr-sell-dupes${stats.extraCount > 0 ? "" : " disabled"}>Sell Extra Dupes (+${stats.extraBc} BC)</button>
+      <button type="button" class="pr-sell-dupes-btn" data-pr-sell-dupes${sellDisabled ? " disabled" : ""}>${busy.sell ? "Selling..." : `Sell Extra Dupes (+${stats.extraBc} BC)`}</button>
     </div><div class="pr-binder-grid">${cardsHtml}</div>`;
   }
 
   function openDialupWindow() {
     playSfx("open");
-    if (window.BardsenUI && typeof window.BardsenUI.openDialupWith === "function") {
-      window.BardsenUI.openDialupWith({ topic: "General / Say Hi", prefill: "" });
-    } else if (window.BardsenUI && typeof window.BardsenUI.openWindow === "function") {
+    if (window.BardsenUI && typeof window.BardsenUI.openWindow === "function") {
       window.BardsenUI.openWindow("dialup-window");
     } else {
       const win = document.getElementById("dialup-window");
       if (win) win.classList.remove("is-hidden");
     }
-    showToast("Dialup Me opened — +250 BC credits automatically when sent!", "info");
+    showToast(`Dialup Me opened — send a ${DIALUP_MIN_CHARS}+ char message for +${DIALUP_REWARD_BC} BC!`, "info");
+  }
+
+  function handlePanelInput(e) {
+    const t = e.target;
+    if (t.matches("[data-pr-hosting-email]")) {
+      hostingUi.email = t.value;
+    } else if (t.matches("[data-pr-hosting-code]")) {
+      const cleaned = t.value.replace(/\D/g, "").slice(0, 6);
+      if (t.value !== cleaned) t.value = cleaned;
+      hostingUi.code = cleaned;
+    }
+  }
+
+  function handlePanelKeydown(e) {
+    const t = e.target;
+    if (e.key === "Enter" && t.matches("[data-pr-hosting-email]")) {
+      e.preventDefault();
+      requestHostingCode();
+      return;
+    }
+    if (e.key === "Enter" && t.matches("[data-pr-hosting-code]")) {
+      e.preventDefault();
+      verifyHostingCode();
+      return;
+    }
+    if ((e.key === "Enter" || e.key === " ") && t.tagName !== "BUTTON" && t.tagName !== "INPUT" && t.closest("[data-pr-open-pack]")) {
+      e.preventDefault();
+      openSelectedPack();
+    }
   }
 
   async function handlePanelClick(e) {
     const t = e.target;
+
+    // Tab 1: Pack selection & opening
     const packBtn = t.closest("[data-pr-pack]");
     if (packBtn && PACK_BY_ID[packBtn.dataset.prPack]) {
       playSfx("click");
@@ -675,68 +1935,158 @@
       renderOpenPanel();
       return;
     }
-    if (t.closest("[data-pr-open-pack]")) { openSelectedPack(); return; }
+    if (t.closest("[data-pr-open-pack]")) {
+      await openSelectedPack();
+      return;
+    }
 
     const slotBtn = t.closest("button[data-pr-slot]");
     if (slotBtn && activePull) {
       const slot = activePull.slots[Number(slotBtn.dataset.prSlot)];
-      if (slot && !slot.flipped) { slot.flipped = true; playFlipSfx([slot.card]); renderOpenPanel(); }
+      if (slot && !slot.flipped) {
+        slot.flipped = true;
+        playFlipSfx([slot.card]);
+        renderOpenPanel();
+      }
       return;
     }
     if (t.closest("[data-pr-flip-all]") && activePull) {
       const newly = [];
-      activePull.slots.forEach((s) => { if (!s.flipped) { s.flipped = true; newly.push(s.card); } });
-      if (newly.length) { playFlipSfx(newly); renderOpenPanel(); }
+      activePull.slots.forEach((s) => {
+        if (!s.flipped) { s.flipped = true; newly.push(s.card); }
+      });
+      if (newly.length) {
+        playFlipSfx(newly);
+        renderOpenPanel();
+      }
       return;
     }
     if (t.closest("[data-pr-again]")) {
       const pack = PACK_BY_ID[selectedPackId] || PACKS[0];
-      if (canOpenPack(pack)) openSelectedPack();
+      if (canOpenPack(pack)) await openSelectedPack();
       else { playSfx("click"); switchTab("earn"); }
       return;
     }
-    if (t.closest("[data-pr-save-png]")) { savePullPng(); return; }
-
-    const qLink = t.closest("[data-pr-quest-link]");
-    if (qLink) { creditAction(qLink.dataset.prQuestLink); return; }
-
-    const qBtn = t.closest("[data-pr-quest-btn]");
-    if (qBtn) {
-      const q = QUEST_BY_ID[qBtn.dataset.prQuestBtn];
-      if (!q) return;
-      if (q.type === "copy-smp") {
-        await copyTextSafe(SMP_IP);
-        if (!creditAction("smp").credited) { playSfx("copy"); showToast(`Copied ${SMP_IP}!`, "info"); }
-      } else if (q.type === "dialup") {
-        openDialupWindow();
-      } else if (q.type === "share") {
-        await copyTextSafe(SHARE_COPY_TEXT);
-        if (!creditAction("share").credited) { playSfx("copy"); showToast("Share link copied! Come back tomorrow for +50 BC.", "info"); }
-      }
+    if (t.closest("[data-pr-save-png]")) {
+      savePullPng();
       return;
     }
-    if (t.closest("[data-pr-sell-dupes]")) sellExtraDupes();
+
+    // Tab 2: Server Retry + 5 Real Verified Tasks
+    if (t.closest("[data-pr-retry-server]")) {
+      if (busy.retry) return;
+      playSfx("click");
+      busy.retry = true;
+      renderEarnPanel();
+      const ok = await syncSession();
+      busy.retry = false;
+      if (ok) showToast("Connected to bardsen.org verification server!", "success");
+      else showToast("Verification server is still offline.", "info");
+      renderEarnPanel();
+      return;
+    }
+    if (t.closest("[data-pr-discord-verify]")) {
+      startDiscordOAuth();
+      return;
+    }
+    if (t.closest("[data-pr-smp-challenge]")) {
+      await requestSmpChallenge();
+      return;
+    }
+    if (t.closest("[data-pr-smp-verify]")) {
+      await verifySmpChallenge();
+      return;
+    }
+    if (t.closest("[data-pr-copy-smp-cmd]") && smpUi.command) {
+      await copyTextSafe(smpUi.command);
+      playSfx("copy");
+      showToast(`Copied "${smpUi.command}" — paste in ${SMP_IP} chat!`, "info");
+      return;
+    }
+    if (t.closest("[data-pr-copy-ip]")) {
+      await copyTextSafe(SMP_IP);
+      playSfx("copy");
+      showToast(`Copied ${SMP_IP}!`, "info");
+      return;
+    }
+    if (t.closest("[data-pr-hosting-send]")) {
+      await requestHostingCode();
+      return;
+    }
+    if (t.closest("[data-pr-hosting-verify]")) {
+      await verifyHostingCode();
+      return;
+    }
+    if (t.closest("[data-pr-copy-ref]") && server.online && server.refCode) {
+      const refUrl = `${SITE_URL}/?ref=${server.refCode}`;
+      await copyTextSafe(refUrl);
+      playSfx("copy");
+      showToast("Referral link copied! Earns +150 BC when a real new person visits.", "info");
+      return;
+    }
+    if (t.closest("[data-pr-open-dialup]")) {
+      openDialupWindow();
+      return;
+    }
+
+    // Tab 3: Sell Extra Dupes
+    if (t.closest("[data-pr-sell-dupes]")) {
+      await sellExtraDupes();
+    }
   }
 
-  // 8. Lifecycle & Global Public API
+  // =========================================================================
+  // 10. Lifecycle & Global Public API
+  // =========================================================================
   function bindGlobalListeners() {
     if (globalListenersBound) return;
     globalListenersBound = true;
+    window.addEventListener("message", handleWindowMessage);
     document.addEventListener("visibilitychange", syncCountdownTimer);
     const win = document.getElementById("packripper-window");
-    if (win && typeof MutationObserver === "function") new MutationObserver(syncCountdownTimer).observe(win, { attributes: true, attributeFilter: ["class"] });
+    if (win && typeof MutationObserver === "function") {
+      new MutationObserver(syncCountdownTimer).observe(win, { attributes: true, attributeFilter: ["class"] });
+    }
   }
-  const refresh = () => { updateChrome(); renderActiveTab(); };
+
+  function refresh() {
+    updateChrome();
+    renderActiveTabSafe();
+    syncSession({ silent: true });
+  }
+
   function init() {
     bindGlobalListeners();
+    startReferralTracker();
     updateFreePip();
+
     const mount = document.getElementById("packripper-root");
-    if (!mount) return false;
-    if (rootEl !== mount || !mount.querySelector(".pr-app")) { rootEl = mount; buildShell(); }
-    updateChrome(); renderToast(); renderActiveTab();
-    return true;
+    if (mount) {
+      if (rootEl !== mount || !mount.querySelector(".pr-app")) {
+        rootEl = mount;
+        buildShell();
+      }
+      updateChrome();
+      renderToast();
+      renderActiveTab();
+    }
+
+    syncSession({ silent: !isWindowVisible() });
+    return Boolean(mount);
   }
-  window.BardsenPackRipper = { init, refresh, creditAction, isDailyAvailable, getBalance };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
-  else init();
+
+  window.BardsenPackRipper = {
+    init,
+    refresh,
+    creditAction,
+    creditDialup,
+    isDailyAvailable,
+    getBalance,
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
 })();
