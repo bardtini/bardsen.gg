@@ -1,46 +1,74 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dani // Bardsen.gg</title>
+    <meta
+      name="description"
+      content="Explore Dani's digital desktop: social profiles, gaming, homelab & Bardsen Hosting projects, creative work, and direct contact."
+    />
+    <meta name="theme-color" content="#008080" />
+    <link rel="canonical" href="https://bardsen.gg/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bardsen.gg" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://bardsen.gg/" />
+    <meta property="og:title" content="Dani // Bardsen.gg" />
+    <meta
+      property="og:description"
+      content="A Windows 98-inspired personal hub for Dani Baardsen's social profiles, gaming, homelab projects, and contact desk."
+    />
+    <meta property="og:image" content="https://bardsen.gg/pfp/1.webp" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="1501" />
+    <meta property="og:image:height" content="1501" />
+    <meta property="og:image:alt" content="Dani // Bardsen.gg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Dani // Bardsen.gg" />
+    <meta
+      name="twitter:description"
+      content="A Windows 98-inspired personal hub for Dani Baardsen's social profiles, gaming, homelab projects, and contact desk."
+    />
+    <meta name="twitter:image" content="https://bardsen.gg/pfp/1.webp" />
+    <meta name="twitter:image:alt" content="Dani // Bardsen.gg" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Daniel Baardsen",
-        "url": "https://bardsen.gg",
+        "alternateName": ["Dani", "Dani Baardsen", "BARDTINI"],
+        "url": "https://bardsen.gg/",
         "image": "https://bardsen.gg/pfp/1.webp",
         "jobTitle": "Software Architect",
+        "email": "mailto:daniel@bardsen.gg",
+        "worksFor": {
+          "@type": "Organization",
+          "name": "Bardsen Hosting",
+          "url": "https://bardsen.org"
+        },
+        "knowsLanguage": ["English", "Norwegian", "Swedish", "Danish"],
+        "knowsAbout": [
+          "Software Architecture",
+          "Self-Hosting",
+          "Homelab Infrastructure",
+          "Game Server Hosting",
+          "Local LLMs",
+          "PC Gaming",
+          "Audio Gear"
+        ],
         "sameAs": [
+          "https://dan.bardsen.org",
           "https://github.com/BARDTINI",
-          "https://twitch.tv/BARDTINI"
+          "https://twitch.tv/BARDTINI",
+          "https://youtube.com/@dunl",
+          "https://www.tiktok.com/@BARDTINI",
+          "https://www.instagram.com/ivarsoey",
+          "https://www.reddit.com/user/BARDTINI",
+          "https://steamcommunity.com/id/BARDTINI"
         ]
       }
     </script>
-    <meta property="og:image" content="https://bardsen.gg/pfp/1.webp" />
-    <meta property="og:image:alt" content="Dani // Bardsen.gg" />
-    <meta property="og:site_name" content="Bardsen.gg" />
-    <meta name="twitter:image" content="https://bardsen.gg/pfp/1.webp" />
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Explore Dani's digital desktop: social profiles, gaming, homelab projects, creative work, and direct contact."
-    />
-    <meta name="theme-color" content="#008080" />
-    <meta property="og:title" content="Dani // Bardsen.gg" />
-    <meta
-      property="og:description"
-      content="A Windows 98-inspired personal hub for Dani's social profiles, projects, and contact desk."
-    />
-    <meta property="og:url" content="https://bardsen.gg/" />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Dani // Bardsen.gg" />
-    <meta
-      name="twitter:description"
-      content="A Windows 98-inspired personal hub for Dani Baardsen's social profiles, projects, and contact desk."
-    />
-    <link rel="canonical" href="https://bardsen.gg/" />
-    <title>Dani // Bardsen.gg</title>
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💾</text></svg>"
@@ -49,6 +77,10 @@
     <style>
       * {
         box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
       }
 
       /* Global Title Bar Fixes */
@@ -73,6 +105,8 @@
       .title-bar,
       .taskbar,
       .start-btn,
+      .start-menu,
+      .desktop-shortcut,
       .app-icon,
       button,
       legend,
@@ -89,6 +123,7 @@
         padding: 15px;
         padding-bottom: 45px;
         height: 100vh;
+        height: 100dvh;
         overflow: hidden;
       }
 
@@ -98,6 +133,7 @@
         max-width: 1400px;
         margin: 0 auto;
         height: 100%;
+        position: relative;
       }
 
       .col-left {
@@ -106,6 +142,7 @@
         flex-direction: column;
         min-width: 350px;
         height: 100%;
+        min-height: 0;
       }
 
       .col-right {
@@ -118,12 +155,31 @@
         min-height: 0;
       }
 
+      .col-left.is-empty,
+      .col-right.is-empty,
+      .window.is-hidden {
+        display: none;
+      }
+
+      .desktop.is-single .col-left {
+        flex: 1;
+        min-width: 0;
+      }
+
       .window-flex {
         display: flex;
         flex-direction: column;
         width: 100%;
+        flex: 1 1 0;
         min-height: 0;
       }
+
+      /* Pin Dialup to 265px only when sharing col-right with another open window */
+      .col-right[data-count="2"] #dialup-window {
+        flex: 0 0 265px;
+        max-height: 55%;
+      }
+
       .dialup-window {
         font-family: "MS Sans Serif", Arial, sans-serif;
       }
@@ -135,17 +191,21 @@
       .dialup-window button[type="submit"] {
         font-family: "Pixelated MS Sans Serif", Arial;
       }
-      .window.window-focused {
-        flex: 1 1 auto !important;
-        height: 0 !important;
+      .dialup-window button[type="submit"]:disabled {
+        cursor: not-allowed;
       }
-      .col-right #explorer-window {
-        flex: 1 1 auto;
-        height: 0;
+
+      .dialup-panel {
+        background: #ffffff;
+        border: 2px inset #ffffff;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
       }
-      .h-100 {
-        height: 100%;
-      }
+
       .window-body-flex {
         flex: 1;
         display: flex;
@@ -154,20 +214,80 @@
         min-height: 0;
       }
 
+      /* Working Menu Bars & Dropdowns */
       .menu-bar {
         display: flex;
-        gap: 12px;
-        padding: 2px 6px;
+        gap: 2px;
+        padding: 1px 4px;
         font-size: 11px;
         border-bottom: 1px solid #808080;
         margin-bottom: 4px;
       }
-      .menu-bar span {
+      .menu-item-wrap {
+        position: relative;
+      }
+      .menu-trigger,
+      .menu-trigger:active,
+      .menu-dropdown-item,
+      .menu-dropdown-item:active {
+        min-width: 0;
+        min-height: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        color: #000000;
+        text-shadow: none;
+        font-family: "Pixelated MS Sans Serif", Arial;
+        font-size: 11px;
         cursor: pointer;
       }
-      .menu-bar span:first-letter {
-        text-decoration: underline;
+      .menu-trigger {
+        padding: 2px 6px;
       }
+      .menu-trigger u {
+        border-bottom-color: currentColor;
+      }
+      .menu-trigger:hover,
+      .menu-trigger:focus-visible,
+      .menu-trigger[aria-expanded="true"] {
+        background: #000080;
+        color: #ffffff;
+        box-shadow: none;
+        text-shadow: none;
+        outline: none;
+      }
+      .menu-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        min-width: 158px;
+        max-width: calc(100vw - 24px);
+        padding: 3px;
+        background: silver;
+        box-shadow:
+          inset -1px -1px #0a0a0a,
+          inset 1px 1px #dfdfdf,
+          inset -2px -2px grey,
+          inset 2px 2px #fff;
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+      }
+      .menu-dropdown-item {
+        width: 100%;
+        padding: 4px 10px;
+        text-align: left;
+        white-space: nowrap;
+      }
+      .menu-dropdown-item:hover,
+      .menu-dropdown-item:focus-visible {
+        background: #000080;
+        color: #ffffff;
+        box-shadow: none;
+        text-shadow: none;
+        outline: none;
+      }
+
       .address-bar {
         display: flex;
         align-items: center;
@@ -200,6 +320,21 @@
         flex: 1;
         min-width: 0;
         background: #ffffff;
+      }
+      .explorer-empty {
+        padding: 24px 12px;
+        text-align: center;
+        color: #404040;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      .explorer-empty-icon {
+        font-size: 24px;
+        margin-bottom: 6px;
+      }
+      .explorer-empty-hint {
+        color: #808080;
+        margin-top: 4px;
       }
 
       fieldset {
@@ -287,7 +422,7 @@
       .donation-links {
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: 4px;
       }
       .donation-link {
         display: block;
@@ -297,6 +432,7 @@
         border: 2px outset #ffffff;
         font-size: 11px;
         font-weight: bold;
+        line-height: 1.3;
         text-align: center;
         text-decoration: none;
         white-space: nowrap;
@@ -307,6 +443,20 @@
       .donation-link:hover {
         background: #000080;
         color: #ffffff;
+      }
+      button.donation-link,
+      button.donation-link:hover,
+      button.donation-link:active {
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        box-shadow: none;
+        text-shadow: none;
+        cursor: pointer;
+        font-family: "Pixelated MS Sans Serif", Arial;
+      }
+      button.donation-link:active {
+        border-style: inset;
       }
 
       .about-text {
@@ -350,6 +500,167 @@
         box-shadow: 1px 1px 0px #000000;
       }
 
+      /* Desktop Shortcuts (shown when all windows are closed/minimized) */
+      .desktop-shortcuts {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        gap: 14px;
+        padding: 6px;
+        width: 100%;
+      }
+      .desktop-shortcut,
+      .desktop-shortcut:hover,
+      .desktop-shortcut:active,
+      .desktop-shortcut:focus {
+        width: 84px;
+        min-width: 0;
+        min-height: 0;
+        padding: 6px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        background: transparent;
+        border: 1px solid transparent;
+        box-shadow: none;
+        color: #ffffff;
+        text-shadow: none;
+        cursor: pointer;
+        outline: none;
+      }
+      .desktop-shortcut-icon {
+        font-size: 32px;
+        line-height: 1;
+        filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.45));
+      }
+      .desktop-shortcut-label {
+        font-size: 11px;
+        line-height: 1.25;
+        padding: 1px 4px;
+        color: #ffffff;
+        text-shadow: 1px 1px 0 #000000;
+        text-align: center;
+        word-break: break-word;
+      }
+      .desktop-shortcut:hover .desktop-shortcut-label,
+      .desktop-shortcut:focus-visible .desktop-shortcut-label {
+        background: #000080;
+        outline: 1px dotted #ffff00;
+        text-shadow: none;
+      }
+
+      /* Formspree Honeypot */
+      .hp-field {
+        position: absolute !important;
+        left: -9999px !important;
+        width: 1px !important;
+        height: 1px !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+      }
+
+      /* Start Menu Popup */
+      .start-menu {
+        position: fixed;
+        bottom: 30px;
+        left: 2px;
+        width: 248px;
+        max-width: calc(100vw - 4px);
+        max-height: calc(100vh - 36px);
+        max-height: calc(100dvh - 36px);
+        display: flex;
+        flex-direction: row;
+        padding: 3px;
+        z-index: 1000;
+      }
+      .start-sidebar {
+        width: 26px;
+        flex-shrink: 0;
+        background: linear-gradient(180deg, #000080 0%, #1084d0 100%);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 8px 0;
+      }
+      .start-sidebar-text {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 15px;
+        letter-spacing: 1px;
+        white-space: nowrap;
+      }
+      .start-sidebar-text span {
+        font-weight: normal;
+        color: #dfdfdf;
+      }
+      .start-menu-items {
+        flex: 1;
+        min-width: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        padding: 2px 0;
+      }
+      .start-menu-item,
+      .start-menu-item:active {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+        min-height: 26px;
+        padding: 4px 10px;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        color: #000000;
+        text-shadow: none;
+        text-decoration: none;
+        text-align: left;
+        font-family: "Pixelated MS Sans Serif", Arial;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .start-menu-item:hover,
+      .start-menu-item:focus-visible {
+        background: #000080;
+        color: #ffffff;
+        box-shadow: none;
+        text-shadow: none;
+        outline: none;
+      }
+      .menu-divider {
+        height: 0;
+        margin: 3px 4px;
+        border-top: 1px solid #808080;
+        border-bottom: 1px solid #ffffff;
+      }
+      .wallpaper-submenu {
+        background: #b8b8b8;
+        margin: 2px 4px;
+        padding: 2px 0;
+        border: 1px inset #ffffff;
+        display: flex;
+        flex-direction: column;
+      }
+      .wp-swatch {
+        width: 11px;
+        height: 11px;
+        flex-shrink: 0;
+        border: 1px solid #000000;
+        display: inline-block;
+      }
+      .wp-check {
+        margin-left: auto;
+        font-weight: bold;
+      }
+
+      /* Taskbar */
       .taskbar {
         position: fixed;
         bottom: 0;
@@ -361,6 +672,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 4px;
         padding: 2px 4px;
         z-index: 999;
       }
@@ -371,15 +683,13 @@
         min-width: 0;
       }
       .start-btn {
+        min-width: 0;
         font-weight: bold;
         display: flex;
         align-items: center;
         gap: 4px;
         padding: 2px 6px;
         cursor: pointer;
-      }
-      .start-btn:active {
-        border-style: inset;
       }
       .taskbar-app {
         min-width: 110px;
@@ -392,8 +702,39 @@
         text-align: left;
         cursor: pointer;
       }
+      .start-btn.open,
       .taskbar-app.active {
-        border-style: inset;
+        font-weight: bold;
+        background-color: #dfdfdf;
+        background-image:
+          linear-gradient(
+            45deg,
+            #fff 25%,
+            transparent 25%,
+            transparent 75%,
+            #fff 75%,
+            #fff
+          ),
+          linear-gradient(
+            45deg,
+            #fff 25%,
+            transparent 25%,
+            transparent 75%,
+            #fff 75%,
+            #fff
+          );
+        background-size: 2px 2px;
+        background-position:
+          0 0,
+          1px 1px;
+        box-shadow:
+          inset -1px -1px #fff,
+          inset 1px 1px #0a0a0a,
+          inset -2px -2px #dfdfdf,
+          inset 2px 2px grey;
+      }
+      .taskbar-app.is-closed {
+        display: none;
       }
       .tray-clock {
         border: 2px inset #ffffff;
@@ -402,17 +743,52 @@
         background: #c0c0c0;
       }
 
+      /* About Bardsen.gg Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1100;
+      }
+      .modal-window {
+        width: 100%;
+        max-width: 340px;
+      }
+      .about-modal-header {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .about-modal-icon {
+        font-size: 32px;
+        line-height: 1;
+      }
+      .about-modal-meta {
+        color: #555555;
+        margin-top: 2px;
+      }
+      .about-modal-copy {
+        margin: 8px 0 12px;
+        line-height: 1.5;
+      }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+
       @media (max-width: 960px) {
         body {
           padding: 8px 8px 45px;
           height: auto;
           min-height: 100vh;
+          min-height: 100dvh;
           overflow-x: hidden;
           overflow-y: auto;
-        }
-
-        #dialup-window {
-          height: auto !important;
         }
 
         .status-box-log {
@@ -432,13 +808,10 @@
 
         .col-left,
         .col-right {
+          flex: 0 0 auto;
           width: 100%;
           min-width: 0;
           height: auto;
-        }
-
-        .col-left .window-focused {
-          min-height: 60vh;
         }
 
         .col-right {
@@ -447,6 +820,11 @@
 
         .window {
           width: 100%;
+        }
+
+        .window-flex {
+          flex: 0 0 auto;
+          min-height: 0;
         }
 
         .title-bar {
@@ -461,12 +839,42 @@
           min-height: 14px;
         }
 
-        .col-right .window {
-          flex: 0 0 auto;
+        #explorer-window {
+          height: 55vh;
+          height: 55dvh;
+          min-height: 300px;
         }
 
-        .col-right #explorer-window {
-          height: 55vh;
+        #notepad-window {
+          height: 60vh;
+          height: 60dvh;
+          min-height: 320px;
+        }
+
+        #dialup-window,
+        .col-right[data-count="2"] #dialup-window {
+          flex: 0 0 auto;
+          height: auto;
+          max-height: none;
+          min-height: 265px;
+        }
+
+        .desktop.is-single #explorer-window,
+        .desktop.is-single #notepad-window {
+          height: calc(100vh - 53px);
+          height: calc(100dvh - 53px);
+        }
+
+        .desktop.is-single #dialup-window {
+          min-height: calc(100vh - 53px);
+          min-height: calc(100dvh - 53px);
+          height: auto;
+        }
+
+        .desktop-shortcuts {
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-content: flex-start;
         }
 
         .explorer-view {
@@ -574,20 +982,110 @@
   <body>
     <main class="desktop">
       <div class="col-left">
-        <div id="explorer-window" class="window window-flex h-100">
+        <div id="explorer-window" class="window window-flex">
           <div class="title-bar">
             <div class="title-bar-text">
               Exploring - C:\Network\Social_Media
             </div>
             <div class="title-bar-controls">
-              <button aria-label="Minimize"></button>
-              <button aria-label="Maximize"></button>
-              <button aria-label="Close"></button>
+              <button type="button" aria-label="Minimize"></button>
+              <button type="button" aria-label="Maximize"></button>
+              <button type="button" aria-label="Close"></button>
             </div>
           </div>
-          <div class="menu-bar">
-            <span>File</span><span>Edit</span><span>View</span><span>Go</span
-            ><span>Favorites</span><span>Help</span>
+          <div class="menu-bar" role="menubar" aria-label="Explorer menu">
+            <div class="menu-item-wrap">
+              <button
+                type="button"
+                class="menu-trigger"
+                role="menuitem"
+                aria-haspopup="menu"
+                aria-expanded="false"
+              >
+                <u>F</u>ile
+              </button>
+              <div class="menu-dropdown" role="menu" hidden>
+                <button
+                  type="button"
+                  class="menu-dropdown-item"
+                  role="menuitem"
+                  data-menu-action="reset-layout"
+                >
+                  Reset Layout
+                </button>
+                <button
+                  type="button"
+                  class="menu-dropdown-item"
+                  role="menuitem"
+                  data-menu-action="reload"
+                >
+                  Reload Desktop
+                </button>
+              </div>
+            </div>
+            <div class="menu-item-wrap">
+              <button
+                type="button"
+                class="menu-trigger"
+                role="menuitem"
+                aria-haspopup="menu"
+                aria-expanded="false"
+              >
+                <u>E</u>dit
+              </button>
+              <div class="menu-dropdown" role="menu" hidden>
+                <button
+                  type="button"
+                  class="menu-dropdown-item"
+                  role="menuitem"
+                  data-menu-action="focus-search"
+                >
+                  Focus Search
+                </button>
+              </div>
+            </div>
+            <div class="menu-item-wrap">
+              <button
+                type="button"
+                class="menu-trigger"
+                role="menuitem"
+                aria-haspopup="menu"
+                aria-expanded="false"
+              >
+                <u>V</u>iew
+              </button>
+              <div class="menu-dropdown" role="menu" hidden>
+                <button
+                  type="button"
+                  class="menu-dropdown-item"
+                  role="menuitem"
+                  data-menu-action="cycle-wallpaper"
+                >
+                  Cycle Wallpaper
+                </button>
+              </div>
+            </div>
+            <div class="menu-item-wrap">
+              <button
+                type="button"
+                class="menu-trigger"
+                role="menuitem"
+                aria-haspopup="menu"
+                aria-expanded="false"
+              >
+                <u>H</u>elp
+              </button>
+              <div class="menu-dropdown" role="menu" hidden>
+                <button
+                  type="button"
+                  class="menu-dropdown-item"
+                  role="menuitem"
+                  data-menu-action="open-about"
+                >
+                  About Bardsen.gg...
+                </button>
+              </div>
+            </div>
           </div>
           <div class="address-bar">
             <span style="font-size: 11px">Address:</span>
@@ -595,6 +1093,7 @@
               type="text"
               value="C:\Network\Social_Media"
               readonly
+              aria-label="Address"
               style="width: 100%; background: #fff"
             />
           </div>
@@ -608,7 +1107,7 @@
                 id="social-search"
                 type="text"
                 style="flex: 1"
-                placeholder="Find a platform..."
+                placeholder="Find a platform... (Esc to clear)"
               />
             </div>
             <div class="explorer-view">
@@ -671,11 +1170,11 @@
                     ><span>👑</span><b>Fortnite.exe</b></a
                   >
                   <a
-                    href="https://steamcommunity.com/id/BARDTINI"
+                    href="https://steamcommunity.com/id/BARDTINI/stats/2357570/achievements/"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="app-icon"
-                    ><span>🎮</span><b>Steam.exe</b></a
+                    ><span>🛡️</span><b>Overwatch.exe</b></a
                   >
                   <a
                     href="https://u.gg/lol/profile/na1/healerwhore-111"
@@ -683,6 +1182,13 @@
                     rel="noopener noreferrer"
                     class="app-icon"
                     ><span>🟦</span><b>League of Legends.exe</b></a
+                  >
+                  <a
+                    href="https://steamcommunity.com/id/BARDTINI"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="app-icon"
+                    ><span>🎮</span><b>Steam.exe</b></a
                   >
                   <a
                     href="https://www.roblox.com/users/4430616894"
@@ -695,7 +1201,7 @@
               </fieldset>
 
               <fieldset>
-                <legend>💻 Code, AI & Learning</legend>
+                <legend>💻 Projects & Code</legend>
                 <div class="app-grid">
                   <a
                     href="https://github.com/BARDTINI"
@@ -704,8 +1210,50 @@
                     class="app-icon"
                     ><span>💻</span><b>GitHub</b></a
                   >
+                  <a
+                    href="https://bardsen.org"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="app-icon"
+                    ><span>🖥️</span><b>Bardsen Hosting</b></a
+                  >
+                  <a
+                    href="https://bardsen.org/smp"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="app-icon"
+                    ><span>⛏️</span><b>Bardsen SMP</b></a
+                  >
+                  <a
+                    href="https://bardsen.org/status"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="app-icon"
+                    ><span>📡</span><b>Status</b></a
+                  >
+                  <a
+                    href="https://dan.bardsen.org"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="app-icon"
+                    ><span>📇</span><b>Business Card</b></a
+                  >
                 </div>
               </fieldset>
+
+              <div
+                id="explorer-empty"
+                class="explorer-empty"
+                role="status"
+                hidden
+              >
+                <div class="explorer-empty-icon" aria-hidden="true">🔍</div>
+                <div>
+                  0 objects match &ldquo;<span id="explorer-empty-query"></span
+                  >&rdquo;.
+                </div>
+                <div class="explorer-empty-hint">Press Esc to clear search.</div>
+              </div>
             </div>
             <div class="status-bar">
               <div id="object-count" class="status-cell" style="flex: 2">
@@ -719,22 +1267,105 @@
 
       <div class="col-right">
         <!-- Notepad Window -->
-        <div
-          id="notepad-window"
-          class="window window-flex"
-          style="flex: 1; height: 0"
-        >
+        <div id="notepad-window" class="window window-flex">
           <div class="title-bar">
             <div class="title-bar-text">Notepad - ReadMe.txt</div>
             <div class="title-bar-controls">
-              <button aria-label="Minimize"></button>
-              <button aria-label="Maximize"></button>
-              <button aria-label="Close"></button>
+              <button type="button" aria-label="Minimize"></button>
+              <button type="button" aria-label="Maximize"></button>
+              <button type="button" aria-label="Close"></button>
             </div>
           </div>
-          <div class="menu-bar" style="border-bottom: none; margin-bottom: 0">
-            <span>File</span><span>Edit</span><span>Search</span
-            ><span>Help</span>
+          <div
+            class="menu-bar"
+            role="menubar"
+            aria-label="Notepad menu"
+            style="border-bottom: none; margin-bottom: 0"
+          >
+            <div class="menu-item-wrap">
+              <button
+                type="button"
+                class="menu-trigger"
+                role="menuitem"
+                aria-haspopup="menu"
+                aria-expanded="false"
+              >
+                <u>F</u>ile
+              </button>
+              <div class="menu-dropdown" role="menu" hidden>
+                <button
+                  type="button"
+                  class="menu-dropdown-item"
+                  role="menuitem"
+                  data-menu-action="close-notepad"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+            <div class="menu-item-wrap">
+              <button
+                type="button"
+                class="menu-trigger"
+                role="menuitem"
+                aria-haspopup="menu"
+                aria-expanded="false"
+              >
+                <u>E</u>dit
+              </button>
+              <div class="menu-dropdown" role="menu" hidden>
+                <button
+                  type="button"
+                  class="menu-dropdown-item"
+                  role="menuitem"
+                  data-menu-action="copy-discord"
+                >
+                  Copy Discord @dunl
+                </button>
+              </div>
+            </div>
+            <div class="menu-item-wrap">
+              <button
+                type="button"
+                class="menu-trigger"
+                role="menuitem"
+                aria-haspopup="menu"
+                aria-expanded="false"
+              >
+                <u>S</u>earch
+              </button>
+              <div class="menu-dropdown" role="menu" hidden>
+                <button
+                  type="button"
+                  class="menu-dropdown-item"
+                  role="menuitem"
+                  data-menu-action="focus-search"
+                >
+                  Focus Explorer Search
+                </button>
+              </div>
+            </div>
+            <div class="menu-item-wrap">
+              <button
+                type="button"
+                class="menu-trigger"
+                role="menuitem"
+                aria-haspopup="menu"
+                aria-expanded="false"
+              >
+                <u>H</u>elp
+              </button>
+              <div class="menu-dropdown" role="menu" hidden>
+                <button
+                  type="button"
+                  class="menu-dropdown-item"
+                  role="menuitem"
+                  data-menu-action="open-about"
+                >
+                  About Bardsen.gg...
+                </button>
+              </div>
+            </div>
           </div>
           <div class="window-body-flex">
             <div class="explorer-view">
@@ -746,14 +1377,22 @@
                     alt="Dani"
                     class="profile-pic"
                   />
-                  <div class="donation-links" aria-label="Support Dani">
+                  <div class="donation-links" aria-label="Quick links">
                     <a
                       class="donation-link"
                       href="https://paypal.me/DBardsen"
                       target="_blank"
-                      rel="noopener"
+                      rel="noopener noreferrer"
                       >💳 PayPal</a
                     >
+                    <button
+                      type="button"
+                      id="copy-discord-btn"
+                      class="donation-link"
+                      data-copy="dunl"
+                    >
+                      💬 Copy @dunl
+                    </button>
                   </div>
                 </div>
                 <div class="about-text">
@@ -762,9 +1401,9 @@
                     I'm a <span id="dynamic-age"></span>-year-old software
                     architect, entrepreneur, and self-hosting homelab enthusiast
                     living between Norway and the US. I speak English,
-                    Norwegian, Swedish, some Danish I am also in the process of
-                    learning Spanish, I also run a software architecture
-                    business alongside my day job.
+                    Norwegian, Swedish, and some Danish, and I'm currently
+                    learning Spanish. Alongside my day job, I also run a
+                    software architecture business.
                   </p>
 
                   <p>
@@ -772,62 +1411,77 @@
                     My homelab runs on a Dell PowerEdge R730 server managed
                     through Unraid OS and iDRAC8/IPMI. Hardware specs include
                     dual Intel Xeon E5-2680 v3 CPUs, 128GB DDR4 RAM, an 8x 4TB
-                    HDD array totalling 32TB with a 2TB NVMe SSD cache, and two
+                    HDD array totaling 32TB with a 2TB NVMe SSD cache, and two
                     NVIDIA Tesla P40 24GB GPUs. I self-host local LLMs (Qwen3.8
-                    as for now) using llama.cpp, while experimenting with
-                    Hermes. My containerized Docker stack includes Plex,
-                    WireGuard VPN, Immich photo storage, RustDesk Server, and
-                    Nginx Proxy Manager for my personal domains & services
-                    amongst many others.
+                    for now) using llama.cpp while experimenting with Hermes,
+                    and I also run
+                    <a
+                      href="https://bardsen.org"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Bardsen Hosting</a
+                    >
+                    for game servers and web projects. My containerized Docker
+                    stack includes Plex, WireGuard VPN, Immich photo storage,
+                    RustDesk Server, and Nginx Proxy Manager for my personal
+                    domains and services, among many others.
                   </p>
 
                   <p>
                     <b>[ Workstation & Audio Gear ]</b><br />
-                    My most used rig is built around a 2021 Razer Blade 14 (AMD
-                    Ryzen / NVIDIA RTX 3070 Laptop GPU) paired with a 27"
-                    Samsung Odyssey OLED G6 (1440p @ 360Hz). Audio and input
-                    gear includes a MOTU M2 USB audio interface, a Shure SM7B
-                    dynamic microphone on a Blue Compass boom arm, FiiO FH3 IEMs
-                    (with the balanced silicone tips), a Keychron K2, a Razer
-                    DeathAdder V3 Pro mouse, and a Flydigi Vader 4 Pro
-                    controller. I am using an iPhone 18 Pro Max, AirPods 4 with
-                    ANC, and a Bose SoundLink Max speaker, I also have a home
-                    system with a 9070XT.
+                    My main setups are a 2021 Razer Blade 14 (AMD Ryzen 9 /
+                    NVIDIA RTX 3070 Laptop GPU) and a home desktop with an AMD
+                    Radeon RX 9070 XT paired with a 27" Samsung Odyssey OLED G6
+                    (1440p @ 360Hz). Audio and input gear includes a MOTU M2 USB
+                    audio interface, a Shure SM7B dynamic microphone on a Blue
+                    Compass boom arm, FiiO FH3 IEMs (with the balanced silicone
+                    tips), a Keychron K2 HE keyboard, a Razer Viper V3 Pro
+                    mouse, and a Flydigi Vader 4 Pro controller. On the go, I
+                    use an iPhone 18 Pro Max, AirPods 4 with ANC, and a Bose
+                    SoundLink Max speaker.
                   </p>
 
                   <p>
                     <b>[ Gaming & Esports ]</b><br />
-                    I play Fortnite on PC in Zero Build mode because sometimes I
-                    just want to sit down and shoot without building. I also
-                    used to play Apex Legends. I also play Pokémon GO; I
-                    participate in local raids and community Wayfarer
-                    nominations as I walk and discover interesting points of
-                    interest.
+                    I play Fortnite Zero Build on PC (sometimes I just want to
+                    sit down and shoot without building), along with Overwatch
+                    2, League of Legends, and Minecraft — including hosting and
+                    playing on
+                    <a
+                      href="https://bardsen.org/smp"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Bardsen SMP</a
+                    >. I also used to play Apex Legends. Away from my PC, I play
+                    Pokémon GO, joining local raids and submitting community
+                    Wayfarer nominations whenever I'm out walking and spot cool
+                    places.
                   </p>
 
                   <p>
                     <b>[ Pokémon TCG & Content Creation ]</b><br />
                     I actively collect, open, and sell Pokémon TCG booster
-                    packs, focusing on both Japanese and English packs. I create
+                    packs, focusing on both Japanese and English sets. I create
                     short-form TikTok content featuring pack openings, tech
-                    hardware breakdowns, andd vlogs.
+                    hardware breakdowns, and vlogs.
                   </p>
 
                   <p>
                     <b>[ Personal Interests, Fitness & Life ]</b><br />
-                    Away from screens, I enjoy thrifting, building LEGO, I love
-                    designing CAD and 3D printing, and exploring psychological
+                    Away from screens, I enjoy thrifting, building LEGO, CAD
+                    design and 3D printing, and exploring psychological
                     theories. I listen to history, crime, and poetry.
                   </p>
 
                   <p>
                     <b>[ Contact ]</b><br />
-                    Feel free to use the DialUp window to get in touch for
-                    fastest answer! You can also contact me on Discord @dunl or
+                    Feel free to use the Dialup window to get in touch for the
+                    fastest reply! You can also contact me on Discord @dunl or
+                    email
                     <a
                       href="mailto:daniel@bardsen.gg?subject=Bardsen.gg%20-%20Contact"
                       >daniel@bardsen.gg</a
-                    >
+                    >.
                   </p>
                 </div>
               </div>
@@ -836,33 +1490,19 @@
         </div>
 
         <!-- Dialup Window -->
-        <div
-          id="dialup-window"
-          class="window window-flex dialup-window"
-          style="flex: 0 0 auto; height: 265px"
-        >
+        <div id="dialup-window" class="window window-flex dialup-window">
           <div class="title-bar">
             <div class="title-bar-text">
               Dialup Me v2.1 - Direct Transmission
             </div>
             <div class="title-bar-controls">
-              <button aria-label="Minimize"></button>
-              <button aria-label="Maximize"></button>
-              <button aria-label="Close"></button>
+              <button type="button" aria-label="Minimize"></button>
+              <button type="button" aria-label="Maximize"></button>
+              <button type="button" aria-label="Close"></button>
             </div>
           </div>
           <div class="window-body-flex">
-            <div
-              style="
-                background: #ffffff;
-                border: 2px inset #ffffff;
-                padding: 6px;
-                display: flex;
-                flex-direction: column;
-                flex: 1;
-                overflow: hidden;
-              "
-            >
+            <div class="dialup-panel">
               <form
                 id="dialup-form"
                 action="https://formspree.io/f/xgawqypq"
@@ -871,9 +1511,18 @@
                   display: flex;
                   flex-direction: column;
                   flex: 1;
+                  min-height: 0;
                   margin: 0;
                 "
               >
+                <input
+                  type="text"
+                  name="_gotcha"
+                  tabindex="-1"
+                  autocomplete="off"
+                  aria-hidden="true"
+                  class="hp-field"
+                />
                 <div
                   style="
                     display: flex;
@@ -911,6 +1560,7 @@
                   class="field-row-stacked"
                   style="
                     flex: 1;
+                    min-height: 0;
                     display: flex;
                     flex-direction: column;
                     margin-bottom: 2px;
@@ -948,16 +1598,200 @@
           </div>
         </div>
       </div>
+
+      <div
+        id="desktop-shortcuts"
+        class="desktop-shortcuts"
+        role="region"
+        aria-label="Desktop Shortcuts"
+        hidden
+      >
+        <button
+          type="button"
+          class="desktop-shortcut"
+          data-open-window="explorer-window"
+        >
+          <span class="desktop-shortcut-icon" aria-hidden="true">📁</span>
+          <span class="desktop-shortcut-label">Explorer</span>
+        </button>
+        <button
+          type="button"
+          class="desktop-shortcut"
+          data-open-window="notepad-window"
+        >
+          <span class="desktop-shortcut-icon" aria-hidden="true">📝</span>
+          <span class="desktop-shortcut-label">ReadMe.txt</span>
+        </button>
+        <button
+          type="button"
+          class="desktop-shortcut"
+          data-open-window="dialup-window"
+        >
+          <span class="desktop-shortcut-icon" aria-hidden="true">☎️</span>
+          <span class="desktop-shortcut-label">Dialup Me</span>
+        </button>
+      </div>
     </main>
+
+    <!-- Windows 98 Start Menu -->
+    <div
+      id="start-menu"
+      class="start-menu window"
+      role="menu"
+      aria-label="Start Menu"
+      hidden
+    >
+      <div class="start-sidebar" aria-hidden="true">
+        <div class="start-sidebar-text">Bardsen <span>98</span></div>
+      </div>
+      <div class="start-menu-items">
+        <button
+          type="button"
+          class="start-menu-item"
+          role="menuitem"
+          data-open-window="explorer-window"
+        >
+          📁 Explorer
+        </button>
+        <button
+          type="button"
+          class="start-menu-item"
+          role="menuitem"
+          data-open-window="notepad-window"
+        >
+          📝 ReadMe.txt
+        </button>
+        <button
+          type="button"
+          class="start-menu-item"
+          role="menuitem"
+          data-open-window="dialup-window"
+        >
+          ☎️ Dialup Me
+        </button>
+        <div class="menu-divider" role="separator"></div>
+        <a
+          class="start-menu-item"
+          role="menuitem"
+          href="https://bardsen.org"
+          target="_blank"
+          rel="noopener noreferrer"
+          >🖥️ Bardsen Hosting</a
+        >
+        <a
+          class="start-menu-item"
+          role="menuitem"
+          href="https://bardsen.org/smp"
+          target="_blank"
+          rel="noopener noreferrer"
+          >⛏️ Bardsen SMP</a
+        >
+        <a
+          class="start-menu-item"
+          role="menuitem"
+          href="https://bardsen.org/status"
+          target="_blank"
+          rel="noopener noreferrer"
+          >📡 Service Status</a
+        >
+        <div class="menu-divider" role="separator"></div>
+        <button
+          type="button"
+          class="start-menu-item"
+          role="menuitem"
+          data-start-copy="dunl"
+          data-default-label="💬 Copy Discord @dunl"
+        >
+          💬 Copy Discord @dunl
+        </button>
+        <button
+          type="button"
+          class="start-menu-item"
+          role="menuitem"
+          data-start-copy="daniel@bardsen.gg"
+          data-default-label="📧 Copy Email"
+        >
+          📧 Copy Email
+        </button>
+        <button
+          type="button"
+          id="wallpaper-toggle"
+          class="start-menu-item"
+          role="menuitem"
+          aria-expanded="false"
+          aria-controls="wallpaper-submenu"
+        >
+          <span class="wp-swatch" id="wallpaper-current-swatch"></span>
+          <span style="flex: 1">Desktop Wallpaper</span>
+          <span id="wallpaper-arrow" aria-hidden="true">▸</span>
+        </button>
+        <div id="wallpaper-submenu" class="wallpaper-submenu" hidden>
+          <button
+            type="button"
+            class="start-menu-item wp-option"
+            role="menuitem"
+            data-wallpaper="teal"
+          >
+            <span class="wp-swatch" style="background: #008080"></span>Classic
+            Teal<span class="wp-check"></span>
+          </button>
+          <button
+            type="button"
+            class="start-menu-item wp-option"
+            role="menuitem"
+            data-wallpaper="midnight"
+          >
+            <span class="wp-swatch" style="background: #1b2838"></span
+            >Midnight<span class="wp-check"></span>
+          </button>
+          <button
+            type="button"
+            class="start-menu-item wp-option"
+            role="menuitem"
+            data-wallpaper="slate"
+          >
+            <span class="wp-swatch" style="background: #3a6ea5"></span>Slate<span
+              class="wp-check"
+            ></span>
+          </button>
+          <button
+            type="button"
+            class="start-menu-item wp-option"
+            role="menuitem"
+            data-wallpaper="black"
+          >
+            <span class="wp-swatch" style="background: #121212"></span>Classic
+            Black<span class="wp-check"></span>
+          </button>
+        </div>
+        <div class="menu-divider" role="separator"></div>
+        <button
+          type="button"
+          class="start-menu-item"
+          role="menuitem"
+          data-start-action="reload"
+        >
+          🔄 Restart Desktop
+        </button>
+      </div>
+    </div>
 
     <div class="taskbar">
       <div class="taskbar-left">
-        <button class="start-btn" onclick="location.reload()">
+        <button
+          id="start-btn"
+          class="start-btn"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="start-menu"
+        >
           <svg
             width="16"
             height="16"
             viewBox="0 0 16 16"
             style="margin-right: 4px; flex-shrink: 0"
+            aria-hidden="true"
           >
             <path d="M1 2.2L7 1.3V7.2H1V2.2Z" fill="#ff4d4d" />
             <path d="M7.8 1.2L15 0.1V7.2H7.8V1.2Z" fill="#5cd65c" />
@@ -967,24 +1801,123 @@
           Start
         </button>
         <button
-          class="taskbar-app active"
+          class="taskbar-app"
           data-window="explorer-window"
           type="button"
+          aria-pressed="false"
         >
           Explorer
         </button>
-        <button class="taskbar-app" data-window="dialup-window" type="button">
+        <button
+          class="taskbar-app"
+          data-window="dialup-window"
+          type="button"
+          aria-pressed="false"
+        >
           Dialup
         </button>
-        <button class="taskbar-app" data-window="notepad-window" type="button">
+        <button
+          class="taskbar-app active"
+          data-window="notepad-window"
+          type="button"
+          aria-pressed="true"
+        >
           Notepad
         </button>
       </div>
       <div class="tray-clock" id="clock">12:00 AM</div>
     </div>
 
+    <!-- About Bardsen.gg Modal -->
+    <div
+      id="about-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="about-modal-title"
+      hidden
+    >
+      <div class="window modal-window">
+        <div class="title-bar">
+          <div id="about-modal-title" class="title-bar-text">
+            About Bardsen.gg
+          </div>
+          <div class="title-bar-controls">
+            <button
+              type="button"
+              aria-label="Close"
+              data-close-about
+            ></button>
+          </div>
+        </div>
+        <div class="window-body modal-body">
+          <div class="about-modal-header">
+            <span class="about-modal-icon" aria-hidden="true">💾</span>
+            <div>
+              <strong>Bardsen 98 — Personal Desktop</strong>
+              <div>Dani Baardsen // bardsen.gg</div>
+              <div class="about-modal-meta">Vanilla HTML/CSS/JS &amp; 98.css</div>
+            </div>
+          </div>
+          <div class="menu-divider"></div>
+          <p class="about-modal-copy">
+            Windows 98-inspired personal hub for social links, gaming, homelab
+            projects, and direct contact.
+          </p>
+          <div class="modal-actions">
+            <button
+              type="button"
+              id="about-ok-btn"
+              class="default"
+              data-close-about
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script>
-      document.addEventListener("DOMContentLoaded", () => {
+      (() => {
+        const WALLPAPERS = [
+          { id: "teal", color: "#008080" },
+          { id: "midnight", color: "#1b2838" },
+          { id: "slate", color: "#3a6ea5" },
+          { id: "black", color: "#121212" },
+        ];
+        const WP_KEY = "bardsen_wallpaper";
+        const DEFAULT_ORDER = [
+          "notepad-window",
+          "dialup-window",
+          "explorer-window",
+        ];
+
+        const desktopEl = document.querySelector(".desktop");
+        const leftColumn = document.querySelector(".col-left");
+        const rightColumn = document.querySelector(".col-right");
+        const shortcutsEl = document.getElementById("desktop-shortcuts");
+        const taskbarApps = Array.from(
+          document.querySelectorAll(".taskbar-app"),
+        );
+        const desktopWindows = Array.from(
+          document.querySelectorAll(".desktop .window"),
+        );
+        const startBtn = document.getElementById("start-btn");
+        const startMenu = document.getElementById("start-menu");
+        const wpToggle = document.getElementById("wallpaper-toggle");
+        const wpSubmenu = document.getElementById("wallpaper-submenu");
+        const wpSwatch = document.getElementById("wallpaper-current-swatch");
+        const wpArrow = document.getElementById("wallpaper-arrow");
+        const wpOptions = Array.from(document.querySelectorAll(".wp-option"));
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        const aboutModal = document.getElementById("about-modal");
+        const aboutOkBtn = document.getElementById("about-ok-btn");
+        const searchInput = document.getElementById("social-search");
+        const countEl = document.getElementById("object-count");
+        const emptyEl = document.getElementById("explorer-empty");
+        const emptyQueryEl = document.getElementById("explorer-empty-query");
+
         // 1. Dynamic Age
         const bday = new Date("2001-10-15");
         const now = new Date();
@@ -997,34 +1930,555 @@
 
         // 2. Profile Picture (Optimized Sequential)
         const pfpElement = document.getElementById("profile-pic");
-
-        // Just update this number whenever you add or remove an image!
         const totalImages = 2;
-
         const randomNum = Math.floor(Math.random() * totalImages) + 1;
         pfpElement.src = `pfp/${randomNum}.webp`;
 
-        // 3. Object Count
-        const icons = document.querySelectorAll(".app-icon");
-        const countEl = document.getElementById("object-count");
-        countEl.innerText = `${icons.length} Object(s)`;
+        // 3. Clipboard Helper
+        async function copyText(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch (_) {
+              // Fall through to execCommand fallback
+            }
+          }
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch (_) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          return ok;
+        }
 
-        // 4. Social Search Filter
-        const searchInput = document.getElementById("social-search");
-        searchInput.addEventListener("input", (e) => {
-          const filter = e.target.value.toLowerCase();
+        const copyDiscordBtn = document.getElementById("copy-discord-btn");
+        let copyBtnTimer = null;
+        function triggerDiscordCopy() {
+          copyText(copyDiscordBtn.dataset.copy || "dunl").then(() => {
+            copyDiscordBtn.textContent = "✓ Copied!";
+            clearTimeout(copyBtnTimer);
+            copyBtnTimer = setTimeout(() => {
+              copyDiscordBtn.textContent = "💬 Copy @dunl";
+            }, 1800);
+          });
+        }
+        copyDiscordBtn.addEventListener("click", triggerDiscordCopy);
+
+        // 4. Wallpaper Theme Manager
+        let currentWallpaper = "teal";
+        function applyWallpaper(id, persist = true) {
+          const found =
+            WALLPAPERS.find((w) => w.id === id) || WALLPAPERS[0];
+          currentWallpaper = found.id;
+          document.body.style.backgroundColor = found.color;
+          if (themeMeta) themeMeta.setAttribute("content", found.color);
+          if (wpSwatch) wpSwatch.style.backgroundColor = found.color;
+          wpOptions.forEach((btn) => {
+            const check = btn.querySelector(".wp-check");
+            if (check) {
+              check.textContent =
+                btn.dataset.wallpaper === found.id ? "✓" : "";
+            }
+          });
+          if (persist) {
+            try {
+              localStorage.setItem(WP_KEY, found.id);
+            } catch (_) {}
+          }
+        }
+        function cycleWallpaper() {
+          const idx = WALLPAPERS.findIndex((w) => w.id === currentWallpaper);
+          const next = WALLPAPERS[(idx + 1) % WALLPAPERS.length];
+          applyWallpaper(next.id, true);
+        }
+        try {
+          applyWallpaper(localStorage.getItem(WP_KEY) || "teal", false);
+        } catch (_) {
+          applyWallpaper("teal", false);
+        }
+
+        // 5. Window Manager State Machine
+        const winState = {
+          status: {
+            "explorer-window": "open",
+            "notepad-window": "open",
+            "dialup-window": "open",
+          },
+          order: [...DEFAULT_ORDER],
+          activeId: "notepad-window",
+          maximizedId: null,
+        };
+        const savedScroll = {};
+
+        function captureVisibleScrolls() {
+          desktopWindows.forEach((win) => {
+            if (!win.classList.contains("is-hidden")) {
+              const view = win.querySelector(".explorer-view");
+              if (view) savedScroll[win.id] = view.scrollTop;
+            }
+          });
+        }
+
+        function restoreVisibleScrolls() {
+          desktopWindows.forEach((win) => {
+            if (!win.classList.contains("is-hidden") && win.id in savedScroll) {
+              const view = win.querySelector(".explorer-view");
+              if (view) view.scrollTop = savedScroll[win.id];
+            }
+          });
+        }
+
+        function updateActiveChromeOnly() {
+          desktopWindows.forEach((win) => {
+            const bar = win.querySelector(".title-bar");
+            if (bar) {
+              bar.classList.toggle("inactive", win.id !== winState.activeId);
+            }
+          });
+          taskbarApps.forEach((app) => {
+            const id = app.dataset.window;
+            const isActive =
+              id === winState.activeId && winState.status[id] === "open";
+            app.classList.toggle("active", isActive);
+            app.setAttribute("aria-pressed", String(isActive));
+          });
+        }
+
+        function renderDesktop() {
+          captureVisibleScrolls();
+          const openIds = winState.order.filter(
+            (id) => winState.status[id] === "open",
+          );
+          if (
+            winState.maximizedId &&
+            winState.status[winState.maximizedId] !== "open"
+          ) {
+            winState.maximizedId = null;
+          }
+          const visibleIds = winState.maximizedId
+            ? [winState.maximizedId]
+            : openIds;
+          if (!visibleIds.includes(winState.activeId)) {
+            winState.activeId = visibleIds[0] || null;
+          }
+
+          desktopWindows.forEach((win) => {
+            const isVisible = visibleIds.includes(win.id);
+            win.classList.toggle("is-hidden", !isVisible);
+            const maxBtn = win.querySelector(
+              '.title-bar-controls button[aria-label="Maximize"], .title-bar-controls button[aria-label="Restore"]',
+            );
+            if (maxBtn) {
+              maxBtn.setAttribute(
+                "aria-label",
+                winState.maximizedId === win.id ? "Restore" : "Maximize",
+              );
+            }
+          });
+
+          if (visibleIds[0]) {
+            const leftEl = document.getElementById(visibleIds[0]);
+            if (
+              leftEl.parentElement !== leftColumn ||
+              leftColumn.firstElementChild !== leftEl
+            ) {
+              leftColumn.appendChild(leftEl);
+            }
+          }
+          visibleIds.slice(1).forEach((id, idx) => {
+            const el = document.getElementById(id);
+            if (
+              el.parentElement !== rightColumn ||
+              rightColumn.children[idx] !== el
+            ) {
+              rightColumn.appendChild(el);
+            }
+          });
+
+          leftColumn.classList.toggle("is-empty", visibleIds.length === 0);
+          rightColumn.classList.toggle("is-empty", visibleIds.length <= 1);
+          desktopEl.classList.toggle("is-single", visibleIds.length === 1);
+          rightColumn.dataset.count = String(
+            Math.max(0, visibleIds.length - 1),
+          );
+          shortcutsEl.hidden = openIds.length > 0;
+
+          taskbarApps.forEach((app) => {
+            const id = app.dataset.window;
+            app.classList.toggle(
+              "is-minimized",
+              winState.status[id] === "minimized",
+            );
+            app.classList.toggle("is-closed", winState.status[id] === "closed");
+          });
+          updateActiveChromeOnly();
+          restoreVisibleScrolls();
+        }
+
+        function openWindow(id, { promote = true } = {}) {
+          if (!(id in winState.status)) return;
+          winState.status[id] = "open";
+          if (winState.maximizedId && winState.maximizedId !== id) {
+            winState.maximizedId = null;
+          }
+          if (promote) {
+            winState.order = [
+              id,
+              ...winState.order.filter((item) => item !== id),
+            ];
+          }
+          winState.activeId = id;
+          renderDesktop();
+        }
+
+        function minimizeWindow(id) {
+          if (!(id in winState.status)) return;
+          captureVisibleScrolls();
+          winState.status[id] = "minimized";
+          if (winState.maximizedId === id) winState.maximizedId = null;
+          renderDesktop();
+        }
+
+        function closeWindow(id) {
+          if (!(id in winState.status)) return;
+          captureVisibleScrolls();
+          winState.status[id] = "closed";
+          if (winState.maximizedId === id) winState.maximizedId = null;
+          renderDesktop();
+        }
+
+        function toggleMaximize(id) {
+          if (!(id in winState.status)) return;
+          winState.status[id] = "open";
+          winState.maximizedId = winState.maximizedId === id ? null : id;
+          winState.order = [
+            id,
+            ...winState.order.filter((item) => item !== id),
+          ];
+          winState.activeId = id;
+          renderDesktop();
+        }
+
+        function resetLayout() {
+          winState.status["explorer-window"] = "open";
+          winState.status["notepad-window"] = "open";
+          winState.status["dialup-window"] = "open";
+          winState.order = [...DEFAULT_ORDER];
+          winState.activeId = "notepad-window";
+          winState.maximizedId = null;
+          renderDesktop();
+        }
+
+        // Bind desktop window controls strictly inside .desktop
+        desktopWindows.forEach((win) => {
+          const id = win.id;
+          win.addEventListener("mousedown", (e) => {
+            if (e.target.closest(".title-bar-controls")) return;
+            if (winState.activeId !== id) {
+              winState.activeId = id;
+              updateActiveChromeOnly();
+            }
+          });
+          const titleBar = win.querySelector(".title-bar");
+          titleBar.addEventListener("dblclick", (e) => {
+            if (e.target.closest(".title-bar-controls")) return;
+            toggleMaximize(id);
+          });
+          const minBtn = win.querySelector(
+            '.title-bar-controls button[aria-label="Minimize"]',
+          );
+          const maxBtn = win.querySelector(
+            '.title-bar-controls button[aria-label="Maximize"]',
+          );
+          const closeBtn = win.querySelector(
+            '.title-bar-controls button[aria-label="Close"]',
+          );
+          if (minBtn) minBtn.addEventListener("click", () => minimizeWindow(id));
+          if (maxBtn) maxBtn.addEventListener("click", () => toggleMaximize(id));
+          if (closeBtn) closeBtn.addEventListener("click", () => closeWindow(id));
+        });
+
+        taskbarApps.forEach((app) => {
+          app.addEventListener("click", () => {
+            closeAllMenus();
+            const id = app.dataset.window;
+            const openIds = winState.order.filter(
+              (w) => winState.status[w] === "open",
+            );
+            if (winState.status[id] !== "open") {
+              openWindow(id);
+            } else if (
+              winState.maximizedId === id ||
+              (winState.activeId === id && openIds[0] === id)
+            ) {
+              minimizeWindow(id);
+            } else {
+              openWindow(id);
+            }
+          });
+        });
+
+        document.querySelectorAll("[data-open-window]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            closeAllMenus();
+            openWindow(btn.dataset.openWindow);
+          });
+        });
+
+        // 6. Start Menu & Menu Bars Controller
+        let startCopyTimer = null;
+        let openMenuWrap = null;
+
+        function closeMenuBar() {
+          if (!openMenuWrap) return;
+          const trig = openMenuWrap.querySelector(".menu-trigger");
+          const drop = openMenuWrap.querySelector(".menu-dropdown");
+          if (trig) trig.setAttribute("aria-expanded", "false");
+          if (drop) drop.hidden = true;
+          openMenuWrap = null;
+        }
+
+        function openMenuBar(wrap) {
+          closeStartMenu();
+          if (openMenuWrap && openMenuWrap !== wrap) closeMenuBar();
+          const trig = wrap.querySelector(".menu-trigger");
+          const drop = wrap.querySelector(".menu-dropdown");
+          if (!trig || !drop) return;
+          trig.setAttribute("aria-expanded", "true");
+          drop.hidden = false;
+          openMenuWrap = wrap;
+        }
+
+        function resetStartCopyLabels() {
+          clearTimeout(startCopyTimer);
+          startMenu.querySelectorAll("[data-start-copy]").forEach((b) => {
+            if (b.dataset.defaultLabel) {
+              b.textContent = b.dataset.defaultLabel;
+            }
+          });
+        }
+
+        function closeStartMenu() {
+          if (startMenu.hidden) return;
+          resetStartCopyLabels();
+          startMenu.hidden = true;
+          startBtn.classList.remove("open");
+          startBtn.setAttribute("aria-expanded", "false");
+          wpSubmenu.hidden = true;
+          wpToggle.setAttribute("aria-expanded", "false");
+          wpArrow.textContent = "▸";
+        }
+
+        function openStartMenu() {
+          closeMenuBar();
+          startMenu.hidden = false;
+          startBtn.classList.add("open");
+          startBtn.setAttribute("aria-expanded", "true");
+          const firstItem = startMenu.querySelector('[role="menuitem"]');
+          if (firstItem) firstItem.focus();
+        }
+
+        function closeAllMenus() {
+          closeStartMenu();
+          closeMenuBar();
+        }
+
+        startBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (startMenu.hidden) openStartMenu();
+          else closeStartMenu();
+        });
+
+        wpToggle.addEventListener("click", () => {
+          const nextOpen = wpSubmenu.hidden;
+          wpSubmenu.hidden = !nextOpen;
+          wpToggle.setAttribute("aria-expanded", String(nextOpen));
+          wpArrow.textContent = nextOpen ? "▾" : "▸";
+        });
+
+        wpOptions.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            applyWallpaper(btn.dataset.wallpaper, true);
+          });
+        });
+
+        startMenu.querySelectorAll("[data-start-copy]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            copyText(btn.dataset.startCopy).then(() => {
+              btn.textContent = "✓ Copied!";
+              clearTimeout(startCopyTimer);
+              startCopyTimer = setTimeout(() => {
+                closeStartMenu();
+              }, 650);
+            });
+          });
+        });
+
+        startMenu
+          .querySelectorAll('[data-start-action="reload"]')
+          .forEach((btn) => {
+            btn.addEventListener("click", () => location.reload());
+          });
+
+        startMenu.querySelectorAll("a.start-menu-item").forEach((link) => {
+          link.addEventListener("click", () => closeStartMenu());
+        });
+
+        startMenu.addEventListener("keydown", (e) => {
+          if (
+            !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)
+          ) {
+            return;
+          }
+          const items = Array.from(
+            startMenu.querySelectorAll('[role="menuitem"]'),
+          ).filter((el) => !el.closest("[hidden]"));
+          if (!items.length) return;
+          e.preventDefault();
+          const cur = items.indexOf(document.activeElement);
+          let next = 0;
+          if (e.key === "ArrowDown") next = (cur + 1) % items.length;
+          else if (e.key === "ArrowUp")
+            next = (cur - 1 + items.length) % items.length;
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = items.length - 1;
+          items[next].focus();
+        });
+
+        // Menu Bar Triggers
+        document.querySelectorAll(".menu-item-wrap").forEach((wrap) => {
+          const trig = wrap.querySelector(".menu-trigger");
+          trig.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (openMenuWrap === wrap) closeMenuBar();
+            else openMenuBar(wrap);
+          });
+          trig.addEventListener("mouseenter", () => {
+            if (
+              openMenuWrap &&
+              openMenuWrap !== wrap &&
+              openMenuWrap.parentElement === wrap.parentElement
+            ) {
+              openMenuBar(wrap);
+            }
+          });
+        });
+
+        function focusExplorerSearch() {
+          openWindow("explorer-window");
+          searchInput.focus();
+          searchInput.select();
+          searchInput.scrollIntoView({ block: "nearest" });
+        }
+
+        document.querySelectorAll("[data-menu-action]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const action = btn.dataset.menuAction;
+            closeMenuBar();
+            if (action === "reset-layout") resetLayout();
+            else if (action === "reload") location.reload();
+            else if (action === "focus-search") focusExplorerSearch();
+            else if (action === "cycle-wallpaper") cycleWallpaper();
+            else if (action === "open-about") openAboutModal();
+            else if (action === "close-notepad") closeWindow("notepad-window");
+            else if (action === "copy-discord") triggerDiscordCopy();
+          });
+        });
+
+        // 7. About Modal Controller
+        let lastFocusedEl = null;
+        function openAboutModal() {
+          closeAllMenus();
+          lastFocusedEl = document.activeElement;
+          aboutModal.hidden = false;
+          aboutOkBtn.focus();
+        }
+        function closeAboutModal() {
+          if (aboutModal.hidden) return;
+          aboutModal.hidden = true;
+          if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+            lastFocusedEl.focus();
+          }
+        }
+        document.querySelectorAll("[data-close-about]").forEach((btn) => {
+          btn.addEventListener("click", closeAboutModal);
+        });
+        aboutModal.addEventListener("click", (e) => {
+          if (e.target === aboutModal) closeAboutModal();
+        });
+        aboutModal.addEventListener("keydown", (e) => {
+          if (e.key !== "Tab") return;
+          const focusables = Array.from(
+            aboutModal.querySelectorAll("button:not(:disabled)"),
+          );
+          if (!focusables.length) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        });
+
+        // 8. Global Esc & Outside-Click Precedence
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Escape") return;
+          if (!aboutModal.hidden) {
+            e.preventDefault();
+            closeAboutModal();
+          } else if (!startMenu.hidden) {
+            e.preventDefault();
+            closeStartMenu();
+            startBtn.focus();
+          } else if (openMenuWrap) {
+            e.preventDefault();
+            const trig = openMenuWrap.querySelector(".menu-trigger");
+            closeMenuBar();
+            if (trig) trig.focus();
+          }
+        });
+
+        document.addEventListener("click", (e) => {
+          if (
+            !startMenu.hidden &&
+            !startMenu.contains(e.target) &&
+            !startBtn.contains(e.target)
+          ) {
+            closeStartMenu();
+          }
+          if (openMenuWrap && !openMenuWrap.contains(e.target)) {
+            closeMenuBar();
+          }
+        });
+
+        // 9. Explorer Search Filter + Empty State + Esc Clear
+        function runSearchFilter() {
+          const raw = searchInput.value;
+          const filter = raw.trim().toLowerCase();
           const fieldsets = document.querySelectorAll(
-            ".explorer-view fieldset",
+            "#explorer-window .explorer-view fieldset",
           );
           let visibleCount = 0;
 
           fieldsets.forEach((fieldset) => {
             let hasVisible = false;
             const apps = fieldset.querySelectorAll(".app-icon");
-
             apps.forEach((app) => {
               const text = app.textContent.toLowerCase();
-              if (text.includes(filter)) {
+              if (!filter || text.includes(filter)) {
                 app.style.display = "";
                 hasVisible = true;
                 visibleCount++;
@@ -1032,148 +2486,136 @@
                 app.style.display = "none";
               }
             });
-
             fieldset.style.display = hasVisible ? "" : "none";
           });
 
           countEl.innerText = `${visibleCount} Object(s)`;
+          const isEmpty = visibleCount === 0 && filter.length > 0;
+          emptyEl.hidden = !isEmpty;
+          if (isEmpty) emptyQueryEl.textContent = raw.trim();
+        }
+
+        searchInput.addEventListener("input", runSearchFilter);
+        searchInput.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && searchInput.value !== "") {
+            e.preventDefault();
+            e.stopPropagation();
+            searchInput.value = "";
+            runSearchFilter();
+          }
         });
-      });
+        runSearchFilter();
 
-      // Taskbar window switcher
-      const leftColumn = document.querySelector(".col-left");
-      const rightColumn = document.querySelector(".col-right");
-      const taskbarApps = document.querySelectorAll(".taskbar-app");
-      let windowOrder = ["dialup-window", "explorer-window", "notepad-window"];
-
-      function focusWindow(windowId) {
-        windowOrder = [
-          windowId,
-          ...windowOrder.filter((id) => id !== windowId),
-        ];
-        const selectedWindow = document.getElementById(windowOrder[0]);
-        leftColumn.appendChild(selectedWindow);
-        windowOrder
-          .slice(1)
-          .forEach((id) =>
-            rightColumn.appendChild(document.getElementById(id)),
-          );
-        taskbarApps.forEach((app) =>
-          app.classList.toggle("active", app.dataset.window === windowId),
-        );
-        document.querySelectorAll(".desktop .window").forEach((appWindow) => {
-          appWindow.classList.toggle(
-            "window-focused",
-            appWindow === selectedWindow,
-          );
-        });
-      }
-
-      taskbarApps.forEach((app) => {
-        app.addEventListener("click", () => focusWindow(app.dataset.window));
-      });
-
-      document
-        .querySelectorAll('.title-bar-controls button[aria-label="Maximize"]')
-        .forEach((button) => {
-          button.addEventListener("click", () =>
-            focusWindow(button.closest(".window").id),
-          );
-        });
-
-      focusWindow("notepad-window");
-
-      // Clock
-      function updateClock() {
-        const now = new Date();
-        document.getElementById("clock").innerText = now.toLocaleTimeString(
-          [],
-          { hour: "2-digit", minute: "2-digit" },
-        );
-      }
-      setInterval(updateClock, 1000);
-      updateClock();
-
-      // Dialup Form Logic
-      const form = document.getElementById("dialup-form");
-      const status = document.getElementById("status");
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        status.innerText = "STATUS: DIALING 1-800-CONNECT...";
-        const data = new FormData(form);
-        try {
-          status.innerText = "STATUS: HANDSHAKE ESTABLISHED (56.0 Kbps)...";
-          const response = await fetch(form.action, {
-            method: form.method,
-            body: data,
-            headers: { Accept: "application/json" },
+        // 10. Clock
+        const clockEl = document.getElementById("clock");
+        function updateClock() {
+          const d = new Date();
+          clockEl.innerText = d.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
           });
-          if (response.ok) {
-            status.innerText = "STATUS: PACKET DELIVERED! (200 OK)";
-            form.reset();
-          } else {
-            status.innerText = "STATUS: ERROR - TRANSMISSION REJECTED";
-          }
-        } catch (err) {
-          status.innerText = "STATUS: ERROR - CONNECTION DROPPED";
         }
-      });
+        setInterval(updateClock, 1000);
+        updateClock();
 
-      // Enter submits; Shift+Enter stays single-line.
-      document.getElementById("msg").addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
+        // 11. Dialup Form Logic + Double-Submit Lock
+        const form = document.getElementById("dialup-form");
+        const statusLog = document.getElementById("status");
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const defaultSubmitText = submitBtn.textContent.trim();
+        let isDialing = false;
+
+        form.addEventListener("submit", async (e) => {
           e.preventDefault();
-          if (!e.shiftKey) {
-            form.requestSubmit();
+          if (isDialing) return;
+          isDialing = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = "⏳ DIALING...";
+          statusLog.innerText = "STATUS: DIALING 1-800-CONNECT...";
+          const data = new FormData(form);
+          try {
+            statusLog.innerText =
+              "STATUS: HANDSHAKE ESTABLISHED (56.0 Kbps)...";
+            const response = await fetch(form.action, {
+              method: form.method,
+              body: data,
+              headers: { Accept: "application/json" },
+            });
+            if (response.ok) {
+              statusLog.innerText = "STATUS: PACKET DELIVERED! (200 OK)";
+              form.reset();
+            } else {
+              statusLog.innerText = "STATUS: ERROR - TRANSMISSION REJECTED";
+            }
+          } catch (_) {
+            statusLog.innerText = "STATUS: ERROR - CONNECTION DROPPED";
+          } finally {
+            isDialing = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = defaultSubmitText;
           }
-        }
-      });
-      // Click-and-drag to scroll for desktop
-      function enableDragScroll(container) {
-        let isDown = false;
-        let startY, scrollTop;
-
-        container.style.cursor = "grab";
-
-        container.addEventListener("mousedown", (e) => {
-          // Ignore drag when clicking interactive elements or text inputs
-          if (
-            ["A", "INPUT", "TEXTAREA", "BUTTON", "LABEL"].includes(
-              e.target.tagName,
-            ) ||
-            e.target.closest("a")
-          ) {
-            return;
-          }
-
-          isDown = true;
-          container.style.cursor = "grabbing";
-          container.style.userSelect = "none";
-          startY = e.pageY - container.offsetTop;
-          scrollTop = container.scrollTop;
         });
 
-        const stopDragging = () => {
-          if (!isDown) return;
-          isDown = false;
+        // Enter submits; Shift+Enter stays single-line.
+        document
+          .getElementById("msg")
+          .addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (!e.shiftKey && !isDialing) {
+                form.requestSubmit();
+              }
+            }
+          });
+
+        // 12. Click-and-drag to scroll for desktop
+        function enableDragScroll(container) {
+          let isDown = false;
+          let startY, scrollTop;
+
           container.style.cursor = "grab";
-          container.style.removeProperty("user-select");
-        };
 
-        container.addEventListener("mouseleave", stopDragging);
-        container.addEventListener("mouseup", stopDragging);
+          container.addEventListener("mousedown", (e) => {
+            if (e.button !== 0) return;
+            if (
+              ["A", "INPUT", "TEXTAREA", "BUTTON", "LABEL"].includes(
+                e.target.tagName,
+              ) ||
+              e.target.closest("a, button")
+            ) {
+              return;
+            }
+            isDown = true;
+            container.style.cursor = "grabbing";
+            container.style.userSelect = "none";
+            startY = e.pageY - container.offsetTop;
+            scrollTop = container.scrollTop;
+          });
 
-        container.addEventListener("mousemove", (e) => {
-          if (!isDown) return;
-          e.preventDefault();
-          const y = e.pageY - container.offsetTop;
-          const walk = (y - startY) * 1.2; // Adjust scroll speed multiplier
-          container.scrollTop = scrollTop - walk;
-        });
-      }
+          const stopDragging = () => {
+            if (!isDown) return;
+            isDown = false;
+            container.style.cursor = "grab";
+            container.style.removeProperty("user-select");
+          };
 
-      // Attach to all scrollable views
-      document.querySelectorAll(".explorer-view").forEach(enableDragScroll);
+          container.addEventListener("mouseleave", stopDragging);
+          container.addEventListener("mouseup", stopDragging);
+
+          container.addEventListener("mousemove", (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const y = e.pageY - container.offsetTop;
+            const walk = (y - startY) * 1.2;
+            container.scrollTop = scrollTop - walk;
+          });
+        }
+
+        document.querySelectorAll(".explorer-view").forEach(enableDragScroll);
+
+        // Initial desktop render
+        renderDesktop();
+      })();
     </script>
   </body>
 </html>

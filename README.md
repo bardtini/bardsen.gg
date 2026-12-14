@@ -2,16 +2,17 @@
 
 The personal homepage and digital desktop of Dani Baardsen.
 
-`bardsen.gg` is a Windows 98-inspired personal hub for browsing Dani's social, gaming, development, media, fitness, and homelab profiles. It is designed as a small interactive desktop rather than a conventional landing page.
+`bardsen.gg` is a Windows 98-inspired personal hub for browsing Dani's social, gaming, homelab, and project links. It is designed as a small interactive desktop rather than a conventional landing page.
 
 ## Features
 
-- Retro Windows-style Explorer window containing categorized social accounts
-- Search across all listed profiles
-- Sticky Explorer search bar that remains visible while browsing
-- Notepad-style About Me window with rotating profile images
-- Dialup contact form with keyboard submission support
-- Taskbar controls for moving Explorer, Dialup, and Notepad into focus
+- Retro Windows 98 Explorer window with categorized social, gaming, and project links
+- Live Explorer search with `Esc` to clear and an empty-results state
+- Interactive Windows 98 Start Menu with wallpaper switcher (`localStorage`), quick-copy buttons, and direct project links
+- Working Minimize, Maximize/Restore, and Close controls across Explorer, Notepad, and Dialup (plus Desktop Shortcuts when all windows are hidden)
+- Working window menu bars and an About Bardsen.gg modal dialog
+- Notepad-style About Me window with randomized profile images and 1-click Discord `@dunl` copy
+- Dialup contact form with keyboard submission support, spam honeypot, and double-submit protection
 - Responsive layouts for desktop, tablet, and phone screens
 - No framework or build step required
 
@@ -19,13 +20,16 @@ The personal homepage and digital desktop of Dani Baardsen.
 
 ```text
 .
-├── index.html       # Complete website, styles, and client-side behavior
-├── pfp/             # Profile images used by the Notepad window
-├── package.json     # Minimal project metadata
-└── LICENSE          # Proprietary usage terms
+├── index.html                # Complete website, custom styles, and client-side behavior
+├── 98.css                    # Windows 98 UI stylesheet
+├── ms_sans_serif*.woff(2)    # Local 98.css pixel webfonts
+├── pfp/                      # Sequential .webp profile images (1.webp, 2.webp, ...)
+├── CNAME                     # GitHub Pages custom domain (bardsen.gg)
+├── README.md                 # Project overview and usage notes
+└── LICENSE                   # Proprietary usage terms
 ```
 
-Profile images are discovered automatically from `pfp/`. Add numbered files such as `5.png`, `6.jpg`, or `7.webp` and they will be included on the next page load without editing `index.html`.
+Profile images are loaded sequentially from `pfp/` as `.webp` files (`1.webp`, `2.webp`, etc.). When adding or removing images, keep them numbered sequentially starting at `1.webp` and update `const totalImages` in `index.html`.
 
 ## Run Locally
 
@@ -45,7 +49,7 @@ Then open `http://localhost:8000`.
 
 ## Deployment
 
-The site can be deployed to GitHub Pages, Cloudflare Pages, Netlify, or any static host. Configure the custom domain through the hosting provider and keep the repository private if the source should not be publicly accessible.
+The site is deployed via GitHub Pages using the root `CNAME` (`bardsen.gg`), and can also be hosted on Cloudflare Pages, Netlify, or any static host. Keep the repository private if the source should not be publicly accessible.
 
 ## Author
 
