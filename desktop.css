@@ -3914,6 +3914,51 @@ button.pr-action-btn:disabled {
 }
 
 /* Coin rewards */
+.pr-rewards {
+  border: 1px solid var(--win-silver);
+}
+
+.pr-reward-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  font-size: 14px;
+  color: var(--win-navy);
+}
+
+.pr-reward-row + .pr-reward-row,
+#pr-quiz + .pr-reward-row {
+  border-top: 1px solid var(--win-silver);
+}
+
+#pr-quiz {
+  padding: 10px;
+  background: #e8f1ff;
+}
+
+#pr-quiz .pr-task-controls {
+  margin-top: 8px;
+}
+
+#pr-quiz button {
+  flex: auto;
+}
+
+@container pack (max-width: 400px) {
+  .pr-reward-row {
+    font-size: 13px;
+    gap: 5px;
+    padding-inline: 5px;
+  }
+
+  .pr-reward-row button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+}
+
 .pr-wallet + .pr-quest-list {
   margin-top: 12px;
 }
@@ -4051,13 +4096,59 @@ button.pr-action-btn:disabled {
 }
 
 /* Binder */
+.pr-sale-dialog {
+  width: min(340px, 94vw);
+  padding: 3px;
+  border: 0;
+  margin: auto;
+  background: var(--win-silver);
+  box-shadow: var(--win-bevel-raised);
+  font: 14px/1.4 var(--font-ui);
+}
+
+.pr-sale-dialog::backdrop {
+  background: #0005;
+}
+
+.pr-sale-body {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 14px;
+}
+
+.pr-sale-body p {
+  margin: 0 0 6px;
+  text-wrap: balance;
+}
+
+button.pr-sell-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 0;
+  min-height: 34px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.pr-sell-card:enabled:hover {
+  background: var(--win-light);
+}
+
+.pr-stage .pr-wallet {
+  border: none;
+}
+
 .pr-binder-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 14px;
+  margin: 8px 0;
 }
 
 .pr-binder-grid {

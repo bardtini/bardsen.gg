@@ -280,6 +280,8 @@
     status: "connecting", // "connecting" | "online" | "offline"
     online: false,
     features: {},
+    salePrices: {},
+    rewards: null,
     refCode: "",
     dailyAvailable: null, // boolean when provided by server
     nextDailyMs: null,    // UTC ms timestamp when next free daily unlocks
@@ -298,6 +300,7 @@
   const busy = {
     open: false,
     sell: false,
+    reward: false,
     discord: false,
     smpChallenge: false,
     smpVerify: false,
@@ -356,6 +359,8 @@
       : (payload.collection && !Array.isArray(payload.collection)) ? payload.collection
       : null;
     if (cardsSrc) state.cards = sanitizeCardsMap(cardsSrc);
+    if (s.salePrices) server.salePrices = s.salePrices;
+    if (s.rewards) server.rewards = s.rewards;
 
     const dailyRaw = s.dailyAvailable ?? payload.dailyAvailable ?? s.dailyReady ?? payload.dailyReady ?? s.canClaimDaily;
     if (typeof dailyRaw === "boolean") {
@@ -1306,8 +1311,105 @@
     renderEarnPanel();
   }
 
+  function cardPrice(card) {
+    if (server.online) return server.salePrices[card.id];
+    const value = RARITY_META[card.rarity].dust;
+    return state.cards[card.id] > 1 ? value : Math.floor(value / 2);
+  }
+
+  function confirmSale(card) {
+    const qty = state.cards[card.id];
+    const price = cardPrice(card);
+    if (!qty || !price || server.status === "connecting") return;
+    const dialog = rootEl.querySelector(".pr-sale-dialog");
+    dialog.innerHTML = `
+      <div class="title-bar"><div class="title-bar-text" id="pr-sale-title">Sell one card?</div></div>
+      <div class="pr-sale-body">
+        <svg class="px-icon-lg" aria-hidden="true"><use href="#${card.icon}"></use></svg>
+        <strong id="pr-sale-card">${esc(card.name)}</strong>
+        <p id="pr-sale-note">${qty === 1
+          ? "This is your last copy. Selling removes it from your Binder. Last copies pay half the duplicate price, rounded down."
+          : `You have ${qty} copies. You’ll keep ${qty - 1}.`}</p>
+        <div class="pr-result-actions">
+          <button class="pr-action-btn" type="button" autofocus>Cancel</button>
+          <button class="pr-action-btn pr-action-btn--primary" type="button">Sell for ${price} coins</button>
+        </div>
+      </div>`;
+    const [cancel, confirm] = dialog.querySelectorAll("button");
+    const online = server.online;
+    cancel.onclick = () => dialog.close();
+    confirm.onclick = () => {
+      if (!dialog.open) return;
+      dialog.close();
+      sellCard(card, qty, price, online);
+    };
+    dialog.showModal();
+  }
+
+  async function sellCard(card, qty, price, online) {
+    if (sessionPromise) await sessionPromise;
+    if (activeView !== "binder" || busy.sell || busy.reward || busy.open) return;
+    if (state.cards[card.id] !== qty || price !== cardPrice(card) || online !== server.online) {
+      showToast("Your Binder changed. Check the card again.", "info");
+      return;
+    }
+    if (online) {
+      busy.sell = true;
+      renderView();
+      const res = await apiRequest("/sell-card", {
+        body: { cardId: card.id, expectedQty: qty, expectedPrice: price },
+      });
+      busy.sell = false;
+      if (!res.ok || !res.data?.state) {
+        await syncSession({ silent: true });
+        showToast(res.networkError ? "Connection lost. Check your Binder before trying again." : res.error, "error");
+        return;
+      }
+      applyServerPayload(res.data);
+    } else {
+      if (qty === 1) delete state.cards[card.id];
+      else state.cards[card.id]--;
+      state.coins += price;
+      saveState();
+    }
+    playSfx("coinClink");
+    showToast(`Sold ${card.name} for ${price} coins.`, "success");
+    updateChrome();
+    renderView();
+  }
+
+  async function claimReward(button) {
+    if (sessionPromise) await sessionPromise;
+    if (!server.online || !server.rewards || !button.isConnected || busy.reward) return;
+    const kind = button.dataset.prReward;
+    const { day, binder } = server.rewards;
+    const body = { kind, day };
+    if (kind === "binder") body.goal = binder.goal;
+    if (kind === "quiz") body.answer = Number(button.dataset.answer);
+    busy.reward = true;
+    for (const b of rootEl.querySelectorAll("[data-pr-reward]")) b.disabled = true;
+    const res = await apiRequest("/reward", { body });
+    busy.reward = false;
+    if (!res.ok || !res.data?.state) {
+      if (res.data?.code === "wrong_answer") {
+        for (const b of rootEl.querySelectorAll("[data-pr-reward]")) b.disabled = false;
+        button.focus({ preventScroll: true });
+        showToast("Try another answer.", "info");
+        return;
+      }
+      await syncSession({ silent: true });
+      showToast(res.networkError ? "Connection lost. Check your balance when you reconnect." : res.error, "error");
+      return;
+    }
+    applyServerPayload(res.data);
+    updateChrome();
+    renderView();
+    playSfx("coinClink");
+    showToast(`${kind === "quiz" ? "Correct! " : ""}You earned ${res.data.earnedBc} coins.`, "success");
+  }
+
   async function sellExtraDupes() {
-    if (busy.sell) return;
+    if (busy.sell || server.status === "connecting") return;
     const stats = computeCollectionStats();
     if (stats.extraCount <= 0 || stats.extraBc <= 0) return;
 
@@ -1437,6 +1539,7 @@
   let toastState = null;
   let toastTimer = null;
   let countdownTimer = null;
+  let nextRewardRefresh = 0;
   let globalListenersBound = false;
 
   function isWindowVisible() {
@@ -1460,13 +1563,23 @@
   };
 
   function syncCountdownTimer() {
-    if (!isWindowVisible() || isDailyAvailable()) {
+    const watchRewards = () => activeView === "earn" && server.online && server.nextDailyMs;
+    if (!isWindowVisible() || (isDailyAvailable() && !watchRewards())) {
       stopCountdownTimer();
       return;
     }
     if (countdownTimer) return;
     countdownTimer = setInterval(() => {
       if (!isWindowVisible()) { stopCountdownTimer(); return; }
+      if (watchRewards()) {
+        if (Date.now() >= Math.max(server.nextDailyMs, nextRewardRefresh) && !busy.reward) {
+          stopCountdownTimer();
+          // A device clock ahead of UTC must not cause a session request every second.
+          nextRewardRefresh = Date.now() + 60000;
+          syncSession({ silent: true });
+        }
+        return;
+      }
       if (isDailyAvailable()) {
         stopCountdownTimer();
         updateChrome();
@@ -1535,7 +1648,7 @@
 
     const current = activeView === "reveal" ? "open" : activeView;
     for (const button of rootEl.querySelectorAll(".pr-nav button")) {
-      button.disabled = busy.open;
+      button.disabled = busy.open || busy.sell || busy.reward;
       if (button.dataset.prView === current) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     }
@@ -1560,6 +1673,7 @@
         <button type="button" class="pr-quest-btn" data-pr-retry-server>Retry</button>
       </div>
       <section class="pr-panel" data-pr-panel tabindex="-1" aria-label="PackRipper"></section>
+      <dialog class="pr-sale-dialog" aria-labelledby="pr-sale-title pr-sale-card" aria-describedby="pr-sale-note"></dialog>
     </div>`;
 
     const app = rootEl.querySelector(".pr-app");
@@ -1673,6 +1787,31 @@
     rootEl.querySelector("[data-pr-panel]").innerHTML = `<div class="pr-more">
       ${walletHeading("Buy Packs")}
       ${choices}
+    </div>`;
+  }
+
+  function rewardList({ checkin, quiz, binder }) {
+    const claimed = '<span class="pr-quest-done">Claimed &#10003;</span>';
+    const claim = (kind, coins) => `<button type="button" class="pr-quest-btn pr-action-btn--primary"
+      data-pr-reward="${kind}">Claim ${coins} coins</button>`;
+    const row = (icon, title, action) => `<div class="pr-reward-row">
+      <svg class="px-icon-md" aria-hidden="true"><use href="#${icon}"></use></svg>
+      <strong>${title}</strong>${action}
+    </div>`;
+    const answers = quiz.choices.map((choice, index) =>
+      `<button type="button" class="pr-quest-btn" data-pr-reward="quiz" data-answer="${index}">${esc(choice)}</button>`
+    ).join("");
+    return `<div class="pr-rewards">
+      ${row("px-coins", "Daily check-in", checkin.claimed ? claimed : claim("checkin", checkin.coins))}
+      ${row("px-computer", "Daily quiz", quiz.claimed ? claimed :
+        `<button type="button" class="pr-quest-btn" data-pr-quiz aria-expanded="false" aria-controls="pr-quiz">Play for ${quiz.coins} coins</button>`)}
+      <div id="pr-quiz" hidden>
+        <strong>${esc(quiz.question)}</strong>
+        <div class="pr-task-controls">${answers}</div>
+      </div>
+      ${row("px-folder", binder ? `Collect ${binder.goal} different cards` : "Binder complete", !binder ? claimed
+        : binder.progress >= binder.goal ? claim("binder", binder.coins)
+        : `<button type="button" class="pr-quest-btn" data-pr-view="binder" aria-label="View Binder, best ${binder.progress} of ${binder.goal} cards">${binder.progress}/${binder.goal} · +${binder.coins} coins</button>`)}
     </div>`;
   }
 
@@ -1826,6 +1965,7 @@
 
     const available = online ? server.features : {};
     const tasks = [
+      available.rewards && server.rewards && rewardList(server.rewards),
       available.discord && discordCard,
       available.smp && smpCard,
       available.hosting && hostingCard,
@@ -1843,22 +1983,32 @@
     if (!stats.owned) {
       panel.innerHTML = `<div class="pr-stage">
         <svg class="pr-done-art" aria-hidden="true"><use href="#px-folder"></use></svg>
-        <h2>Binder</h2>
+        ${walletHeading("Binder")}
         <p>Open your daily pack to start collecting.</p>
         <button type="button" class="pr-action-btn" data-pr-view="open">Go to Open Packs</button>
       </div>`;
       return;
     }
-    const cardsHtml = CARDS.filter(c => state.cards[c.id]).map(c =>
-      `<div class="pr-binder-card pr-rarity-${c.rarity}">${cardFaceHtml(c, { qty: state.cards[c.id] })}</div>`).join("");
-    panel.innerHTML = `<div class="pr-binder-bar">
-      <div><h2>Binder</h2><span>${stats.owned} of ${stats.total} collected</span></div>
+    const cardsHtml = CARDS.filter(c => state.cards[c.id]).map(c => {
+      const price = cardPrice(c);
+      return `<div class="pr-binder-card pr-rarity-${c.rarity}">
+        ${cardFaceHtml(c, { qty: state.cards[c.id] })}
+        ${price ? `<button type="button" class="pr-sell-card" data-pr-sell-card="${c.id}"
+          aria-label="Sell one ${esc(c.name)} for ${price} coins" aria-haspopup="dialog"${busy.sell ? " disabled" : ""}>
+          Sell · ${price} <svg class="px-icon" aria-hidden="true"><use href="#px-coins"></use></svg>
+        </button>` : ""}
+      </div>`;
+    }).join("");
+    panel.innerHTML = `${walletHeading("Binder")}
+    <div class="pr-binder-bar">
+      <span>${stats.owned} of ${stats.total} collected</span>
       ${stats.extraCount ? `<button type="button" class="pr-sell-dupes-btn" data-pr-sell-dupes${busy.sell ? " disabled" : ""}>
         ${busy.sell ? "Selling…" : `Sell ${stats.extraCount} ${stats.extraCount === 1 ? "duplicate" : "duplicates"} for ${stats.extraBc} coins`}
       </button>` : ""}
     </div>
     <details class="pr-binder-value">
       <summary>Card values</summary>
+      Last copies sell for half the duplicate price, rounded down.<br>
       Estimated collection value: ${esc(fmtUsdNok(stats.totalUsd))}
     </details>
     <div class="pr-binder-grid">${cardsHtml}</div>`;
@@ -1902,7 +2052,25 @@
   async function handlePanelClick(e) {
     const t = e.target;
 
-    if (busy.open || busy.sell) return;
+    if (busy.open || busy.sell || busy.reward) return;
+    const sale = t.closest("[data-pr-sell-card]");
+    if (sale) {
+      confirmSale(CARD_BY_ID[sale.dataset.prSellCard]);
+      return;
+    }
+    const reward = t.closest("[data-pr-reward]");
+    if (reward) {
+      await claimReward(reward);
+      return;
+    }
+    const quiz = t.closest("[data-pr-quiz]");
+    if (quiz) {
+      const box = rootEl.querySelector("#pr-quiz");
+      box.hidden = !box.hidden;
+      quiz.setAttribute("aria-expanded", String(!box.hidden));
+      if (!box.hidden) box.scrollIntoView({ block: "nearest" });
+      return;
+    }
     const view = t.closest("[data-pr-view]");
     if (view) {
       playSfx("click");
@@ -1996,7 +2164,7 @@
   }
 
   function refresh() {
-    if (busy.open || busy.sell) return;
+    if (busy.open || busy.sell || busy.reward) return;
     showView("open");
     syncSession({ silent: true });
   }
