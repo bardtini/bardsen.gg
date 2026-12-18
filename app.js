@@ -337,9 +337,8 @@
   });
 
   /* ========================================================================
-     4. Locked 98 Setup Grid Wallpaper & Ephemeral CRT Mode (Resets ON on F5)
+     4. CRT Mode (Resets ON on F5)
      ======================================================================== */
-  document.body.dataset.wallpaper = "grid";
 
   function syncCrtUI() {
     const on = document.body.classList.contains("crt-mode");
@@ -370,7 +369,7 @@
   syncCrtUI();
 
   /* ========================================================================
-     5. Single-Page ReadMe.txt + URL Hash Section Jump (#rig/#hosting/#gaming)
+     5. App navigation and ReadMe section links
      ======================================================================== */
   const README_SECTION_MAP = {
     overview: "notepad-body",
@@ -379,6 +378,32 @@
     rig: "section-rig",
     gaming: "section-gaming",
   };
+
+  const APP_ROUTES = {
+    about: "notepad-window",
+    links: "explorer-window",
+    contact: "dialup-window",
+    dos: "cmd-window",
+    packs: "packripper-window",
+  };
+
+  // Keep one history entry for the desktop, even when several apps are open.
+  // Back returns to the same landing page without losing drafts or query parameters.
+  function syncAppRoute(fullDesktop = false) {
+    const id = winState.activeId;
+    if (!id || id === "welcome-window") {
+      if (!location.hash) return;
+      if (history.state?.fromWelcome) history.back();
+      else history.replaceState(null, "", location.pathname + location.search);
+      return;
+    }
+    const route = fullDesktop
+      ? "desktop"
+      : Object.keys(APP_ROUTES).find((key) => APP_ROUTES[key] === id);
+    if (!route || location.hash === "#" + route) return;
+    if (!location.hash) history.pushState({ fromWelcome: true }, "", "#" + route);
+    else history.replaceState(history.state, "", "#" + route);
+  }
 
   function jumpToReadmeSection(sectionKey, updateHash = false) {
     const body = $("notepad-body");
@@ -395,16 +420,23 @@
     if (updateHash && history.replaceState) {
       const newHash = key === "overview" ? "" : `#${key}`;
       if (location.hash !== newHash) {
-        history.replaceState(null, "", newHash || location.pathname);
+        history.replaceState(history.state, "", newHash || location.pathname + location.search);
       }
     }
   }
 
   function applyHashTab() {
     const h = location.hash.replace("#", "").toLowerCase();
-    if (h && README_SECTION_MAP[h]) {
-      openWindow("notepad-window");
-      jumpToReadmeSection(h, false);
+    closeAllPopups();
+    if (Object.hasOwn(README_SECTION_MAP, h)) {
+      openWindow("notepad-window", { fromHistory: true });
+      jumpToReadmeSection(h);
+    } else if (Object.hasOwn(APP_ROUTES, h)) {
+      openWindow(APP_ROUTES[h], { fromHistory: true });
+    } else if (h === "desktop") {
+      resetLayout(true);
+    } else if (!h && winState.activeId && winState.activeId !== "welcome-window") {
+      openWindow("welcome-window", { fromHistory: true });
     }
   }
   window.addEventListener("hashchange", applyHashTab);
@@ -589,7 +621,7 @@
     taskbarApps.forEach((app) => {
       const id = app.dataset.window;
       app.classList.toggle("is-minimized", winState.status[id] === "minimized");
-      app.classList.toggle("is-closed", winState.status[id] === "closed");
+      app.classList.toggle("is-closed", id !== "welcome-window" && winState.status[id] === "closed");
     });
 
     updateActiveChromeOnly();
@@ -601,7 +633,7 @@
     }
   }
 
-  function openWindow(id, { promote = true, silent = false } = {}) {
+  function openWindow(id, { promote = true, silent = false, fromHistory = false } = {}) {
     if (!(id in winState.status)) return;
     const wasHidden = winState.status[id] !== "open";
     // Welcome is a launcher, never a tile beside the other windows.
@@ -638,6 +670,8 @@
     }
     winState.activeId = id;
     renderDesktop(wasHidden ? id : null);
+    if (!fromHistory) syncAppRoute();
+    if (id === "welcome-window") $("welcome-title").focus({ preventScroll: true });
     if (!silent) sfx.open();
     if (id === "cmd-window" && !MOBILE_MQ.matches) {
       setTimeout(() => {
@@ -663,6 +697,7 @@
       winState.status["welcome-window"] = "open";
     }
     renderDesktop();
+    syncAppRoute();
     sfx.close();
   }
 
@@ -688,6 +723,7 @@
   function resetLayout(fullDesktop = false) {
     winState = defaultWindowState(fullDesktop);
     renderDesktop();
+    syncAppRoute(fullDesktop);
     sfx.open();
   }
 
@@ -712,7 +748,8 @@
     // Reset every window, tab, search, scroll, session clock, CRT=ON, Sound=Muted, Pipes default
     stopMatrix();
     winState = defaultWindowState();
-    jumpToReadmeSection("overview", true);
+    jumpToReadmeSection("overview");
+    syncAppRoute();
     activeCategory = "all";
     filterBtns.forEach((b) => {
       const on = b.dataset.filter === "all";
@@ -730,7 +767,6 @@
         el.scrollTop = 0;
       });
     sessionStart = Date.now();
-    document.body.dataset.wallpaper = "grid";
     toggleCrt(true, { silent: true });
     soundEnabled = false;
     syncSoundUI();
@@ -823,8 +859,11 @@
     });
     const titleBar = win.querySelector(".title-bar");
     if (titleBar) {
+      if (id !== "welcome-window") {
+        titleBar.prepend($("home-button").content.cloneNode(true));
+      }
       titleBar.addEventListener("dblclick", (e) => {
-        if (e.target.closest(".title-bar-controls")) return;
+        if (e.target.closest("button")) return;
         toggleMaximize(id);
       });
     }
@@ -849,7 +888,7 @@
       const openIds = winState.order.filter(
         (w) => winState.status[w] === "open",
       );
-      if (winState.status[id] !== "open") {
+      if (id === "welcome-window" || winState.status[id] !== "open") {
         openWindow(id);
       } else if (
         !MOBILE_MQ.matches &&
@@ -2040,7 +2079,7 @@
     } else if (cmd === "matrix") {
       startMatrix();
     } else if (cmd === "wallpaper" || cmd === "wp") {
-      cmdPrint('Group Policy: Desktop wallpaper is locked to "98 Setup Grid".', "cmd-line--warn");
+      cmdPrint("Desktop wallpaper: Norwegian fjord at twilight.");
     } else if (cmd === "reboot" || cmd === "restart") {
       rebootDesktop();
     } else if (cmd === "crt") {

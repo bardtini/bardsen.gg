@@ -11,7 +11,7 @@
       name="description"
       content="Explore Daniel's interactive Windows 98 digital desktop: social profiles, gaming, homelab & Bardsen Hosting projects, Bardsen-DOS terminal, and direct contact."
     />
-    <meta name="theme-color" content="#006c75" />
+    <meta name="theme-color" content="#173884" />
     <link rel="canonical" href="https://bardsen.gg/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Bardsen.gg" />
@@ -76,10 +76,20 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="98.css" />
-    <link rel="stylesheet" href="desktop.css?v=welcome" />
+    <link rel="stylesheet" href="desktop.css?v=fjord" />
   </head>
-  <body data-wallpaper="grid" class="crt-mode is-welcome">
+  <body class="crt-mode is-welcome">
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="px-home" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <path fill="#161535" d="M2 7h12v8H2zM11 1h3v6h-3zM0 7 8 0l8 7v2H0z"/>
+  <path fill="#ffecb0" d="M3 7h10v7H3z"/>
+  <path fill="#ebac57" d="M12 8h1v6h-1zM3 8h9v1H3z"/>
+  <path fill="#ae251c" d="m1 7 7-6 7 6v1H1z"/>
+  <path fill="#fc6447" d="m1 7 7-6 5 5H3v1z"/>
+  <path fill="#231c3e" d="M6 9h4v6H6zM3 10h2v2H3zm8 0h2v2h-2z"/>
+  <path fill="#2d68b7" d="M7 10h2v4H7z"/>
+  <path fill="#fff" d="M12 2h1v2h-1zM7 3h1v1H7z"/>
+</symbol>
 <symbol id="px-start" viewBox="0 0 16 16" shape-rendering="crispEdges">
 <rect x="4" y="3" width="11" height="9" fill="#000"/>
 <rect x="6" y="1" width="4" height="12" fill="#000"/>
@@ -1027,6 +1037,13 @@
       Bardsen 98 SE<br />Build 2222
     </div>
 
+    <template id="home-button">
+      <button class="window-home" type="button" data-open-window="welcome-window">
+        <svg class="px-icon" aria-hidden="true"><use href="#px-home"></use></svg>
+        Back to Home
+      </button>
+    </template>
+
     <main class="desktop">
       <!-- Shortcuts for the full desktop and empty workspace -->
       <div
@@ -1038,9 +1055,9 @@
       >
         <button type="button" class="desktop-shortcut" data-open-window="welcome-window">
           <span class="desktop-shortcut-icon">
-            <svg class="px-icon-lg" aria-hidden="true"><use href="#px-computer"></use></svg>
+            <svg class="px-icon-lg" aria-hidden="true"><use href="#px-home"></use></svg>
           </span>
-          <span class="desktop-shortcut-label">Welcome</span>
+          <span class="desktop-shortcut-label">Home</span>
         </button>
         <button
           type="button"
@@ -1114,10 +1131,15 @@
             <div class="welcome-intro">
               <img src="pfp/1.webp" width="140" height="140" alt="Daniel Baardsen" fetchpriority="high" />
               <div>
-                <h1 id="welcome-title">Hi, I’m Daniel.</h1>
+                <h1 id="welcome-title" tabindex="-1">Hi, I’m Daniel.</h1>
+                <p class="welcome-role">
+                  <svg class="px-icon" aria-hidden="true"><use href="#px-globe"></use></svg>
+                  Software architect · Norway &amp; the US
+                </p>
                 <p>
                   I run <a href="https://bardsen.org" target="_blank" rel="noopener noreferrer">Bardsen Hosting</a>,
-                  play Minecraft and open Pokémon packs on TikTok.
+                  play Minecraft and open Pokémon packs on
+                  <a href="https://www.tiktok.com/@BARDTINI" target="_blank" rel="noopener noreferrer">TikTok</a>.
                 </p>
               </div>
             </div>
@@ -1141,7 +1163,7 @@
           <div class="title-bar">
             <div class="title-bar-text">
               <svg class="px-icon title-bar-icon" aria-hidden="true"><use href="#px-notepad"></use></svg>
-              <span class="title-bar-title">Notepad - ReadMe.txt</span>
+              <span class="title-bar-title">About me<span class="title-detail"> — ReadMe.txt</span></span>
             </div>
             <div class="title-bar-controls">
               <button type="button" aria-label="Minimize"></button>
@@ -1513,9 +1535,7 @@
           <div class="title-bar">
             <div class="title-bar-text">
               <svg class="px-icon title-bar-icon" aria-hidden="true"><use href="#px-folder"></use></svg>
-              <span class="title-bar-title"
-                >Exploring - C:\Network\Social_Media</span
-              >
+              <span class="title-bar-title">My links<span class="title-detail"> — Explorer</span></span>
             </div>
             <div class="title-bar-controls">
               <button type="button" aria-label="Minimize"></button>
@@ -2067,9 +2087,7 @@
           <div class="title-bar">
             <div class="title-bar-text">
               <svg class="px-icon title-bar-icon" aria-hidden="true"><use href="#px-modem"></use></svg>
-              <span class="title-bar-title"
-                >Dialup Me v2.1 - Direct Transmission</span
-              >
+              <span class="title-bar-title">Contact<span class="title-detail"> — Dialup Me v2.1</span></span>
             </div>
             <div class="title-bar-controls">
               <button type="button" aria-label="Minimize"></button>
@@ -2178,7 +2196,7 @@
           <div class="title-bar">
             <div class="title-bar-text">
               <svg class="px-icon title-bar-icon" aria-hidden="true"><use href="#px-cmd"></use></svg>
-              <span class="title-bar-title">MS-DOS Prompt - Bardsen-DOS</span>
+              <span class="title-bar-title">Bardsen-DOS<span class="title-detail"> — MS-DOS Prompt</span></span>
             </div>
             <div class="title-bar-controls">
               <button type="button" aria-label="Minimize"></button>
@@ -2220,9 +2238,7 @@
           <div class="title-bar">
             <div class="title-bar-text">
               <svg class="px-icon title-bar-icon" aria-hidden="true"><use href="#px-pack"></use></svg>
-              <span class="title-bar-title"
-                >PackRipper98.exe — English Booster Packs</span
-              >
+              <span class="title-bar-title">PackRipper98<span class="title-detail">.exe — English Booster Packs</span></span>
             </div>
             <div class="title-bar-controls">
               <button type="button" aria-label="Minimize"></button>
@@ -2319,7 +2335,7 @@
       </div>
       <div class="start-menu-items">
         <button type="button" class="start-menu-item" role="menuitem" data-open-window="welcome-window">
-          <svg class="px-icon" aria-hidden="true"><use href="#px-computer"></use></svg> Welcome
+          <svg class="px-icon" aria-hidden="true"><use href="#px-home"></use></svg> Home
         </button>
         <button type="button" class="start-menu-item" role="menuitem" data-start-action="full-desktop">
           <svg class="px-icon" aria-hidden="true"><use href="#px-start"></use></svg> Full desktop
@@ -2619,8 +2635,8 @@
         </button>
         <div class="vertical-bar" aria-hidden="true"></div>
         <button class="taskbar-app active" data-window="welcome-window" type="button" aria-pressed="true">
-          <svg class="px-icon" aria-hidden="true"><use href="#px-computer"></use></svg>
-          <span class="taskbar-app-label">Welcome</span>
+          <svg class="px-icon" aria-hidden="true"><use href="#px-home"></use></svg>
+          <span class="taskbar-app-label">Home</span>
         </button>
         <button
           class="taskbar-app is-closed"
@@ -2883,6 +2899,6 @@
 
     <script src="screensaver.js" defer></script>
     <script src="packripper.js" defer></script>
-    <script src="app.js?v=welcome" defer></script>
+    <script src="app.js?v=fjord" defer></script>
   </body>
 </html>

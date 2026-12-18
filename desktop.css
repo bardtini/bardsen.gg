@@ -260,19 +260,7 @@ menu[role="tablist"],
    ========================================================================== */
 
 body {
-  background-color: #006c75;
-  background-image:
-    radial-gradient(ellipse at center, transparent 58%, rgba(0, 24, 30, 0.26) 100%),
-    linear-gradient(to right, rgba(0, 255, 255, 0.2) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 255, 255, 0.2) 1px, transparent 1px),
-    linear-gradient(to right, rgba(0, 255, 255, 0.11) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 255, 255, 0.11) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    64px 64px,
-    64px 64px,
-    16px 16px,
-    16px 16px;
+  background: #173884 url("fjord.webp") center / cover no-repeat;
   font-family: var(--font-ui);
   margin: 0;
   padding: 14px 16px 44px;
@@ -281,9 +269,25 @@ body {
   overflow: hidden;
 }
 
-/* Locked Dual-Scale 98 Setup Grid Wallpaper */
-body[data-wallpaper="grid"] {
-  background-color: #006c75;
+/* The portrait composition leaves room for the window between the moon and pier. */
+@media (max-aspect-ratio: 4/5) {
+  body {
+    background-image: url("fjord-portrait.webp");
+    background-size: 100% max(100%, 148vw);
+    background-position: center 33%;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 7/5) {
+  body {
+    background-position: 20% center;
+  }
+}
+
+@media (min-aspect-ratio: 2/1) {
+  body {
+    background-position: center 45%;
+  }
 }
 
 /* Subtle Win98 SE Build Watermark behind windows */
@@ -518,6 +522,54 @@ body.crt-mode.crt-flash::after {
   flex-shrink: 0;
   display: flex;
   align-items: center;
+}
+
+.title-bar .window-home {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 10px;
+  margin-right: 5px;
+  min-height: 28px;
+  color: var(--win-navy);
+  background: var(--win-silver);
+  box-shadow: var(--win-bevel-raised);
+  font: bold 12px var(--font-ui);
+  text-shadow: none;
+  cursor: pointer;
+}
+
+.title-bar .window-home:hover,
+.title-bar .window-home:focus-visible {
+  background: var(--win-white);
+  outline-offset: -4px;
+}
+
+.title-bar .window-home:active {
+  box-shadow: var(--win-bevel-pressed);
+}
+
+.window-flex > .title-bar {
+  container: title / inline-size;
+}
+
+@container title (max-width: 500px) {
+  .title-detail {
+    display: none;
+  }
+}
+
+@container title (max-width: 330px) {
+  .title-bar .window-home {
+    padding-inline: 5px;
+    margin-right: 0;
+  }
+
+  .window-home + .title-bar-text .title-bar-icon {
+    display: none;
+  }
 }
 
 .window-body-flex {
@@ -1606,6 +1658,10 @@ button.app-icon:active {
   }
 
   @container explorer (max-width: 490px) {
+    .app-grid .app-icon {
+      padding-block: 1px;
+    }
+
     .np-card-head .px-icon-md {
       display: none;
     }
@@ -2786,6 +2842,12 @@ input.cmd-input:focus-visible {
 
 .taskbar-app.is-closed {
   display: none;
+}
+
+.taskbar-app[data-window="welcome-window"] {
+  flex: none;
+  min-width: 78px;
+  justify-content: center;
 }
 
 /* Living Win98 System Tray */
@@ -4271,6 +4333,10 @@ button.ss-hud-btn:active {
     padding-right: 4px;
   }
 
+  .title-bar .window-home {
+    min-height: 36px;
+  }
+
   .title-bar-controls button {
     position: relative;
     padding: 0;
@@ -4517,11 +4583,23 @@ button.ss-hud-btn:active {
   }
 }
 
-/* Welcome uses the classic plain teal desktop, with just one compact window. */
-body.is-welcome {
-  background: var(--win-teal);
+@media (max-width: 360px) {
+  .taskbar-app[data-window="welcome-window"] {
+    min-width: 62px;
+    padding-inline: 3px;
+  }
+
+  .taskbar-app:not([data-window="welcome-window"]) {
+    min-width: 30px;
+  }
+
+  .taskbar-app:not([data-window="welcome-window"]) .taskbar-app-label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
 }
 
+/* Keep the welcome screen clear of desktop shortcuts and version labels. */
 .is-welcome .desktop-watermark {
   display: none;
 }
@@ -4537,7 +4615,7 @@ body.is-welcome {
   height: auto;
   max-height: 100%;
   padding: 4px;
-  box-shadow: var(--win-bevel-window), 4px 5px 0 rgba(0, 0, 0, 0.18);
+  box-shadow: var(--win-bevel-window), 4px 5px 0 #0811394d, 0 14px 44px #06143b38;
 }
 
 #welcome-window .title-bar {
@@ -4569,7 +4647,7 @@ body.is-welcome {
 }
 
 .welcome-intro h1 {
-  margin: 0 0 12px;
+  margin: 0 0 7px;
   color: var(--win-navy);
   font: bold 34px/1.15 var(--font-ui);
   letter-spacing: -1px;
@@ -4579,6 +4657,23 @@ body.is-welcome {
   margin: 0;
   color: #191919;
   font: 17px/1.55 var(--font-body);
+}
+
+.welcome-intro .welcome-role {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #405271;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.welcome-intro a {
+  color: #143b99;
+}
+
+.welcome-intro a:hover {
+  color: var(--win-navy);
 }
 
 .welcome-actions {
@@ -4608,6 +4703,16 @@ body.is-welcome {
   outline-offset: -5px;
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .welcome-actions svg {
+    transition: transform 130ms ease-out;
+  }
+
+  .welcome-actions button:hover:not(:active) svg {
+    transform: translateY(-3px);
+  }
+}
+
 /* An app opened on its own can still be maximized or tiled with other apps. */
 @media (min-width: 961px) {
   .desktop[data-solo="notepad-window"],
@@ -4635,8 +4740,8 @@ body.is-welcome {
   .welcome-intro {
     flex-direction: column;
     text-align: center;
-    gap: 18px;
-    padding: 26px 18px;
+    gap: 12px;
+    padding: 22px 16px;
   }
 
   .welcome-intro img {
@@ -4651,6 +4756,12 @@ body.is-welcome {
   .welcome-intro p {
     font-size: 16px;
     max-width: 32ch;
+  }
+
+  .welcome-intro .welcome-role {
+    justify-content: center;
+    max-width: none;
+    font-size: 13px;
   }
 
   .welcome-actions {
@@ -4683,6 +4794,11 @@ body.is-welcome {
 
   .welcome-intro p {
     font-size: 15px;
+  }
+
+  .welcome-intro .welcome-role {
+    font-size: 12px;
+    margin-bottom: 6px;
   }
 
   .welcome-actions button {
