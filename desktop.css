@@ -3349,7 +3349,7 @@ span.modem-led-rx {
 }
 
 /* ==========================================================================
-   PackRipper98 — Clean 3-Tab English Booster Pack Simulator
+   PackRipper98
    ========================================================================== */
 
 .packripper-root {
@@ -3365,139 +3365,7 @@ span.modem-led-rx {
   flex: 1;
   min-height: 0;
   gap: 6px;
-}
-
-.pr-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 5px 8px;
-  background: var(--win-silver);
-  box-shadow: var(--win-bevel-cell);
-  flex-shrink: 0;
-}
-
-.pr-topbar-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.pr-coin-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  background: var(--win-white);
-  box-shadow: var(--win-bevel-cell);
-  font-size: 12px;
-  font-weight: bold;
-  color: var(--win-navy);
-}
-
-.pr-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
-  font-size: 10.5px;
-  font-weight: bold;
-  background: #efefea;
-  color: #333333;
-  box-shadow: var(--win-bevel-cell);
-  white-space: nowrap;
-}
-
-.pr-status-dot {
-  width: 6px;
-  height: 6px;
-  display: inline-block;
-  flex-shrink: 0;
-  background: #808080;
-  border: 1px solid #000000;
-}
-
-.pr-status-pill--live {
-  background: #e8ffe8;
-  color: #005500;
-}
-
-.pr-status-pill--live .pr-status-dot {
-  background: #00bb00;
-}
-
-.pr-status-pill--connecting {
-  background: #eef4ff;
-  color: var(--win-navy);
-}
-
-.pr-status-pill--connecting .pr-status-dot {
-  background: #0088ff;
-}
-
-.pr-status-pill--offline {
-  background: #f2ece8;
-  color: #663300;
-}
-
-.pr-status-pill--offline .pr-status-dot {
-  background: #cc6600;
-}
-
-.pr-daily-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: bold;
-  box-shadow: var(--win-bevel-cell);
-  white-space: nowrap;
-}
-
-.pr-daily-pill--ready {
-  background: #006600;
-  color: #ffffff;
-}
-
-.pr-daily-pill--wait {
-  background: #efefea;
-  color: #333333;
-}
-
-.pr-tabs {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.pr-tab,
-button.pr-tab,
-button.pr-tab:active {
-  flex: 1;
-  min-width: 0;
-  min-height: 26px;
-  padding: 3px 8px;
-  background: var(--win-silver);
-  border: none;
-  box-shadow: var(--win-bevel-raised);
-  color: #000000;
-  text-shadow: none;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: normal;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.pr-tab.is-active,
-button.pr-tab.is-active {
-  font-weight: bold;
-  color: var(--win-navy);
-  background: var(--win-white);
-  box-shadow: var(--win-bevel-pressed);
+  overflow: auto;
 }
 
 .pr-toast {
@@ -3545,177 +3413,246 @@ button.pr-tab.is-active {
 
 .pr-panel {
   flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+  min-height: 70px;
+  overflow: auto;
+  container: pack / size;
   background: var(--win-white);
   box-shadow: var(--win-bevel-sunken);
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  padding: 14px;
+  font: 14px/1.4 var(--font-body);
 }
 
-/* Tab 1: Pack Selector & Stage */
-.pr-pack-selector {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.pr-pack-choice,
-button.pr-pack-choice,
-button.pr-pack-choice:active {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 7px 8px;
-  min-height: 44px;
-  background: #f0f0ec;
-  border: 1px solid transparent;
-  box-shadow: var(--win-bevel-raised);
-  color: #000000;
-  text-shadow: none;
-  cursor: pointer;
-}
-
-.pr-pack-choice.is-selected,
-button.pr-pack-choice.is-selected {
-  background: #e8f0ff;
-  border-color: var(--win-navy);
-  box-shadow: var(--win-bevel-pressed);
-}
-
-.pr-pack-choice-name {
-  font-size: 12px;
-  font-weight: bold;
+.pr-panel h2 {
+  font: bold 23px/1.15 var(--font-ui);
   color: var(--win-navy);
+  margin: 0;
 }
 
-.pr-pack-choice-price {
-  font-size: 11px;
-  color: #333333;
+.pr-panel p {
+  margin: 0;
+  color: #33405c;
 }
 
 .pr-stage {
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 10px 6px;
-  flex: 1;
-}
-
-.pr-pack-card {
-  width: 196px;
-  border: 2px solid #000000;
-  box-shadow:
-    inset 2px 2px rgba(255, 255, 255, 0.35),
-    inset -2px -2px rgba(0, 0, 0, 0.45),
-    4px 4px 0 rgba(0, 0, 0, 0.32);
-  display: flex;
-  flex-direction: column;
-  color: #ffffff;
   text-align: center;
-  user-select: none;
+  gap: 8px;
 }
 
-.pr-pack-card--base {
-  background: linear-gradient(135deg, #000080 0%, #0066aa 52%, #008080 100%);
+.pr-panel h2:focus {
+  outline: none;
 }
 
-.pr-pack-card--holo {
-  background: linear-gradient(135deg, #2a1868 0%, #9b6b00 52%, #183078 100%);
+.pr-stage p {
+  text-wrap: balance;
 }
 
-.pr-pack-crimp {
-  height: 14px;
-  width: 100%;
-  background: repeating-linear-gradient(
-    90deg,
-    #dfdfdf 0px,
-    #dfdfdf 3px,
-    #808080 3px,
-    #808080 5px
-  );
-  border-top: 1px solid #000000;
-  border-bottom: 1px solid #000000;
-}
-
-.pr-pack-body {
-  padding: 18px 12px;
+.pr-nav {
   display: flex;
-  flex-direction: column;
+  flex: none;
+  gap: 6px;
+}
+
+.pr-nav button {
+  flex: 1;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-}
-
-.pr-pack-edition {
-  padding: 2px 7px;
-  background: #ffff00;
-  color: #000080;
-  border: 1px solid #000000;
-  font-size: 10px;
-  font-weight: bold;
-  letter-spacing: 0.4px;
-}
-
-.pr-pack-title {
-  font-size: 15px;
-  font-weight: bold;
-  text-shadow: 1px 1px 0 #000000;
-}
-
-.pr-pack-odds {
-  font-size: 11px;
-  color: #f0f8ff;
-  text-shadow: 1px 1px 0 #000000;
-  line-height: 1.3;
-}
-
-.pr-open-btn,
-button.pr-open-btn,
-button.pr-open-btn:active {
-  min-width: 210px;
-  min-height: 34px;
-  padding: 6px 16px;
-  background: var(--win-navy);
-  color: #ffffff;
-  border: none;
-  box-shadow: var(--win-bevel-raised);
-  text-shadow: none;
-  font-size: 12.5px;
-  font-weight: bold;
-  letter-spacing: 0.3px;
+  min-width: 0;
+  min-height: 38px;
+  color: #111;
+  font: bold 13px var(--font-ui);
   cursor: pointer;
 }
 
-.pr-open-btn:hover,
-button.pr-open-btn:hover {
-  background: #1060b8;
-  color: #ffffff;
+.pr-nav button:hover {
+  background: var(--win-light);
 }
 
-.pr-open-btn--earn,
-button.pr-open-btn--earn {
-  background: #006600;
-  color: #ffffff;
+.pr-done-art {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 12px;
+  filter: drop-shadow(3px 3px 0 #0002);
 }
 
-.pr-open-btn--earn:hover,
-button.pr-open-btn--earn:hover {
-  background: #008000;
+.pr-stage .pr-action-btn {
+  margin-top: 8px;
 }
 
-/* 5-Card Pull Reveal Grid & Card Faces */
+/* The wrapper and its caption are a single button. */
+button.pr-open,
+button.pr-open:active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 0 0;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.pr-open-label {
+  display: block;
+  background: var(--win-navy);
+  color: white;
+  font: bold 16px/1.2 var(--font-ui);
+  box-shadow: var(--win-bevel-raised);
+  min-width: 198px;
+  padding: 13px 20px;
+  text-shadow: none;
+}
+
+.pr-open:enabled:hover .pr-open-label,
+.pr-open:focus-visible .pr-open-label {
+  background: #104ead;
+  outline: 1px dotted white;
+  outline-offset: -5px;
+}
+
+.pr-open:active .pr-open-label {
+  box-shadow: var(--win-bevel-pressed);
+}
+
+.pr-wrapper {
+  --foil: #173abe;
+  --foil-edge: #061361;
+  --foil-light: #00d9e8;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 0.74em;
+  height: 1em;
+  font-size: clamp(138px, 55cqh, 218px);
+  box-shadow: 0 0 0 2px #131321, 5px 6px 0 #0003;
+  color: white;
+  background: var(--foil);
+  text-align: center;
+  text-shadow: none;
+}
+
+.pr-pack-card--holo {
+  --foil: #8833ac;
+  --foil-edge: #360962;
+  --foil-light: #ffcd25;
+}
+
+.pr-pack-crimp {
+  height: 7%;
+  flex: none;
+  background: repeating-linear-gradient(90deg, #666 0 1px, #bbb 1px 3px, white 3px 5px, #bbb 5px 6px);
+  border-block: 1px solid black;
+}
+
+.pr-pack-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-evenly;
+  align-items: center;
+  background:
+    linear-gradient(90deg, #fff5, transparent 6% 93%, #0005),
+    repeating-linear-gradient(135deg, transparent 0 7px, #fff1 7px 9px),
+    linear-gradient(152deg, var(--foil-edge) 0 30%, var(--foil) 30% 55%, var(--foil-light) 55% 62%, var(--foil) 62% 75%, var(--foil-edge) 75%);
+}
+
+.pr-logo {
+  font: italic 1000 .09em/1 Arial, sans-serif;
+  letter-spacing: -.045em;
+  text-shadow: 1px 2px #060439;
+}
+
+.pr-logo em {
+  color: #ffff67;
+  font-size: 1.25em;
+}
+
+.pr-foil-art {
+  width: 94%;
+  height: 51%;
+}
+
+.pr-edition {
+  padding: .32em .6em;
+  font: bold .066em/1 var(--font-ui);
+  color: #171136;
+  background: #ffef78;
+  box-shadow: 1px 2px #000;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pr-open .pr-wrapper {
+    transition: transform 150ms ease-out;
+  }
+
+  .pr-open:enabled:hover .pr-wrapper {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+
+  .pr-pull-grid .pr-card {
+    animation: pr-deal 240ms ease-out backwards;
+  }
+
+  .pr-card:nth-child(2) { animation-delay: 80ms; }
+  .pr-card:nth-child(3) { animation-delay: 160ms; }
+  .pr-card:nth-child(4) { animation-delay: 240ms; }
+  .pr-card:nth-child(5) { animation-delay: 320ms; }
+
+  @keyframes pr-deal {
+    from { opacity: 0; transform: translateY(8px) scale(.94); }
+  }
+}
+
+.pr-more {
+  max-width: 390px;
+  margin: auto;
+}
+
+.pr-wallet,
+.pr-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--win-silver);
+}
+
+.pr-option {
+  justify-content: flex-start;
+  padding: 16px 4px;
+  gap: 22px;
+}
+
+.pr-option:last-child {
+  border: 0;
+}
+
+.pr-option p {
+  margin: 3px 0 8px;
+  font-size: 13px;
+}
+
+.pr-option .pr-wrapper {
+  font-size: 96px;
+}
+
+.pr-option .pr-edition {
+  display: none;
+}
+
 .pr-pull-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 7px;
   width: 100%;
+  margin-block: 10px;
 }
 
 .pr-card,
@@ -3735,46 +3672,6 @@ button.pr-open-btn--earn:hover {
     2px 2px 0 rgba(0, 0, 0, 0.28);
   color: #000000;
   text-align: center;
-}
-
-button.pr-card {
-  width: 100%;
-  min-width: 0;
-  text-shadow: none;
-  cursor: pointer;
-}
-
-.pr-card.is-facedown {
-  background: repeating-linear-gradient(
-    45deg,
-    #000080 0px,
-    #000080 6px,
-    #1040a0 6px,
-    #1040a0 12px
-  );
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  color: #ffff00;
-}
-
-.pr-card.is-facedown:hover {
-  transform: translateY(-2px);
-}
-
-.pr-card-back-q {
-  font-size: 26px;
-  font-weight: bold;
-  color: #ffff00;
-  text-shadow: 2px 2px 0 #000000;
-  line-height: 1;
-}
-
-.pr-card-back-hint {
-  font-size: 10px;
-  font-weight: bold;
-  color: #ffffff;
-  text-shadow: 1px 1px 0 #000000;
 }
 
 .pr-card.pr-rarity-common,
@@ -3805,18 +3702,6 @@ button.pr-card {
 .pr-binder-card.pr-rarity-secret {
   background: linear-gradient(135deg, #fff5b8 0%, #ffd84d 45%, #fff9d6 75%, #f0c020 100%);
   border-color: #996c00;
-}
-
-.pr-card--hit.is-flipped.pr-rarity-rare {
-  box-shadow: 0 0 10px rgba(0, 80, 255, 0.65);
-}
-
-.pr-card--hit.is-flipped.pr-rarity-holo {
-  box-shadow: 0 0 12px rgba(170, 0, 230, 0.72);
-}
-
-.pr-card--hit.is-flipped.pr-rarity-secret {
-  box-shadow: 0 0 14px rgba(230, 175, 0, 0.9);
 }
 
 .pr-card-top {
@@ -3915,38 +3800,14 @@ button.pr-card {
   color: #005500;
 }
 
-.pr-pull-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  padding-top: 2px;
-}
-
-.pr-pull-summary {
-  font-size: 12px;
-  font-weight: bold;
-  color: var(--win-navy);
-}
-
-.pr-pull-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.pr-flip-all-btn,
 .pr-action-btn,
 .pr-quest-btn,
 .pr-sell-dupes-btn,
-button.pr-flip-all-btn,
 button.pr-action-btn,
 button.pr-quest-btn,
 button.pr-sell-dupes-btn {
   min-width: 0;
-  min-height: 26px;
+  min-height: 36px;
   padding: 3px 11px;
   background: var(--win-silver);
   border: none;
@@ -3954,26 +3815,23 @@ button.pr-sell-dupes-btn {
   color: #000000;
   text-shadow: none;
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: bold;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  white-space: nowrap;
+  gap: 6px;
   cursor: pointer;
 }
 
 .pr-action-btn--primary,
-.pr-flip-all-btn,
-button.pr-action-btn--primary,
-button.pr-flip-all-btn {
+button.pr-action-btn--primary {
   background: var(--win-navy);
   color: #ffffff;
 }
 
 .pr-action-btn--primary:not(:disabled):hover,
-.pr-flip-all-btn:not(:disabled):hover,
 .pr-quest-btn:not(:disabled):hover,
 .pr-sell-dupes-btn:not(:disabled):hover,
 .pr-action-btn:not(:disabled):hover {
@@ -3982,23 +3840,16 @@ button.pr-flip-all-btn {
 }
 
 .pr-quest-btn:disabled,
-.pr-action-btn:disabled,
-.pr-open-btn:disabled {
+button.pr-action-btn:disabled {
   background: var(--win-silver);
-  color: var(--win-grey);
+  color: #454545;
   text-shadow: 1px 1px 0 var(--win-white);
   cursor: not-allowed;
 }
 
-/* Tab 2: Server-Verified Earn Coins Task Cards */
-.pr-earn-header {
-  margin: 0;
-  padding: 6px 8px;
-  background: #eef6ff;
-  box-shadow: var(--win-bevel-cell);
-  font-size: 12px;
-  color: var(--win-navy);
-  font-weight: bold;
+/* Coin rewards */
+.pr-panel h2 + .pr-quest-list {
+  margin-top: 12px;
 }
 
 .pr-quest-list {
@@ -4098,21 +3949,6 @@ button.pr-flip-all-btn {
   word-break: break-all;
 }
 
-.pr-quest-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 8px;
-  background: #f8f8f5;
-  border: 1px solid #c8c8c0;
-}
-
-.pr-quest-item.is-done {
-  background: #eef8ee;
-  border-color: #99cc99;
-}
-
 .pr-quest-left {
   display: flex;
   align-items: center;
@@ -4121,22 +3957,10 @@ button.pr-flip-all-btn {
   flex: 1;
 }
 
-.pr-quest-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
 .pr-quest-title {
   font-size: 12px;
   font-weight: bold;
   color: var(--win-navy);
-}
-
-.pr-quest-sub {
-  font-size: 11px;
-  color: #444444;
 }
 
 .pr-quest-reward {
@@ -4150,10 +3974,6 @@ button.pr-flip-all-btn {
   font-weight: bold;
 }
 
-.pr-quest-right {
-  flex-shrink: 0;
-}
-
 .pr-quest-done {
   display: inline-block;
   padding: 3px 9px;
@@ -4164,48 +3984,203 @@ button.pr-flip-all-btn {
   border: 1px solid #003300;
 }
 
-/* Tab 3: My Cards (16-Card English Binder) */
+/* My cards */
 .pr-binder-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 6px 8px;
-  background: #f4f4ef;
-  box-shadow: var(--win-bevel-cell);
-  font-size: 11.5px;
-}
-
-.pr-binder-stats {
-  font-weight: bold;
-  color: var(--win-navy);
+  margin-bottom: 14px;
 }
 
 .pr-binder-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   gap: 7px;
 }
 
-.pr-binder-slot--empty {
-  min-height: 146px;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: #e6e6e0;
-  border: 1px dashed var(--win-grey);
-  color: #555555;
-  text-align: center;
+.pr-binder-value {
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: #333;
 }
 
-.pr-slot-unknown {
-  font-size: 18px;
-  font-weight: bold;
-  color: #777777;
+.pr-binder-value summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--win-navy);
+}
+
+.pr-binder-value:not([open]) + .pr-binder-grid .pr-card-val {
+  display: none;
+}
+
+@container pack (max-width: 475px) {
+  .pr-panel h2 {
+    font-size: 21px;
+  }
+
+  .pr-pull-grid {
+    grid-template-columns: 1fr;
+    margin-block: 4px;
+    gap: 5px;
+  }
+
+  .pr-pull-grid .pr-card {
+    display: grid;
+    grid-template-columns: 42px 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    text-align: left;
+    gap: 1px 8px;
+    min-height: 50px;
+    padding: 3px 7px 3px 3px;
+  }
+
+  .pr-pull-grid .pr-card-art {
+    grid-area: 1 / 1 / 3 / 2;
+    min-height: 0;
+  }
+
+  .pr-pull-grid .pr-card-name {
+    grid-area: 1 / 2;
+    font-size: 12px;
+  }
+
+  .pr-pull-grid .pr-card-meta {
+    grid-area: 2 / 2;
+    align-items: start;
+  }
+
+  .pr-pull-grid .pr-card-top {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+
+  .pr-pull-grid .pr-card-num {
+    display: none;
+  }
+
+  .pr-option {
+    gap: 14px;
+  }
+
+  .pr-result {
+    gap: 4px;
+  }
+
+  .pr-result .pr-action-btn {
+    margin: 0;
+  }
+}
+
+@container pack (max-height: 310px) {
+  .pr-stage {
+    gap: 4px;
+  }
+
+  .pr-stage h2 {
+    font-size: 19px;
+  }
+
+  .pr-stage p {
+    font-size: 13px;
+  }
+
+  button.pr-open,
+  button.pr-open:active {
+    gap: 12px;
+    padding-top: 6px;
+  }
+
+  .pr-open-label {
+    padding-block: 10px;
+  }
+
+  .pr-open .pr-wrapper {
+    font-size: clamp(80px, 43cqh, 136px);
+  }
+
+  .pr-done-art {
+    width: 48px;
+    height: 48px;
+    margin: 0;
+  }
+}
+
+@container pack (max-width: 475px) and (max-height: 350px) {
+  .pr-result .pr-pull-grid {
+    gap: 3px;
+    margin-block: 1px;
+  }
+
+  .pr-result .pr-card {
+    grid-template-columns: 32px 1fr auto;
+    min-height: 0;
+    padding: 1px 4px;
+    gap: 0 6px;
+  }
+
+  .pr-result .pr-card-art svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pr-result .pr-card-art {
+    padding-block: 1px;
+  }
+
+  .pr-result p {
+    display: none;
+  }
+
+  .pr-result .pr-card-name {
+    font-size: 11px;
+  }
+
+  .pr-option {
+    padding-block: 10px;
+  }
+
+  .pr-option .pr-wrapper {
+    font-size: 80px;
+  }
+}
+
+@container pack (min-width: 420px) and (max-height: 230px) {
+  .pr-stage:has(.pr-open) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    column-gap: 10px;
+    row-gap: 0;
+  }
+
+  .pr-stage:has(.pr-open) h2 {
+    align-self: end;
+  }
+
+  .pr-stage:has(.pr-open) p {
+    align-self: start;
+    font-size: 12px;
+  }
+
+  button.pr-open,
+  button.pr-open:active {
+    grid-area: 1 / 2 / 3 / 3;
+    padding: 0;
+  }
+
+  .pr-open .pr-wrapper {
+    font-size: 55cqh;
+  }
+}
+
+@container pack (max-height: 145px) {
+  .pr-open .pr-wrapper,
+  .pr-done-art {
+    display: none;
+  }
 }
 
 /* Idle 5-Mode Screensaver Canvas & Interactive HUD */
@@ -4514,16 +4489,9 @@ button.ss-hud-btn:active {
     display: inline;
   }
 
-  /* PackRipper mobile cards */
-  .pr-tabs button.pr-tab {
-    white-space: normal;
-    padding-inline: 3px;
-    min-height: 36px;
-  }
-
-  .pr-pull-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+  .pr-nav button {
+    min-height: 42px;
+    padding: 3px;
   }
 
   .pr-binder-grid {

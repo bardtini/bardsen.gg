@@ -1,6 +1,6 @@
 /* ==========================================================================
    PackRipper98 v4 — packripper.js
-   Server-verified, ADHD-friendly, 100% English booster pack simulator for bardsen.gg
+   Daily packs, collection and optional coin rewards for bardsen.gg
    Zero dependencies | Win98 UI | Real bardsen.org/api/packs verification
    ========================================================================== */
 (function () {
@@ -67,8 +67,8 @@
   };
 
   const PACKS = [
-    { id: "base98",     name: "Base Set '98",     edition: "ENGLISH EDITION",  cost: 100, dailyEligible: true,  themeClass: "pr-pack-card--base", icon: "px-pack", odds: "5 English cards · 1 Rare+ guaranteed" },
-    { id: "first-holo", name: "1st Edition Holo", edition: "1ST EDITION HOLO", cost: 200, dailyEligible: false, themeClass: "pr-pack-card--holo", icon: "px-star", odds: "5 English cards · Guaranteed Holo or Secret Gold!" },
+    { id: "base98", name: "Base Set ’98", cost: 100, dailyEligible: true, themeClass: "pr-pack-card--base", odds: "5 cards, including a Rare or better." },
+    { id: "first-holo", name: "1st Edition Holo", cost: 200, dailyEligible: false, themeClass: "pr-pack-card--holo", odds: "5 cards, including a Holo or Secret Gold." },
   ];
   const PACK_BY_ID = Object.create(null);
   PACKS.forEach((p) => { PACK_BY_ID[p.id] = p; });
@@ -138,10 +138,9 @@
   }
 
   function formatDuration(totalSec) {
-    const s = Math.max(0, Math.floor(totalSec));
-    return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
-      .map((n) => String(n).padStart(2, "0"))
-      .join(":");
+    const mins = Math.max(1, Math.ceil(totalSec / 60));
+    const hours = Math.floor(mins / 60);
+    return hours ? `${hours}h ${mins % 60}m` : `${mins} min`;
   }
 
   function getCountdownToMidnight() {
@@ -580,7 +579,7 @@
     server.online = false;
     server.status = "offline";
     updateChrome();
-    renderActiveTabSafe();
+    renderViewSafe();
   }
 
   async function syncSession(opts) {
@@ -590,6 +589,7 @@
     if (!server.online && !o.silent) {
       server.status = "connecting";
       updateChrome();
+      renderViewSafe();
     }
 
     sessionPromise = (async () => {
@@ -612,7 +612,6 @@
         }
 
         if (res.ok && res.data?.ok && res.data.state && res.data.token) {
-          const prevOnline = server.online;
           // The first server session imports local cards and packs, but not local coins.
           if (!hadToken && (hasLegacyCards || state.coins) && !storageGet(STORAGE_KEY + "_offline_backup")) {
             storageSet(STORAGE_KEY + "_offline_backup", JSON.stringify(state));
@@ -622,16 +621,14 @@
           server.status = "online";
           applyServerPayload(res.data);
           updateChrome();
-          if (!o.silent || !prevOnline || activeTab !== "earn" || !isEditingHostingInput()) {
-            renderActiveTabSafe();
-          }
+          renderViewSafe();
           return true;
         }
 
         server.online = false;
         server.status = "offline";
         updateChrome();
-        renderActiveTabSafe();
+        renderViewSafe();
         return false;
       } finally {
         sessionPromise = null;
@@ -787,34 +784,33 @@
       const isNew = explicitNew !== null ? explicitNew : (!(prevCards[card.id] > 0) && !seenNew.has(card.id));
       seenNew.add(card.id);
       const isHit = (entry && typeof entry === "object" && typeof entry.isHit === "boolean") ? entry.isHit : index === 4;
-      slots.push({ card, index, flipped: false, isHit, isNew });
+      slots.push({ card, index, isHit, isNew });
     });
 
-    return slots.length > 0 ? slots : null;
+    return slots.length === 5 ? slots : null;
   }
 
-  const canOpenPack = (pack) => (pack.dailyEligible && isDailyAvailable()) || state.coins >= pack.cost;
+  function showCards(pack, slots) {
+    activePull = { pack, slots };
+    playSfx("foilTear");
+    showView("reveal");
+    playFlipSfx(slots.map(slot => slot.card));
+  }
 
-  async function openSelectedPack() {
-    if (busy.open) return;
-    if (server.status === "connecting" && sessionPromise) {
-      busy.open = true;
-      renderOpenPanel();
-      await sessionPromise;
-      busy.open = false;
-    }
-
-    const pack = PACK_BY_ID[selectedPackId] || PACKS[0];
+  async function openPack(pack, price) {
+    if (busy.open || !pack || server.status === "connecting") return;
+    if (sessionPromise) await sessionPromise;
+    if (busy.open || !["open", "more"].includes(activeView)) return;
     const useDaily = pack.dailyEligible && isDailyAvailable();
-    if (!useDaily && state.coins < pack.cost) {
-      playSfx("click");
-      switchTab("earn");
+    // Never spend coins if the button the visitor chose was labeled free.
+    if (price !== (useDaily ? 0 : pack.cost) || price > state.coins) {
+      renderView();
       return;
     }
 
     if (server.online) {
       busy.open = true;
-      renderOpenPanel();
+      renderView();
       const prevCards = { ...state.cards };
       const res = await apiRequest("/open", {
         method: "POST",
@@ -825,14 +821,13 @@
 
       if (res.networkError) {
         markServerOffline();
-        showToast("Verification server offline — click again to open locally.", "info");
+        showToast("Connection lost. Try again to play offline.", "info");
         return;
       }
       if (!res.ok) {
         if (res.data) applyServerPayload(res.data);
         showToast(res.error || "Could not open pack.", "error");
-        updateChrome();
-        renderOpenPanel();
+        await syncSession({ silent: true });
         return;
       }
 
@@ -840,9 +835,9 @@
       const hasCollectionMap = applyServerPayload(res.data);
 
       if (!slots) {
-        showToast("Unexpected pack response from server. Please retry.", "error");
+        showToast("The pack could not be displayed. Check My cards.", "error");
         updateChrome();
-        renderOpenPanel();
+        renderView();
         return;
       }
       if (!hasCollectionMap) {
@@ -850,10 +845,7 @@
         saveState();
       }
 
-      activePull = { pack, slots };
-      playSfx("foilTear");
-      updateChrome();
-      renderOpenPanel();
+      showCards(pack, slots);
       return;
     }
 
@@ -867,14 +859,11 @@
       const isNew = !(state.cards[card.id] > 0) && !seenNew.has(card.id);
       seenNew.add(card.id);
       state.cards[card.id] = (state.cards[card.id] || 0) + 1;
-      return { card, index, flipped: false, isHit: index === 4, isNew };
+      return { card, index, isHit: index === 4, isNew };
     });
 
     saveState();
-    activePull = { pack, slots };
-    playSfx("foilTear");
-    updateChrome();
-    renderOpenPanel();
+    showCards(pack, slots);
   }
 
   // =========================================================================
@@ -1034,7 +1023,7 @@
       document.body.removeChild(a);
       if (revoke) setTimeout(() => URL.revokeObjectURL(url), 2000);
       playSfx("copy");
-      showToast("Saved 800×360 Pull PNG!", "success");
+      showToast("Image saved.", "success");
     };
     if (typeof canvas.toBlob === "function") {
       canvas.toBlob((b) => download(b ? URL.createObjectURL(b) : canvas.toDataURL("image/png"), Boolean(b)), "image/png");
@@ -1134,11 +1123,11 @@
     const who = uname ? `@${uname}` : "Discord";
     const toastText = data.alreadyVerified
       ? `${who} is already verified!`
-      : `Verified ${who}! +${awarded || 250} BC`;
+      : `Verified ${who}! +${awarded || 250} coins`;
     showToast(toastText, "success");
 
     updateChrome();
-    renderActiveTabSafe();
+    renderViewSafe();
     syncSession({ silent: true });
   }
 
@@ -1208,7 +1197,7 @@
 
     const awarded = Math.max(0, Math.floor(Number(res.data.awarded ?? res.data.coinsAdded ?? res.data.reward ?? 250) || 0));
     playSfx("coinClink");
-    showToast(`Verified MC: ${mcUser}! +${awarded || 250} BC`, "success");
+    showToast(`Verified MC: ${mcUser}! +${awarded || 250} coins`, "success");
     updateChrome();
     renderEarnPanel();
   }
@@ -1301,12 +1290,12 @@
     else playSfx("copy");
 
     if (server.tasks.hosting.activeCustomer) {
-      showToast(awarded > 0 ? `Active Bardsen Hosting server verified! +${awarded} BC` : "Active Bardsen Hosting customer verified!", "success");
+      showToast(awarded > 0 ? `Active Bardsen Hosting server verified! +${awarded} coins` : "Active Bardsen Hosting customer verified!", "success");
     } else if (server.tasks.hosting.accountVerified) {
       showToast(
         awarded > 0
-          ? `Bardsen Hosting account verified! +${awarded} BC (Activate a paid server for +700 BC more!)`
-          : (res.data.message || "Free account already verified — activate a paid server to claim the +700 BC bonus!"),
+          ? `Bardsen Hosting account verified! +${awarded} coins (Activate a paid server for +700 coins more!)`
+          : (res.data.message || "Free account already verified — activate a paid server to claim the +700 coins bonus!"),
         awarded > 0 ? "success" : "info",
       );
     } else {
@@ -1349,7 +1338,7 @@
       }
 
       playSfx("coinClink");
-      showToast(`Sold ${soldCount} extra ${soldCount === 1 ? "dupe" : "dupes"} for +${earned} BC!`, "success");
+      showToast(`Sold ${soldCount} ${soldCount === 1 ? "duplicate" : "duplicates"} for ${earned} coins.`, "success");
       updateChrome();
       renderBinderPanel();
       return;
@@ -1360,7 +1349,7 @@
     state.coins += stats.extraBc;
     saveState();
     playSfx("coinClink");
-    showToast(`Sold ${stats.extraCount} extra ${stats.extraCount === 1 ? "dupe" : "dupes"} for +${stats.extraBc} BC!`, "success");
+    showToast(`Sold ${stats.extraCount} ${stats.extraCount === 1 ? "duplicate" : "duplicates"} for ${stats.extraBc} coins.`, "success");
     updateChrome();
     renderBinderPanel();
   }
@@ -1369,7 +1358,7 @@
     const len = Number(messageLength) || 0;
     if (len < DIALUP_MIN_CHARS) {
       if (!isDialupDone()) {
-        showToast(`Message sent! Write ${DIALUP_MIN_CHARS}+ characters next time to earn +${DIALUP_REWARD_BC} BC.`, "info");
+        showToast(`Message sent! Write ${DIALUP_MIN_CHARS}+ characters next time to earn +${DIALUP_REWARD_BC} coins.`, "info");
       }
       return false;
     }
@@ -1400,9 +1389,9 @@
         state.quests.dialup = Date.now();
         saveState();
         playSfx("coinClink");
-        showToast(`Real Dialup message verified! +${awarded || DIALUP_REWARD_BC} BC`, "success");
+        showToast(`Real Dialup message verified! +${awarded || DIALUP_REWARD_BC} coins`, "success");
         updateChrome();
-        renderActiveTabSafe();
+        renderViewSafe();
         return true;
       }
 
@@ -1415,9 +1404,9 @@
     state.coins += DIALUP_REWARD_BC;
     saveState();
     playSfx("coinClink");
-    showToast(`Real Dialup message delivered! +${DIALUP_REWARD_BC} BC`, "success");
+    showToast(`Real Dialup message delivered! +${DIALUP_REWARD_BC} coins`, "success");
     updateChrome();
-    renderActiveTabSafe();
+    renderViewSafe();
     return true;
   }
 
@@ -1433,9 +1422,9 @@
     state.coins += DIALUP_REWARD_BC;
     saveState();
     playSfx("coinClink");
-    showToast(`Real Dialup message delivered! +${DIALUP_REWARD_BC} BC`, "success");
+    showToast(`Real Dialup message delivered! +${DIALUP_REWARD_BC} coins`, "success");
     updateChrome();
-    renderActiveTabSafe();
+    renderViewSafe();
     return true;
   }
 
@@ -1443,8 +1432,7 @@
   // 8. UI Chrome, Tabs, Toast & Visibility-Gated Countdown Timer
   // =========================================================================
   let rootEl = null;
-  let activeTab = "open";
-  let selectedPackId = "base98";
+  let activeView = "open";
   let activePull = null;
   let toastState = null;
   let toastTimer = null;
@@ -1482,10 +1470,11 @@
       if (isDailyAvailable()) {
         stopCountdownTimer();
         updateChrome();
-        if (activeTab === "open") renderOpenPanel();
+        if (activeView === "open" || activeView === "more") renderView();
         return;
       }
-      updateDailyPill();
+      const next = rootEl.querySelector("[data-pr-daily]");
+      if (next) next.textContent = getDailyCountdownText();
     }, 1000);
   }
 
@@ -1494,48 +1483,11 @@
     if (pip) pip.hidden = !isDailyAvailable();
   }
 
-  function updateDailyPill() {
-    const pill = rootEl && rootEl.querySelector("[data-pr-daily]");
-    if (!pill) return;
-    const ready = isDailyAvailable();
-    pill.textContent = ready ? "Free Daily Pack: READY" : `Free Daily in ${getDailyCountdownText()}`;
-    pill.className = ready ? "pr-daily-pill pr-daily-pill--ready" : "pr-daily-pill pr-daily-pill--wait";
-  }
-
-  function updateServerStatusPill() {
-    const pill = rootEl && rootEl.querySelector("[data-pr-status]");
-    const label = rootEl && rootEl.querySelector("[data-pr-status-label]");
-    if (!pill || !label) return;
-    if (server.status === "online") {
-      pill.className = "pr-status-pill pr-status-pill--live";
-      pill.title = "Connected to bardsen.org verification server";
-      label.textContent = "Live";
-    } else if (server.status === "connecting") {
-      pill.className = "pr-status-pill pr-status-pill--connecting";
-      pill.title = "Connecting to bardsen.org verification server";
-      label.textContent = "Connecting...";
-    } else {
-      pill.className = "pr-status-pill pr-status-pill--offline";
-      pill.title = "PackRipper is offline. You can still open a daily pack on this device.";
-      label.textContent = "Offline play";
-    }
-  }
-
   function updateChrome() {
     updateFreePip();
     if (!rootEl) return;
-    const coinsNode = rootEl.querySelector("[data-pr-coins]");
-    if (coinsNode) coinsNode.textContent = state.coins.toLocaleString("en-US");
-    updateServerStatusPill();
-    updateDailyPill();
-    const stats = computeCollectionStats();
-    const binderTab = rootEl.querySelector('[data-pr-tab="binder"]');
-    if (binderTab) binderTab.textContent = `3. My Cards (${stats.owned}/${stats.total})`;
-    rootEl.querySelectorAll("[data-pr-tab]").forEach((btn) => {
-      const current = btn.dataset.prTab === activeTab;
-      btn.classList.toggle("is-active", current);
-      btn.setAttribute("aria-selected", String(current));
-    });
+    const notice = rootEl.querySelector("[data-pr-offline]");
+    notice.hidden = server.status !== "offline";
     syncCountdownTimer();
   }
 
@@ -1557,82 +1509,76 @@
     el.textContent = toastState ? toastState.message : "";
   }
 
-  function switchTab(tabId) {
-    if (tabId !== "open" && tabId !== "earn" && tabId !== "binder") return;
-    activeTab = tabId;
+  function showView(view) {
+    activeView = view;
+    clearTimeout(toastTimer);
+    toastState = null;
+    renderToast();
     updateChrome();
-    renderActiveTab();
+    renderView();
+    const panel = rootEl.querySelector("[data-pr-panel]");
+    panel.scrollTop = 0;
+    const heading = panel.querySelector("h2");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
   }
 
-  function renderActiveTab() {
+  function renderView() {
     if (!rootEl) return;
-    if (activeTab === "open") renderOpenPanel();
-    else if (activeTab === "earn") renderEarnPanel();
+    if (activeView === "open") renderOpenPanel();
+    else if (activeView === "reveal") renderRevealPanel();
+    else if (activeView === "more") renderMorePanel();
+    else if (activeView === "earn") renderEarnPanel();
     else renderBinderPanel();
+
+    const actions = {
+      open:   [["binder", "My cards", "px-folder"], ["more", "More packs", "px-star"]],
+      reveal: [["open", "Done"], ["binder", "My cards", "px-folder"]],
+      more:   [["open", "Daily pack", "px-pack"], ["binder", "My cards", "px-folder"]],
+      earn:   [["more", "Back to packs"], ["open", "Daily pack", "px-pack"]],
+      binder: [["open", "Daily pack", "px-pack"], ["more", "More packs", "px-star"]],
+    };
+    const footer = rootEl.querySelector(".pr-nav");
+    footer.innerHTML = actions[activeView].map(([view, label, icon]) =>
+      `<button type="button" data-pr-view="${view}"${busy.open ? " disabled" : ""}>
+        ${icon ? `<svg class="px-icon" aria-hidden="true"><use href="#${icon}"></use></svg>` : ""}${label}
+      </button>`).join("");
   }
 
-  function renderActiveTabSafe() {
-    if (!rootEl) return;
-    if (activeTab === "earn" && isEditingHostingInput()) return;
-    renderActiveTab();
+  function renderViewSafe() {
+    if (activeView === "earn" && isEditingHostingInput()) return;
+    renderView();
   }
 
   function buildShell() {
-    const stats = computeCollectionStats();
     rootEl.innerHTML = `<div class="pr-app">
-      <div class="pr-topbar">
-        <div class="pr-topbar-left">
-          <span class="pr-coin-badge">Coins: <strong data-pr-coins>${state.coins.toLocaleString("en-US")}</strong> BC</span>
-          <span class="pr-status-pill pr-status-pill--connecting" data-pr-status title="Connecting to bardsen.org verification server">
-            <span class="pr-status-dot" aria-hidden="true"></span>
-            <span data-pr-status-label>Connecting...</span>
-          </span>
-        </div>
-        <span class="pr-daily-pill" data-pr-daily></span>
+      <div class="pr-toast" data-pr-toast role="status" hidden></div>
+      <div class="pr-offline-banner" data-pr-offline hidden>
+        <span>Offline play. Cards save on this device.</span>
+        <button type="button" class="pr-quest-btn" data-pr-retry-server>Retry</button>
       </div>
-      <div class="pr-tabs" role="tablist" aria-label="PackRipper98 Tabs">
-        <button type="button" role="tab" class="pr-tab is-active" data-pr-tab="open" aria-selected="true">1. Open Pack</button>
-        <button type="button" role="tab" class="pr-tab" data-pr-tab="earn" aria-selected="false">2. Earn Coins</button>
-        <button type="button" role="tab" class="pr-tab" data-pr-tab="binder" aria-selected="false">3. My Cards (${stats.owned}/${stats.total})</button>
-      </div>
-      <div class="pr-toast" data-pr-toast role="status" aria-live="polite" hidden></div>
-      <div class="pr-panel" data-pr-panel></div>
+      <section class="pr-panel" data-pr-panel tabindex="-1" aria-label="PackRipper"></section>
+      <nav class="pr-nav" aria-label="PackRipper menus"></nav>
     </div>`;
 
-    const tabs = Array.from(rootEl.querySelectorAll("[data-pr-tab]"));
-    tabs.forEach((btn, idx) => {
-      btn.addEventListener("click", () => {
-        playSfx("click");
-        switchTab(btn.dataset.prTab);
-      });
-      btn.addEventListener("keydown", (e) => {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        e.preventDefault();
-        const next = tabs[(idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
-        next.focus();
-        playSfx("click");
-        switchTab(next.dataset.prTab);
-      });
-    });
-
-    const panel = rootEl.querySelector("[data-pr-panel]");
-    panel.addEventListener("click", handlePanelClick);
-    panel.addEventListener("input", handlePanelInput);
-    panel.addEventListener("keydown", handlePanelKeydown);
+    const app = rootEl.querySelector(".pr-app");
+    app.addEventListener("click", handlePanelClick);
+    app.addEventListener("input", handlePanelInput);
+    app.addEventListener("keydown", handlePanelKeydown);
   }
 
-  // =========================================================================
-  // 9. Tab 1 (Open Pack), Tab 2 (5 Real Verified Tasks) & Tab 3 (My Cards)
-  // =========================================================================
+  // Pack screens and collection
   function cardFaceHtml(card, opts) {
     const meta = RARITY_META[card.rarity];
     const badge = opts.isNew ? `<span class="pr-card-new">NEW</span>`
-      : opts.qty ? `<span class="pr-card-qty">&times;${opts.qty}</span>` : "";
+      : opts.qty > 1 ? `<span class="pr-card-qty">&times;${opts.qty}</span>` : "";
     return `<div class="pr-card-top"><span class="pr-card-num">#${esc(card.num)}</span>${badge}</div>` +
       `<div class="pr-card-art"><svg class="px-icon-lg" aria-hidden="true"><use href="#${esc(card.icon)}"></use></svg></div>` +
       `<div class="pr-card-name">${esc(card.name)}</div>` +
       `<div class="pr-card-meta"><span class="pr-rarity-pill pr-rarity-pill--${esc(card.rarity)}">${esc(meta.label)}</span>` +
-      `<span class="pr-card-val">${esc(fmtCardPrice(card.usd))}</span></div>`;
+      `${opts.qty ? `<span class="pr-card-val">${esc(fmtCardPrice(card.usd))}</span>` : ""}</div>`;
   }
 
   function playFlipSfx(cards) {
@@ -1641,103 +1587,120 @@
     else playSfx("cardFlip");
   }
 
+  function packArt(pack) {
+    return `<span class="pr-wrapper ${pack.themeClass}" aria-hidden="true">
+      <span class="pr-pack-crimp"></span>
+      <span class="pr-pack-body">
+        <span class="pr-logo">BARDSEN <em>98</em></span>
+        <svg class="pr-foil-art" viewBox="0 0 64 36" shape-rendering="crispEdges">
+          <path d="M2 26h60v2H2zm6 5h48v1H8z" fill="#8eeaff" opacity=".55"/>
+          <path fill="#ffed79" d="M10 2h2v4h4v2h-4v4h-2V8H6V6h4zm42 13h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>
+          <path fill="white" d="M17 17h1v2h2v1h-2v2h-1v-2h-2v-1h2zM48 4h1v2h2v1h-2v2h-1V7h-2V6h2zM5 15h2v2H5zM57 3h2v2h-2z"/>
+          <use href="#${pack.dailyEligible ? "px-computer" : "px-star"}" x="16" y="2" width="32" height="32"></use>
+        </svg>
+        <span class="pr-edition">${esc(pack.name)}</span>
+      </span>
+      <span class="pr-pack-crimp"></span>
+    </span>`;
+  }
+
   function renderOpenPanel() {
-    const panel = rootEl && rootEl.querySelector("[data-pr-panel]");
-    if (!panel) return;
-    const dailyReady = isDailyAvailable();
-    const pack = PACK_BY_ID[selectedPackId] || PACKS[0];
-
-    const selectorHtml = PACKS.map((p) => {
-      const sel = p.id === selectedPackId;
-      const price = p.dailyEligible && dailyReady ? "Free Daily" : `${p.cost} BC`;
-      return `<button type="button" class="pr-pack-choice${sel ? " is-selected" : ""}" data-pr-pack="${esc(p.id)}" aria-pressed="${sel}">` +
-        `<span class="pr-pack-choice-name">${esc(p.name)}</span><span class="pr-pack-choice-price">${esc(price)}</span></button>`;
-    }).join("");
-
-    let stageHtml = "";
-    if (!activePull) {
-      const useDaily = pack.dailyEligible && dailyReady;
-      const affordable = useDaily || state.coins >= pack.cost;
-      const cta = busy.open
-        ? "OPENING PACK..."
-        : useDaily
-          ? "OPEN FREE DAILY PACK"
-          : affordable
-            ? `OPEN PACK (${pack.cost} BC)`
-            : "NEED MORE COINS → EARN COINS";
-
-      stageHtml = `<div class="pr-stage">
-        <div class="pr-pack-card ${esc(pack.themeClass)}" data-pr-open-pack role="button" tabindex="0" aria-label="${esc(pack.name)} — ${esc(cta)}">
-          <div class="pr-pack-crimp"></div>
-          <div class="pr-pack-body">
-            <span class="pr-pack-edition">${esc(pack.edition)}</span>
-            <svg class="px-icon-lg" aria-hidden="true"><use href="#${esc(pack.icon)}"></use></svg>
-            <div class="pr-pack-title">${esc(pack.name)}</div>
-            <div class="pr-pack-odds">${esc(pack.odds)}</div>
-          </div>
-          <div class="pr-pack-crimp"></div>
-        </div>
-        <button type="button" class="pr-open-btn${affordable ? "" : " pr-open-btn--earn"}" data-pr-open-pack${busy.open ? " disabled" : ""}>${esc(cta)}</button>
-      </div>`;
-    } else {
-      const allFlipped = activePull.slots.every((s) => s.flipped);
-      const cardsHtml = activePull.slots.map((s) => (
-        !s.flipped
-          ? `<button type="button" class="pr-card is-facedown" data-pr-slot="${s.index}" aria-label="Card ${s.index + 1} — Click to Flip"><span class="pr-card-back-q">?</span><span class="pr-card-back-hint">Click to Flip</span></button>`
-          : `<div class="pr-card is-flipped pr-rarity-${esc(s.card.rarity)}${s.isHit ? " pr-card--hit" : ""}" data-pr-slot="${s.index}">${cardFaceHtml(s.card, { isNew: s.isNew })}</div>`
-      )).join("");
-
-      const totalUsd = activePull.slots.reduce((sum, s) => sum + s.card.usd, 0);
-      const footerHtml = !allFlipped
-        ? `<div class="pr-pull-footer"><button type="button" class="pr-flip-all-btn" data-pr-flip-all>Flip All 5</button></div>`
-        : `<div class="pr-pull-footer">
-            <div class="pr-pull-summary">Pull Value: <strong>${esc(fmtUsdNok(totalUsd))}</strong></div>
-            <div class="pr-pull-actions">
-              <button type="button" class="pr-action-btn pr-action-btn--primary" data-pr-again${busy.open ? " disabled" : ""}>${busy.open ? "Opening..." : canOpenPack(pack) ? "Open Another" : "Earn More Coins"}</button>
-              <button type="button" class="pr-action-btn" data-pr-save-png>Save Pull PNG</button>
-            </div>
-          </div>`;
-
-      stageHtml = `<div class="pr-stage"><div class="pr-pull-grid">${cardsHtml}</div>${footerHtml}</div>`;
+    const panel = rootEl.querySelector("[data-pr-panel]");
+    const daily = PACKS[0];
+    if (server.status === "connecting") {
+      panel.innerHTML = '<div class="pr-stage" role="status">Checking your daily pack…</div>';
+      return;
     }
-    panel.innerHTML = `<div class="pr-pack-selector">${selectorHtml}</div>${stageHtml}`;
+    if (!isDailyAvailable()) {
+      panel.innerHTML = `<div class="pr-stage">
+        <svg class="pr-done-art" aria-hidden="true"><use href="#px-folder"></use></svg>
+        <h2>Today’s pack is open</h2>
+        <p>Next free pack in <strong data-pr-daily>${getDailyCountdownText()}</strong>.</p>
+        ${activePull ? '<button type="button" class="pr-action-btn" data-pr-view="reveal">See last pack</button>' : ""}
+      </div>`;
+      return;
+    }
+    panel.innerHTML = `<div class="pr-stage">
+      <h2>Your daily pack</h2>
+      <p>Get 5 free cards a day. Collect all ${CARDS.length}.</p>
+      <button type="button" class="pr-open" data-pr-open-pack="${daily.id}" data-price="0"${busy.open ? " disabled" : ""}>
+        ${packArt(daily)}
+        <span class="pr-open-label">${busy.open ? "Opening…" : "Open free pack"}</span>
+      </button>
+    </div>`;
+  }
+
+  function renderRevealPanel() {
+    const { slots } = activePull;
+    const fresh = slots.filter(slot => slot.isNew).length;
+    const summary = fresh === slots.length ? "All five are new!" :
+      fresh === 0 ? "All five are duplicates." : `${fresh} new and ${slots.length - fresh} ${fresh === slots.length - 1 ? "duplicate" : "duplicates"}.`;
+    const cards = slots.map(({ card, isNew }) =>
+      `<div class="pr-card pr-rarity-${card.rarity}">
+        ${cardFaceHtml(card, { isNew: isNew && fresh < slots.length })}
+      </div>`).join("");
+    rootEl.querySelector("[data-pr-panel]").innerHTML = `<div class="pr-stage pr-result">
+      <h2>5 cards saved</h2>
+      <p>${summary}</p>
+      <div class="pr-pull-grid">${cards}</div>
+      <button type="button" class="pr-action-btn" data-pr-save-png>
+        <svg class="px-icon" aria-hidden="true"><use href="#px-floppy"></use></svg>Save image
+      </button>
+    </div>`;
+  }
+
+  function renderMorePanel() {
+    const choices = PACKS.map(pack => {
+      const cost = pack.dailyEligible && isDailyAvailable() ? 0 : pack.cost;
+      const disabled = busy.open || cost > state.coins || server.status === "connecting";
+      const label = cost ? `Open for ${cost} coins` : "Open free pack";
+      return `<div class="pr-option">
+        ${packArt(pack)}
+        <div><strong>${esc(pack.name)}</strong><p>${esc(pack.odds)}</p>
+          <button type="button" class="pr-action-btn pr-action-btn--primary" aria-label="${label} · ${esc(pack.name)}" data-pr-open-pack="${pack.id}" data-price="${cost}"${disabled ? " disabled" : ""}>${label}</button>
+        </div>
+      </div>`;
+    }).join("");
+    rootEl.querySelector("[data-pr-panel]").innerHTML = `<div class="pr-more">
+      <h2>More packs</h2>
+      <div class="pr-wallet"><strong>${state.coins.toLocaleString("en-US")} coins</strong>
+        <button type="button" class="pr-action-btn" data-pr-view="earn"${busy.open ? " disabled" : ""}>Earn coins</button>
+      </div>
+      ${choices}
+    </div>`;
   }
 
   function renderEarnPanel() {
+    if (activeView !== "earn") return;
     const panel = rootEl && rootEl.querySelector("[data-pr-panel]");
     if (!panel) return;
 
     const online = server.online;
-    const offlineAttr = online ? "" : ' disabled title="Waiting for bardsen.org verification server"';
-    const offlineBanner = server.status === "offline"
-      ? `<div class="pr-offline-banner" role="alert">
-          <span>PackRipper is offline. You can still open a free daily pack on this device. Online rewards are paused.</span>
-          <button type="button" class="pr-quest-btn" data-pr-retry-server${busy.retry ? " disabled" : ""}>${busy.retry ? "Retrying..." : "Retry"}</button>
-        </div>`
-      : server.status === "connecting"
-        ? `<div class="pr-offline-banner"><span>Connecting to bardsen.org verification server...</span></div>`
-        : "";
+    if (server.status === "connecting") {
+      panel.innerHTML = '<div class="pr-stage" role="status">Checking rewards…</div>';
+      return;
+    }
 
-    // Task 1: Discord OAuth (+250 BC)
+    // Task 1: Discord OAuth (+250 coins)
     const dTask = server.tasks.discord;
     const discordCard = `<div class="pr-task-card${dTask.verified ? " is-done" : ""}">
       <div class="pr-task-head">
         <div class="pr-quest-left">
           <svg class="px-icon-md" aria-hidden="true"><use href="#px-discord"></use></svg>
-          <div class="pr-quest-title"><span>Join Bardsen Hosting Discord</span><span class="pr-quest-reward">+250 BC</span></div>
+          <div class="pr-quest-title"><span>Join Bardsen Hosting Discord</span><span class="pr-quest-reward">+250 coins</span></div>
         </div>
         ${dTask.verified ? `<span class="pr-quest-done">Verified${dTask.username ? ` @${esc(dTask.username)}` : ""} &#10003;</span>` : ""}
       </div>
       <div class="pr-task-desc">${dTask.verified
         ? `Verified${dTask.username ? ` @${esc(dTask.username)}` : ""} &mdash; thanks for joining the community!`
-        : "Join the server first, then click Verify Discord (real OAuth check &mdash; 0 BC for just clicking the link)."}</div>
+        : "Join the server first, then click Verify Discord (real OAuth check &mdash; 0 coins for just clicking the link)."}</div>
       ${dTask.verified ? "" : `<div class="pr-task-controls">
         <a class="pr-quest-btn" href="${DISCORD_INVITE_URL}" target="_blank" rel="noopener noreferrer">Join Discord</a>
-        <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-discord-verify${busy.discord ? " disabled" : offlineAttr}>${busy.discord ? "Waiting for Discord..." : "Verify Discord"}</button>
+        <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-discord-verify${busy.discord ? " disabled" : ""}>${busy.discord ? "Waiting for Discord..." : "Verify Discord"}</button>
       </div>`}
     </div>`;
 
-    // Task 2: Play on Bardsen SMP (+250 BC)
+    // Task 2: Play on Bardsen SMP (+250 coins)
     const sTask = server.tasks.smp;
     const smpControls = sTask.verified
       ? `<div class="pr-task-controls">
@@ -1750,11 +1713,11 @@
             <button type="button" class="pr-quest-btn" data-pr-copy-ip>Copy IP</button>
           </div>
           <div class="pr-task-controls">
-            <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-smp-verify${busy.smpVerify ? " disabled" : offlineAttr}>${busy.smpVerify ? "Checking Chat..." : "Verify in Game"}</button>
-            <button type="button" class="pr-quest-btn" data-pr-smp-challenge${busy.smpChallenge ? " disabled" : offlineAttr}>${busy.smpChallenge ? "Getting..." : "New Code"}</button>
+            <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-smp-verify${busy.smpVerify ? " disabled" : ""}>${busy.smpVerify ? "Checking Chat..." : "Verify in Game"}</button>
+            <button type="button" class="pr-quest-btn" data-pr-smp-challenge${busy.smpChallenge ? " disabled" : ""}>${busy.smpChallenge ? "Getting..." : "New Code"}</button>
           </div>`
         : `<div class="pr-task-controls">
-            <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-smp-challenge${busy.smpChallenge ? " disabled" : offlineAttr}>${busy.smpChallenge ? "Getting Code..." : "Get SMP Code"}</button>
+            <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-smp-challenge${busy.smpChallenge ? " disabled" : ""}>${busy.smpChallenge ? "Getting Code..." : "Get SMP Code"}</button>
             <button type="button" class="pr-quest-btn" data-pr-copy-ip>Copy IP (${SMP_IP})</button>
           </div>`;
 
@@ -1762,7 +1725,7 @@
       <div class="pr-task-head">
         <div class="pr-quest-left">
           <svg class="px-icon-md" aria-hidden="true"><use href="#px-smp"></use></svg>
-          <div class="pr-quest-title"><span>Play on Bardsen SMP</span><span class="pr-quest-reward">+250 BC</span></div>
+          <div class="pr-quest-title"><span>Play on Bardsen SMP</span><span class="pr-quest-reward">+250 coins</span></div>
         </div>
         ${sTask.verified ? `<span class="pr-quest-done">Verified MC: ${esc(sTask.username || "Player")} &#10003;</span>` : ""}
       </div>
@@ -1774,36 +1737,36 @@
       ${smpControls}
     </div>`;
 
-    // Task 3: Bardsen Hosting Account (+300 BC / +1,000 BC)
+    // Task 3: Bardsen Hosting Account (+300 coins / +1,000 coins)
     const hTask = server.tasks.hosting;
     const hostingBadge = hTask.activeCustomer
-      ? `<span class="pr-quest-done">Active Server &#10003; (+1,000 BC)</span>`
+      ? `<span class="pr-quest-done">Active Server &#10003; (+1,000 coins)</span>`
       : hTask.accountVerified
         ? `<span class="pr-quest-done">Account Verified &#10003;</span>`
         : "";
     const hostingRewardLabel = hTask.activeCustomer
-      ? "+1,000 BC"
+      ? "+1,000 coins"
       : hTask.accountVerified
-        ? "+700 BC Upgrade"
-        : "+300 BC / +1,000 BC";
+        ? "+700 coins Upgrade"
+        : "+300 coins / +1,000 coins";
     const hostingDesc = hTask.activeCustomer
-      ? "Active Bardsen Hosting customer verified &mdash; full +1,000 BC unlocked!"
+      ? "Active Bardsen Hosting customer verified &mdash; full +1,000 coins unlocked!"
       : hTask.accountVerified
-        ? "Free account verified (+300 BC &#10003;). Activate any paid server on bardsen.org and re-verify below for +700 BC more!"
-        : "Verify your bardsen.org account email for +300 BC &mdash; or +1,000 BC with an active paid server!";
+        ? "Free account verified (+300 coins &#10003;). Activate any paid server on bardsen.org and re-verify below for +700 coins more!"
+        : "Verify your bardsen.org account email for +300 coins &mdash; or +1,000 coins with an active paid server!";
 
     const hostingBody = hTask.activeCustomer
       ? `<div class="pr-task-controls">
           <a class="pr-quest-btn" href="${HOSTING_URL}" target="_blank" rel="noopener noreferrer">Open bardsen.org</a>
         </div>`
       : `<div class="pr-inline-form">
-          <input type="email" class="pr-input" data-pr-hosting-email placeholder="your@email.com (bardsen.org)" value="${esc(hostingUi.email)}" autocomplete="email" aria-label="Bardsen Hosting account email"${offlineAttr} />
-          <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-hosting-send${busy.hostingSend ? " disabled" : offlineAttr}>${busy.hostingSend ? "Sending..." : hostingUi.codeSent ? "Resend Code" : "Send Code"}</button>
+          <input type="email" class="pr-input" data-pr-hosting-email placeholder="your@email.com (bardsen.org)" value="${esc(hostingUi.email)}" autocomplete="email" aria-label="Bardsen Hosting account email" />
+          <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-hosting-send${busy.hostingSend ? " disabled" : ""}>${busy.hostingSend ? "Sending..." : hostingUi.codeSent ? "Resend Code" : "Send Code"}</button>
           <a class="pr-quest-btn" href="${HOSTING_URL}" target="_blank" rel="noopener noreferrer">Sign up at bardsen.org</a>
         </div>
         ${hostingUi.codeSent ? `<div class="pr-inline-form">
-          <input type="text" inputmode="numeric" maxlength="6" class="pr-input pr-input--code" data-pr-hosting-code placeholder="6-digit email code" value="${esc(hostingUi.code)}" autocomplete="one-time-code" aria-label="6-digit email verification code"${offlineAttr} />
-          <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-hosting-verify${busy.hostingVerify ? " disabled" : offlineAttr}>${busy.hostingVerify ? "Verifying..." : "Verify Code"}</button>
+          <input type="text" inputmode="numeric" maxlength="6" class="pr-input pr-input--code" data-pr-hosting-code placeholder="6-digit email code" value="${esc(hostingUi.code)}" autocomplete="one-time-code" aria-label="6-digit email verification code" />
+          <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-hosting-verify${busy.hostingVerify ? " disabled" : ""}>${busy.hostingVerify ? "Verifying..." : "Verify Code"}</button>
         </div>` : ""}`;
 
     const hostingCard = `<div class="pr-task-card${hTask.activeCustomer ? " is-done" : ""}">
@@ -1818,7 +1781,7 @@
       ${hostingBody}
     </div>`;
 
-    // Task 4: Real Server-Tracked Referrals (+150 BC each, up to 5/day)
+    // Task 4: Real Server-Tracked Referrals (+150 coins each, up to 5/day)
     const rTask = server.tasks.referral;
     const hasRef = online && Boolean(server.refCode);
     const refUrl = hasRef ? `${SITE_URL}/?ref=${server.refCode}` : `${SITE_URL}/?ref=...`;
@@ -1826,7 +1789,7 @@
       <div class="pr-task-head">
         <div class="pr-quest-left">
           <svg class="px-icon-md" aria-hidden="true"><use href="#px-globe"></use></svg>
-          <div class="pr-quest-title"><span>Invite someone to bardsen.gg</span><span class="pr-quest-reward">+150 BC each (up to ${rTask.dailyCap}/day)</span></div>
+          <div class="pr-quest-title"><span>Invite someone to bardsen.gg</span><span class="pr-quest-reward">+150 coins each (up to ${rTask.dailyCap}/day)</span></div>
         </div>
       </div>
       <div class="pr-task-desc">Share your link to earn coins when a new visitor uses it.</div>
@@ -1837,18 +1800,18 @@
       <div class="pr-task-meta">Verified referrals: <strong>${rTask.total}</strong> (${rTask.today}/${rTask.dailyCap} today)</div>
     </div>`;
 
-    // Task 5: Send a Real Message via Dialup Me (+200 BC)
+    // Task 5: Send a Real Message via Dialup Me (+200 coins)
     const dialDone = isDialupDone();
     const dialupCard = `<div class="pr-task-card${dialDone ? " is-done" : ""}">
       <div class="pr-task-head">
         <div class="pr-quest-left">
           <svg class="px-icon-md" aria-hidden="true"><use href="#px-modem"></use></svg>
-          <div class="pr-quest-title"><span>Send Daniel a message</span><span class="pr-quest-reward">+200 BC</span></div>
+          <div class="pr-quest-title"><span>Send Daniel a message</span><span class="pr-quest-reward">+200 coins</span></div>
         </div>
         ${dialDone ? `<span class="pr-quest-done">Verified &#10003;</span>` : ""}
       </div>
       <div class="pr-task-desc">${dialDone
-        ? "Message delivered. You earned 200 BC."
+        ? "Message delivered. You earned 200 coins."
         : `Send a message of at least ${DIALUP_MIN_CHARS} characters through Contact. You earn coins once, after delivery.`}</div>
       ${dialDone ? "" : `<div class="pr-task-controls">
         <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-open-dialup>Open Contact</button>
@@ -1863,26 +1826,35 @@
       available.referrals && hasRef && referralCard,
       (available.dialup || server.status === "offline") && dialupCard,
     ].filter(Boolean);
-    panel.innerHTML = `<p class="pr-earn-header">Earn Bardsen Coins (BC) to open more packs.</p>` +
-      `${offlineBanner}<div class="pr-quest-list">${tasks.join("")}</div>`;
+    panel.innerHTML = `<h2>Earn coins</h2>` +
+      `<div class="pr-quest-list">${tasks.join("")}</div>`;
   }
 
   function renderBinderPanel() {
-    const panel = rootEl && rootEl.querySelector("[data-pr-panel]");
-    if (!panel) return;
+    if (activeView !== "binder") return;
+    const panel = rootEl.querySelector("[data-pr-panel]");
     const stats = computeCollectionStats();
-    const cardsHtml = CARDS.map((c) => {
-      const qty = state.cards[c.id] || 0;
-      if (qty > 0) return `<div class="pr-binder-card pr-rarity-${esc(c.rarity)}">${cardFaceHtml(c, { qty })}</div>`;
-      return `<div class="pr-binder-slot--empty"><span class="pr-card-num">#${esc(c.num)}</span><span class="pr-slot-unknown">???</span>` +
-        `<span class="pr-rarity-pill pr-rarity-pill--${esc(c.rarity)}">${esc(RARITY_META[c.rarity].label)}</span></div>`;
-    }).join("");
-
-    const sellDisabled = stats.extraCount <= 0 || busy.sell;
+    if (!stats.owned) {
+      panel.innerHTML = `<div class="pr-stage">
+        <svg class="pr-done-art" aria-hidden="true"><use href="#px-folder"></use></svg>
+        <h2>My cards</h2>
+        <p>Open your daily pack to start collecting.</p>
+      </div>`;
+      return;
+    }
+    const cardsHtml = CARDS.filter(c => state.cards[c.id]).map(c =>
+      `<div class="pr-binder-card pr-rarity-${c.rarity}">${cardFaceHtml(c, { qty: state.cards[c.id] })}</div>`).join("");
     panel.innerHTML = `<div class="pr-binder-bar">
-      <span class="pr-binder-stats">Owned: <strong>${stats.owned}/${stats.total}</strong> &middot; Est. Value: <strong>${esc(fmtUsdNok(stats.totalUsd))}</strong></span>
-      <button type="button" class="pr-sell-dupes-btn" data-pr-sell-dupes${sellDisabled ? " disabled" : ""}>${busy.sell ? "Selling..." : `Sell Extra Dupes (+${stats.extraBc} BC)`}</button>
-    </div><div class="pr-binder-grid">${cardsHtml}</div>`;
+      <div><h2>My cards</h2><span>${stats.owned} of ${stats.total} collected</span></div>
+      ${stats.extraCount ? `<button type="button" class="pr-sell-dupes-btn" data-pr-sell-dupes${busy.sell ? " disabled" : ""}>
+        ${busy.sell ? "Selling…" : `Sell ${stats.extraCount} ${stats.extraCount === 1 ? "duplicate" : "duplicates"} for ${stats.extraBc} coins`}
+      </button>` : ""}
+    </div>
+    <details class="pr-binder-value">
+      <summary>Card values</summary>
+      Estimated collection value: ${esc(fmtUsdNok(stats.totalUsd))}
+    </details>
+    <div class="pr-binder-grid">${cardsHtml}</div>`;
   }
 
   function openDialupWindow() {
@@ -1893,7 +1865,6 @@
       const win = document.getElementById("dialup-window");
       if (win) win.classList.remove("is-hidden");
     }
-    showToast(`Dialup Me opened — send a ${DIALUP_MIN_CHARS}+ char message for +${DIALUP_REWARD_BC} BC!`, "info");
   }
 
   function handlePanelInput(e) {
@@ -1919,54 +1890,22 @@
       verifyHostingCode();
       return;
     }
-    if ((e.key === "Enter" || e.key === " ") && t.tagName !== "BUTTON" && t.tagName !== "INPUT" && t.closest("[data-pr-open-pack]")) {
-      e.preventDefault();
-      openSelectedPack();
-    }
   }
 
   async function handlePanelClick(e) {
     const t = e.target;
 
-    // Tab 1: Pack selection & opening
-    const packBtn = t.closest("[data-pr-pack]");
-    if (packBtn && PACK_BY_ID[packBtn.dataset.prPack]) {
+    if (busy.open || busy.sell) return;
+    const view = t.closest("[data-pr-view]");
+    if (view) {
       playSfx("click");
-      selectedPackId = packBtn.dataset.prPack;
-      activePull = null;
-      renderOpenPanel();
-      return;
-    }
-    if (t.closest("[data-pr-open-pack]")) {
-      await openSelectedPack();
+      showView(view.dataset.prView);
       return;
     }
 
-    const slotBtn = t.closest("button[data-pr-slot]");
-    if (slotBtn && activePull) {
-      const slot = activePull.slots[Number(slotBtn.dataset.prSlot)];
-      if (slot && !slot.flipped) {
-        slot.flipped = true;
-        playFlipSfx([slot.card]);
-        renderOpenPanel();
-      }
-      return;
-    }
-    if (t.closest("[data-pr-flip-all]") && activePull) {
-      const newly = [];
-      activePull.slots.forEach((s) => {
-        if (!s.flipped) { s.flipped = true; newly.push(s.card); }
-      });
-      if (newly.length) {
-        playFlipSfx(newly);
-        renderOpenPanel();
-      }
-      return;
-    }
-    if (t.closest("[data-pr-again]")) {
-      const pack = PACK_BY_ID[selectedPackId] || PACKS[0];
-      if (canOpenPack(pack)) await openSelectedPack();
-      else { playSfx("click"); switchTab("earn"); }
+    const open = t.closest("[data-pr-open-pack]");
+    if (open && !open.disabled) {
+      await openPack(PACK_BY_ID[open.dataset.prOpenPack], Number(open.dataset.price));
       return;
     }
     if (t.closest("[data-pr-save-png]")) {
@@ -1974,17 +1913,15 @@
       return;
     }
 
-    // Tab 2: Server Retry + 5 Real Verified Tasks
+    // Reconnect and rewards
     if (t.closest("[data-pr-retry-server]")) {
       if (busy.retry) return;
       playSfx("click");
       busy.retry = true;
-      renderEarnPanel();
       const ok = await syncSession();
       busy.retry = false;
-      if (ok) showToast("Connected to bardsen.org verification server!", "success");
-      else showToast("Verification server is still offline.", "info");
-      renderEarnPanel();
+      if (ok) showToast("Back online.", "success");
+      else showToast("Still offline. Try again later.", "info");
       return;
     }
     if (t.closest("[data-pr-discord-verify]")) {
@@ -2023,7 +1960,7 @@
       const refUrl = `${SITE_URL}/?ref=${server.refCode}`;
       await copyTextSafe(refUrl);
       playSfx("copy");
-      showToast("Referral link copied! Earns +150 BC when a real new person visits.", "info");
+      showToast("Referral link copied.", "info");
       return;
     }
     if (t.closest("[data-pr-open-dialup]")) {
@@ -2031,7 +1968,7 @@
       return;
     }
 
-    // Tab 3: Sell Extra Dupes
+    // Collection
     if (t.closest("[data-pr-sell-dupes]")) {
       await sellExtraDupes();
     }
@@ -2052,8 +1989,8 @@
   }
 
   function refresh() {
-    updateChrome();
-    renderActiveTabSafe();
+    if (busy.open || busy.sell) return;
+    showView("open");
     syncSession({ silent: true });
   }
 
@@ -2070,7 +2007,7 @@
       }
       updateChrome();
       renderToast();
-      renderActiveTab();
+      renderView();
     }
 
     // Don't provision a player for every visitor to the welcome screen.

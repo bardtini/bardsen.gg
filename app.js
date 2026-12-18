@@ -1848,7 +1848,7 @@
           }
         }
         statusLog.textContent = awarded
-          ? "STATUS: PACKET DELIVERED! (200 OK) • +200 BC VERIFIED!"
+          ? "Message sent. +200 PackRipper coins"
           : "STATUS: PACKET DELIVERED! (200 OK)";
         sfx.copy();
         form.reset();

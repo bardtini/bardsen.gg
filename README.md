@@ -14,7 +14,7 @@ The personal homepage and interactive Windows 98 digital desktop of Daniel Baard
 - **Explorer with 3-Card Win98 Network Places Strip**: 1-tap category filters, live search (`/` to focus, `Esc` to clear), 3 pinned Network Places cards (`Bardsen Hosting`, live `Bardsen SMP` + 1-click Copy IP, live `Discord`), and verified links including live `Danyul#11965` Overwatch 2 stats
 - **System tray** includes modem status, sound effects, a CRT toggle and a clock with Norway, US East and local time. Restart Desktop plays the boot sequence and returns to Welcome.
 - **`Bardsen-DOS` (`cmd.exe`) & Recoverable BSOD**: interactive terminal (`help`, `neofetch`, `hosting`, `docker ps`, `ping smp`, `ow`, `reboot`, `matrix`, `bsod`) plus a standalone GitHub Pages Win98 BSOD `404.html`
-- **PackRipper98** uses `bardsen.org/api/packs/` for daily packs, a 16-card collection, duplicate sales and Bardsen Coins. Earn Coins shows the tasks enabled by the server. Referrals and Contact are enabled. Discord, Minecraft and hosting accounts are disconnected. The first online session imports locally collected cards and pack counts. The browser retains a backup of the old save because local coins do not transfer.
+- **PackRipper98** opens one free pack a day and automatically reveals and saves five cards. My cards shows collected cards, optional values and any duplicates available to sell. More packs shows coin prices and how to earn coins. The service at `bardsen.org/api/packs/` supports referrals and Contact rewards. Discord, Minecraft and hosting accounts are disconnected. The first online session imports locally collected cards and pack counts. The browser retains a backup of the old save because local coins do not transfer.
 - **Full desktop** supports up to three columns and pointer drag-scrolling. The five screensavers include WebGL 3D Pipes, Flying Windows, Mystify, 3D Starfield, and Bardsen 98 Bounce.
 - **Mobile Single-Window Focus Shell**: thumb-friendly 38px taskbar, 16px anti-zoom inputs, and zero nested scroll traps on screens `<= 960px`
 - **PWA & SEO Ready**: custom `1200×630` Win98 OpenGraph card (`og-card.png`), `site.webmanifest`, `robots.txt`, `sitemap.xml`, preloaded `.woff2` fonts, and optimized `360×360` WebP avatars
@@ -27,7 +27,7 @@ The personal homepage and interactive Windows 98 digital desktop of Daniel Baard
 ├── desktop.css               # Bardsen 98 SE widescreen layout, CRT, boot splash & mobile shell
 ├── app.js                    # Window manager, reboot POST/splash, telemetry, Web Audio, DOS, drag-scroll
 ├── screensaver.js            # WebGL1 OpenGL 3D Pipes + dt-scaled 5-mode Win98 screensaver
-├── packripper.js             # PackRipper98: 3-tab English packs + real bardsen.org server verification
+├── packripper.js             # PackRipper98 daily packs, collection and rewards
 ├── 98.css                    # Windows 98 UI stylesheet (with font-display: swap)
 ├── ms_sans_serif*.woff(2)    # Self-hosted 98.css pixel webfonts
 ├── pfp/                      # Optimized 360×360 WebP profile photos (1.webp, 2.webp)
