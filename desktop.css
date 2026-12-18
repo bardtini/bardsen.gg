@@ -930,9 +930,10 @@ button.hero-cta-btn:focus-visible {
 .favorite-green {
   display: inline-block;
   vertical-align: middle;
-  width: 14px;
-  height: 14px;
-  background: green;
+  width: 32px;
+  height: 16px;
+  margin-left: 4px;
+  background: #b2c5a8;
   box-shadow: var(--win-bevel-cell);
 }
 
