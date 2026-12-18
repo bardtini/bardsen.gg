@@ -6,7 +6,7 @@ The personal homepage and interactive Windows 98 digital desktop of Daniel Baard
 
 ## Features
 
-- **Welcome window** introduces Daniel and includes a “Did you know?” box with six personal facts on screens with enough room. Apps open one at a time by default. Each app has a Home button alongside its window controls. Browser Back returns to Welcome and Forward reopens the app. Start → Full desktop restores the tiled ReadMe and Explorer layout.
+- **Welcome window** introduces Daniel and includes a “Did you know?” box with six personal facts on screens with enough room. Each app has Home in its title bar and a larger Back to Home button below the window in single-app view. Browser Back returns to Welcome and Forward reopens the app. Start → Full desktop restores the tiled ReadMe and Explorer layout.
 - **Compact app windows** open Bardsen-DOS at up to 640 × 360 and PackRipper98 at up to 580 × 500. Maximize and Restore switch between the compact size and the available desktop space.
 - **Classic teal desktop** keeps Home, About me, My links, Contact, Bardsen-DOS and PackRipper98 visible down the left on desktop and across the top on mobile. Choose Home to return to Welcome.
 - **Custom 16-Color VGA Pixel-Art Icon Set**: 37 inline crisp-edge pixel SVG icons across title bars, taskbar, Explorer, Start Menu, and apps
@@ -14,7 +14,7 @@ The personal homepage and interactive Windows 98 digital desktop of Daniel Baard
 - **Explorer with 3-Card Win98 Network Places Strip**: 1-tap category filters, live search (`/` to focus, `Esc` to clear), 3 pinned Network Places cards (`Bardsen Hosting`, live `Bardsen SMP` + 1-click Copy IP, live `Discord`), and verified links including live `Danyul#11965` Overwatch 2 stats
 - **System tray** includes modem status, sound effects, a CRT toggle and a clock with Norway, US East and local time. Restart Desktop plays the boot sequence and returns to Welcome.
 - **`Bardsen-DOS` (`cmd.exe`) & Recoverable BSOD**: interactive terminal (`help`, `neofetch`, `hosting`, `docker ps`, `ping smp`, `ow`, `reboot`, `matrix`, `bsod`) plus a standalone GitHub Pages Win98 BSOD `404.html`
-- **`PackRipper98.exe`**: Simple 3-tab English booster pack simulator (`Base Set '98` free daily/100 BC & `1st Edition Holo` 200 BC) backed by real server verification on `bardsen.org/api/packs/*` (Discord OAuth guild membership, Bardsen SMP in-game chat verification, `bardsen.org` Paymenter account/customer OTP, unique referral visitor tracking, and verified Dialup messages) plus 16-card English binder & PNG pull export
+- **PackRipper98** uses `bardsen.org/api/packs/` for daily packs, a 16-card collection, duplicate sales and Bardsen Coins. Earn Coins shows the tasks enabled by the server. Referrals and Contact are enabled. Discord, Minecraft and hosting accounts are disconnected. The first online session imports locally collected cards and pack counts. The browser retains a backup of the old save because local coins do not transfer.
 - **Full desktop** supports up to three columns and pointer drag-scrolling. The five screensavers include WebGL 3D Pipes, Flying Windows, Mystify, 3D Starfield, and Bardsen 98 Bounce.
 - **Mobile Single-Window Focus Shell**: thumb-friendly 38px taskbar, 16px anti-zoom inputs, and zero nested scroll traps on screens `<= 960px`
 - **PWA & SEO Ready**: custom `1200×630` Win98 OpenGraph card (`og-card.png`), `site.webmanifest`, `robots.txt`, `sitemap.xml`, preloaded `.woff2` fonts, and optimized `360×360` WebP avatars

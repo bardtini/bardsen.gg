@@ -37,6 +37,7 @@
   const $ = (id) => document.getElementById(id);
   const desktopEl = document.querySelector(".desktop");
   const leftColumn = document.querySelector(".col-left");
+  const returnHome = $("return-home");
   const rightColumn = document.querySelector(".col-right");
   const farColumn = document.querySelector(".col-far");
   const appShortcuts = document.querySelectorAll("#desktop-shortcuts [data-open-window]");
@@ -589,7 +590,7 @@
         leftEl.parentElement !== leftColumn ||
         leftColumn.firstElementChild !== leftEl
       ) {
-        leftColumn.appendChild(leftEl);
+        leftColumn.insertBefore(leftEl, returnHome);
       }
     }
 
@@ -635,6 +636,7 @@
       isMobile || rightIds.length === 0,
     );
     desktopEl.classList.toggle("is-single", renderedIds.length === 1);
+    returnHome.hidden = renderedIds.length !== 1 || renderedIds[0] === "welcome-window";
     desktopEl.classList.toggle("is-wide-3col", isWide && farIds.length > 0);
     rightColumn.dataset.count = String(isMobile ? 0 : rightIds.length);
 

@@ -280,6 +280,7 @@
   const server = {
     status: "connecting", // "connecting" | "online" | "offline"
     online: false,
+    features: {},
     refCode: "",
     dailyAvailable: null, // boolean when provided by server
     nextDailyMs: null,    // UTC ms timestamp when next free daily unlocks
@@ -482,6 +483,8 @@
     }
 
     saveState();
+    // A complete server collection already includes the result of this action.
+    return Boolean(cardsSrc);
   }
 
   function isDailyAvailable() {
@@ -608,8 +611,13 @@
           res = await apiRequest("/session", { method: "POST", body: retryBody, auth: false, timeoutMs: 8000 });
         }
 
-        if (res.ok && res.data && typeof res.data === "object") {
+        if (res.ok && res.data?.ok && res.data.state && res.data.token) {
           const prevOnline = server.online;
+          // The first server session imports local cards and packs, but not local coins.
+          if (!hadToken && (hasLegacyCards || state.coins) && !storageGet(STORAGE_KEY + "_offline_backup")) {
+            storageSet(STORAGE_KEY + "_offline_backup", JSON.stringify(state));
+          }
+          server.features = res.data.features || {};
           server.online = true;
           server.status = "online";
           applyServerPayload(res.data);
@@ -755,7 +763,8 @@
   }
 
   function extractPulledSlots(data, prevCards) {
-    const rawList = Array.isArray(data.pull) ? data.pull
+    const rawList = Array.isArray(data.pulls) ? data.pulls
+      : Array.isArray(data.pull) ? data.pull
       : Array.isArray(data.pulled) ? data.pulled
       : Array.isArray(data.pulledCards) ? data.pulledCards
       : Array.isArray(data.drawn) ? data.drawn
@@ -828,12 +837,7 @@
       }
 
       const slots = extractPulledSlots(res.data, prevCards);
-      const hasCollectionMap = Boolean(
-        (res.data.cards && !Array.isArray(res.data.cards)) ||
-        (res.data.session && res.data.session.cards && !Array.isArray(res.data.session.cards)) ||
-        (res.data.collection && !Array.isArray(res.data.collection)),
-      );
-      applyServerPayload(res.data);
+      const hasCollectionMap = applyServerPayload(res.data);
 
       if (!slots) {
         showToast("Unexpected pack response from server. Please retry.", "error");
@@ -1337,12 +1341,8 @@
       }
 
       const soldCount = Math.max(0, Math.floor(Number(res.data.soldCount ?? res.data.sold ?? res.data.dupesSold ?? stats.extraCount) || 0));
-      const earned = Math.max(0, Math.floor(Number(res.data.earned ?? res.data.awarded ?? res.data.coinsAdded ?? stats.extraBc) || 0));
-      const hasCardsMap = Boolean(
-        (res.data.cards && !Array.isArray(res.data.cards)) ||
-        (res.data.session && res.data.session.cards && !Array.isArray(res.data.session.cards)),
-      );
-      applyServerPayload(res.data);
+      const earned = Math.max(0, Math.floor(Number(res.data.earnedBc ?? res.data.earned ?? res.data.awarded ?? res.data.coinsAdded ?? stats.extraBc) || 0));
+      const hasCardsMap = applyServerPayload(res.data);
       if (!hasCardsMap) {
         CARDS.forEach((c) => { if ((state.cards[c.id] || 0) > 1) state.cards[c.id] = 1; });
         saveState();
@@ -1374,14 +1374,8 @@
       return false;
     }
 
-    if (server.status === "connecting" && sessionPromise) {
-      try {
-        await Promise.race([
-          sessionPromise,
-          new Promise((resolve) => setTimeout(resolve, 3000)),
-        ]);
-      } catch (_) {}
-    }
+    // Contact can be used before the visitor ever opens Packs.
+    if (!server.online) await syncSession({ silent: true });
 
     if (isDialupDone()) return false;
 
@@ -1522,8 +1516,8 @@
       label.textContent = "Connecting...";
     } else {
       pill.className = "pr-status-pill pr-status-pill--offline";
-      pill.title = "Verification server offline — Free Daily Pack & Dialup Message still work";
-      label.textContent = "Offline";
+      pill.title = "PackRipper is offline. You can still open a daily pack on this device.";
+      label.textContent = "Offline play";
     }
   }
 
@@ -1717,7 +1711,7 @@
     const offlineAttr = online ? "" : ' disabled title="Waiting for bardsen.org verification server"';
     const offlineBanner = server.status === "offline"
       ? `<div class="pr-offline-banner" role="alert">
-          <span>Verification server (bardsen.org/api/packs) is offline &mdash; Free Daily Pack &amp; Dialup Message still work!</span>
+          <span>PackRipper is offline. You can still open a free daily pack on this device. Online rewards are paused.</span>
           <button type="button" class="pr-quest-btn" data-pr-retry-server${busy.retry ? " disabled" : ""}>${busy.retry ? "Retrying..." : "Retry"}</button>
         </div>`
       : server.status === "connecting"
@@ -1730,7 +1724,7 @@
       <div class="pr-task-head">
         <div class="pr-quest-left">
           <svg class="px-icon-md" aria-hidden="true"><use href="#px-discord"></use></svg>
-          <div class="pr-quest-title"><span>1. Join Bardsen Hosting Discord</span><span class="pr-quest-reward">+250 BC</span></div>
+          <div class="pr-quest-title"><span>Join Bardsen Hosting Discord</span><span class="pr-quest-reward">+250 BC</span></div>
         </div>
         ${dTask.verified ? `<span class="pr-quest-done">Verified${dTask.username ? ` @${esc(dTask.username)}` : ""} &#10003;</span>` : ""}
       </div>
@@ -1768,7 +1762,7 @@
       <div class="pr-task-head">
         <div class="pr-quest-left">
           <svg class="px-icon-md" aria-hidden="true"><use href="#px-smp"></use></svg>
-          <div class="pr-quest-title"><span>2. Play on Bardsen SMP</span><span class="pr-quest-reward">+250 BC</span></div>
+          <div class="pr-quest-title"><span>Play on Bardsen SMP</span><span class="pr-quest-reward">+250 BC</span></div>
         </div>
         ${sTask.verified ? `<span class="pr-quest-done">Verified MC: ${esc(sTask.username || "Player")} &#10003;</span>` : ""}
       </div>
@@ -1816,7 +1810,7 @@
       <div class="pr-task-head">
         <div class="pr-quest-left">
           <svg class="px-icon-md" aria-hidden="true"><use href="#px-hosting"></use></svg>
-          <div class="pr-quest-title"><span>3. Bardsen Hosting Account</span><span class="pr-quest-reward">${esc(hostingRewardLabel)}</span></div>
+          <div class="pr-quest-title"><span>Bardsen Hosting Account</span><span class="pr-quest-reward">${esc(hostingRewardLabel)}</span></div>
         </div>
         ${hostingBadge}
       </div>
@@ -1832,10 +1826,10 @@
       <div class="pr-task-head">
         <div class="pr-quest-left">
           <svg class="px-icon-md" aria-hidden="true"><use href="#px-globe"></use></svg>
-          <div class="pr-quest-title"><span>4. Bring Real Visitors to bardsen.gg</span><span class="pr-quest-reward">+150 BC each (up to ${rTask.dailyCap}/day)</span></div>
+          <div class="pr-quest-title"><span>Invite someone to bardsen.gg</span><span class="pr-quest-reward">+150 BC each (up to ${rTask.dailyCap}/day)</span></div>
         </div>
       </div>
-      <div class="pr-task-desc">0 BC for copying &mdash; earns +150 BC when a real new person visits your link!</div>
+      <div class="pr-task-desc">Share your link to earn coins when a new visitor uses it.</div>
       <div class="pr-ref-box">
         <code class="pr-code-text">${esc(refUrl)}</code>
         <button type="button" class="pr-quest-btn${hasRef ? " pr-action-btn--primary" : ""}" data-pr-copy-ref${hasRef ? "" : ' disabled title="Waiting for bardsen.org verification server"'}>Copy My Referral Link</button>
@@ -1849,20 +1843,28 @@
       <div class="pr-task-head">
         <div class="pr-quest-left">
           <svg class="px-icon-md" aria-hidden="true"><use href="#px-modem"></use></svg>
-          <div class="pr-quest-title"><span>5. Send a Real Message via Dialup Me</span><span class="pr-quest-reward">+200 BC</span></div>
+          <div class="pr-quest-title"><span>Send Daniel a message</span><span class="pr-quest-reward">+200 BC</span></div>
         </div>
         ${dialDone ? `<span class="pr-quest-done">Verified &#10003;</span>` : ""}
       </div>
       <div class="pr-task-desc">${dialDone
-        ? "Real Dialup message verified &#10003; &mdash; +200 BC credited!"
-        : `Send a real message (${DIALUP_MIN_CHARS}+ characters) in Dialup Me. Auto-credits +${DIALUP_REWARD_BC} BC only after delivery!`}</div>
+        ? "Message delivered. You earned 200 BC."
+        : `Send a message of at least ${DIALUP_MIN_CHARS} characters through Contact. You earn coins once, after delivery.`}</div>
       ${dialDone ? "" : `<div class="pr-task-controls">
-        <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-open-dialup>Open Dialup</button>
+        <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-open-dialup>Open Contact</button>
       </div>`}
     </div>`;
 
-    panel.innerHTML = `<p class="pr-earn-header">Complete real verified tasks to earn Bardsen Coins (BC) &mdash; zero fake link clicks.</p>` +
-      `${offlineBanner}<div class="pr-quest-list">${discordCard}${smpCard}${hostingCard}${referralCard}${dialupCard}</div>`;
+    const available = online ? server.features : {};
+    const tasks = [
+      available.discord && discordCard,
+      available.smp && smpCard,
+      available.hosting && hostingCard,
+      available.referrals && hasRef && referralCard,
+      (available.dialup || server.status === "offline") && dialupCard,
+    ].filter(Boolean);
+    panel.innerHTML = `<p class="pr-earn-header">Earn Bardsen Coins (BC) to open more packs.</p>` +
+      `${offlineBanner}<div class="pr-quest-list">${tasks.join("")}</div>`;
   }
 
   function renderBinderPanel() {
@@ -2071,7 +2073,8 @@
       renderActiveTab();
     }
 
-    syncSession({ silent: !isWindowVisible() });
+    // Don't provision a player for every visitor to the welcome screen.
+    if (authToken || isWindowVisible()) syncSession({ silent: true });
     return Boolean(mount);
   }
 

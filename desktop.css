@@ -401,6 +401,28 @@ body.crt-mode.crt-flash::after {
 .desktop.is-single .col-left {
   flex: 1;
   min-width: 0;
+  gap: 10px;
+}
+
+#return-home {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  font: bold 13px var(--font-ui);
+  color: var(--win-navy);
+  cursor: pointer;
+}
+
+#return-home:hover,
+#return-home:focus-visible {
+  background-color: var(--win-light);
+  outline: 1px dotted var(--win-navy);
+  outline-offset: -5px;
 }
 
 .window-flex {
@@ -4782,30 +4804,49 @@ button.ss-hud-btn:active {
   }
 }
 
+/* Reserve space for the Home button and its gap outside single windows. */
+.desktop {
+  --home-space: 46px;
+}
+
+@media (max-width: 960px) {
+  .desktop {
+    --home-space: 52px;
+  }
+
+  .desktop.is-single .col-left {
+    gap: 8px;
+  }
+
+  #return-home {
+    height: 44px;
+  }
+}
+
 /* Maximize and Full desktop use the available space instead of these bounds. */
 .desktop[data-solo="cmd-window"] > .col-left,
 .desktop[data-solo="packripper-window"] > .col-left {
   align-self: center;
   margin: auto;
   max-width: 640px;
-  max-height: 360px;
+  max-height: calc(360px + var(--home-space));
 }
 
 .desktop[data-solo="packripper-window"] > .col-left {
   max-width: 580px;
-  max-height: 500px;
+  max-height: calc(500px + var(--home-space));
 }
 
 @media (min-width: 961px) {
   .desktop[data-solo="notepad-window"] > .col-left,
   .desktop[data-solo="explorer-window"] > .col-left {
     max-width: 800px;
-    max-height: 800px;
+    max-height: calc(800px + var(--home-space));
   }
 
   .desktop[data-solo="dialup-window"] > .col-left {
     max-width: 580px;
-    max-height: 480px;
+    max-height: calc(480px + var(--home-space));
   }
 
   .desktop[data-solo]:not([data-solo=""]) > .col-left {
