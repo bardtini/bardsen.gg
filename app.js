@@ -293,7 +293,7 @@
   const totalImages = 2;
   let currentPfp = 1;
   if (pfpEl) {
-    pfpEl.addEventListener("click", () => {
+    $("profile-switch").addEventListener("click", () => {
       currentPfp = (currentPfp % totalImages) + 1;
       pfpEl.src = `pfp/${currentPfp}.webp`;
       sfx.click();

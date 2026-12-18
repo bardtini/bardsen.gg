@@ -76,7 +76,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="98.css" />
-    <link rel="stylesheet" href="desktop.css?v=danquiz" />
+    <link rel="stylesheet" href="desktop.css?v=about" />
   </head>
   <body class="crt-mode is-welcome">
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -1312,116 +1312,54 @@
           </div>
           <div class="window-body-flex">
             <div id="notepad-body" class="notepad-body">
-              <div class="readme-top">
-                <img
-                  id="profile-pic"
-                  src="pfp/1.webp"
-                  alt="Daniel Baardsen"
-                  width="108"
-                  height="108"
-                  decoding="async"
-                  fetchpriority="high"
-                  class="profile-pic"
-                  title="Click to switch photo"
-                  style="cursor: pointer"
-                />
+              <header class="readme-top">
+                <button type="button" id="profile-switch" class="profile-switch" aria-label="Show another photo of Daniel" title="Switch photo">
+                  <img id="profile-pic" class="profile-pic" src="pfp/1.webp" alt="Daniel Baardsen" width="124" height="124" />
+                </button>
                 <div class="readme-hero-main">
-                  <h2>Hi, I'm Daniel.</h2>
-                  <div class="about-tagline">
-                    Software Architect &middot; Founder, Bardsen Hosting
-                    &middot; Linux, Audio &amp; Gaming
-                  </div>
-                  <div class="currently-strip" aria-label="Current status">
-                    <span class="currently-label">NOW</span>
-                    <span class="currently-item">
-                      <span class="currently-dot" aria-hidden="true"></span>
-                      Bardsen Hosting &amp; Self-Hosted AI
-                    </span>
-                    <span class="currently-item">
-                      Fortnite, OW2 &amp; MC
-                    </span>
-                    <span class="currently-item">NO &harr; US</span>
-                  </div>
-                  <div class="readme-quick-actions" aria-label="Quick actions">
-                    <button
-                      type="button"
-                      class="hero-cta-btn hero-message"
-                      data-open-window="dialup-window"
-                      aria-controls="dialup-window"
-                    >
-                      <svg class="px-icon-sm" aria-hidden="true"><use href="#px-mail"></use></svg>
-                      Message me
-                    </button>
-                    <a
-                      class="hero-cta-btn hero-cta-btn--primary"
-                      href="https://bardsen.org"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-quest="hosting"
-                    >
-                      <svg class="px-icon-sm" aria-hidden="true"><use href="#px-hosting"></use></svg>
-                      Bardsen Hosting
-                    </a>
-                    <button
-                      type="button"
-                      class="hero-cta-btn"
-                      data-copy-btn="connect.bardsen.org"
-                      data-default-label="Copy SMP IP"
-                    >
-                      <svg class="px-icon-sm" aria-hidden="true"><use href="#px-smp"></use></svg>
-                      <span class="btn-label">Copy SMP IP</span>
-                    </button>
-                    <button
-                      type="button"
-                      id="copy-discord-btn"
-                      class="hero-cta-btn"
-                      data-copy-btn="dunl"
-                      data-default-label="Copy @dunl"
-                    >
-                      <svg class="px-icon-sm" aria-hidden="true"><use href="#px-discord"></use></svg>
-                      <span class="btn-label">Copy @dunl</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="hero-cta-btn hero-copy-email"
-                      data-copy-btn="daniel@bardsen.gg"
-                      data-default-label="Copy Email"
-                    >
-                      <svg class="px-icon-sm" aria-hidden="true"><use href="#px-mail"></use></svg>
-                      <span class="btn-label">Copy Email</span>
-                    </button>
-                  </div>
+                  <h2>Hi, I’m Daniel.</h2>
+                  <p>I’m a <span id="dynamic-age">25</span>-year-old software architect. I split my time between Norway and the US.
+                    I founded <a href="https://bardsen.org" target="_blank" rel="noopener noreferrer">Bardsen&nbsp;Hosting</a>
+                    and run <a href="https://bardsen.org/smp" target="_blank" rel="noopener noreferrer">Bardsen&nbsp;SMP</a>,
+                    a Minecraft survival server.</p>
                 </div>
+                <div class="readme-quick-actions">
+                  <button type="button" class="hero-cta-btn hero-message" data-open-window="dialup-window" aria-controls="dialup-window">
+                    <svg class="px-icon" aria-hidden="true"><use href="#px-mail"></use></svg>Message me
+                  </button>
+                  <button type="button" class="hero-cta-btn" id="copy-discord-btn" data-copy-btn="dunl" data-default-label="Copy @dunl">
+                    <svg class="px-icon" aria-hidden="true"><use href="#px-discord"></use></svg>
+                    <span class="btn-label">Copy @dunl</span>
+                  </button>
+                  <button type="button" class="hero-cta-btn hero-copy-email" data-copy-btn="daniel@bardsen.gg" data-default-label="Copy email">
+                    <svg class="px-icon" aria-hidden="true"><use href="#px-copy"></use></svg>
+                    <span class="btn-label">Copy email</span>
+                  </button>
+                </div>
+              </header>
+
+              <div class="readme-interests">
+                <section>
+                  <h3><svg class="px-icon-md" aria-hidden="true"><use href="#px-pack"></use></svg>My Pokémon collection</h3>
+                  <p>My favorite Pokémon is <strong>Milotic</strong>. The best card I’ve ever pulled is <strong>Mega&nbsp;Rayquaza</strong>.</p>
+                  <p>I collect graded cards and sealed Pokémon products. I also sell English booster packs and share my pulls on
+                    <a href="https://www.tiktok.com/@BARDTINI" target="_blank" rel="noopener noreferrer">TikTok</a>.</p>
+                  <button class="readme-link" type="button" data-open-window="packripper-window">Open a virtual pack in PackRipper98</button>
+                </section>
+                <section id="section-gaming">
+                  <h3><svg class="px-icon-md" aria-hidden="true"><use href="#px-steam"></use></svg>What I play</h3>
+                  <p>I play Fortnite <strong>Zero Build</strong> and go by
+                    <a href="https://overwatch.blizzard.com/en-us/career/Danyul-11965/" target="_blank" rel="noopener noreferrer">Danyul#11965</a> in Overwatch&nbsp;2.</p>
+                  <p>Beyond my survival server, I’m into modded Minecraft, GTA&nbsp;V, Roblox and League of Legends.</p>
+                  <a class="readme-link" href="https://steamcommunity.com/id/BARDTINI" target="_blank" rel="noopener noreferrer">Find me on Steam</a>
+                </section>
               </div>
 
-              <div class="about-text readme-bio">
-                <p>
-                  I'm a <span id="dynamic-age">25</span>-year-old software
-                  architect, entrepreneur, and Linux self-hosting enthusiast
-                  living between Norway and the US. I speak English, Norwegian,
-                  Swedish, and some Danish, and I'm learning Spanish. Alongside
-                  my software architecture work, I run
-                  <a
-                    href="https://bardsen.org"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-quest="hosting"
-                    >Bardsen Hosting</a
-                  >.
-                </p>
-                <p>
-                  <b>Pokémon &amp; Interests:</b> I collect, open, and sell
-                  <b>English Pokémon TCG</b> booster packs and post short-form
-                  TikToks covering pack openings, tech, and vlogs. Away from
-                  screens I enjoy thrifting, LEGO, CAD &amp; 3D printing,
-                  psychology, history, crime, and poetry. Contact me via Dialup,
-                  Discord <b>@dunl</b>, or
-                  <a
-                    href="mailto:daniel@bardsen.gg?subject=Bardsen.gg%20-%20Contact"
-                    >daniel@bardsen.gg</a
-                  >.
-                </p>
-              </div>
+              <section class="readme-away">
+                <h3><svg class="px-icon" aria-hidden="true"><use href="#px-globe"></use></svg>A little more about me</h3>
+                <p>I speak English, Norwegian, Swedish and a little Danish. Right now I’m learning Spanish.</p>
+                <p>I like building things, whether it’s a LEGO set or a 3D print I designed in CAD. I’m also into thrifting, psychology, history, crime and poetry.</p>
+              </section>
 
               <div class="readme-grid">
                 <section class="readme-box" id="section-rig">
@@ -1471,7 +1409,7 @@
                 <section class="readme-box" id="section-hosting">
                   <h2 class="readme-box-title">
                     <svg class="px-icon-sm" aria-hidden="true"><use href="#px-hosting"></use></svg>
-                    Hosting, Linux &amp; Gaming
+                    Hosting &amp; Minecraft
                   </h2>
                   <dl class="spec-dl">
                     <div class="spec-dl-row">
@@ -1484,21 +1422,12 @@
                           data-quest="hosting"
                           >Bardsen Hosting</a
                         >
-                        &mdash; bare-metal Debian Linux, Docker, Caddy, game
-                        servers, bots &amp; self-hosted AI
-                      </dd>
-                    </div>
-                    <div class="spec-dl-row" id="section-gaming">
-                      <dt>PC Games</dt>
-                      <dd>
-                        Fortnite Zero Build &middot; Overwatch 2
-                        (<b>Danyul#11965</b>) &middot; League of Legends
-                        &middot; Minecraft
+                        runs on bare-metal Debian Linux with Docker and Caddy.
                       </dd>
                     </div>
                     <div class="spec-dl-row">
-                      <dt>Outdoors</dt>
-                      <dd>Pokémon GO raids &amp; Wayfarer nominations</dd>
+                      <dt>Projects</dt>
+                      <dd>I host my own game servers, bots and AI tools.</dd>
                     </div>
                   </dl>
 
@@ -2928,6 +2857,6 @@
 
     <script src="screensaver.js" defer></script>
     <script src="packripper.js?v=contact" defer></script>
-    <script src="app.js?v=contact" defer></script>
+    <script src="app.js?v=about" defer></script>
   </body>
 </html>
