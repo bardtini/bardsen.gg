@@ -411,18 +411,22 @@
   /* ========================================================================
      6. Window Manager State Machine (Desktop Tiled + Mobile Single-Window Shell)
      ======================================================================== */
-  const winState = {
-    status: {
-      "notepad-window": "open",
-      "explorer-window": "open",
-      "dialup-window": "open",
-      "cmd-window": "closed",
-      "packripper-window": "closed",
-    },
-    order: [...DEFAULT_ORDER],
-    activeId: "notepad-window",
-    maximizedId: null,
-  };
+  function defaultWindowState() {
+    return {
+      status: {
+        "notepad-window": "open",
+        "explorer-window": "open",
+        "dialup-window": MOBILE_MQ.matches ? "open" : "minimized",
+        "cmd-window": "closed",
+        "packripper-window": "closed",
+      },
+      order: [...DEFAULT_ORDER],
+      activeId: "notepad-window",
+      maximizedId: null,
+    };
+  }
+
+  let winState = defaultWindowState();
   const savedScroll = {};
 
   function getScrollNode(win) {
@@ -663,14 +667,7 @@
   }
 
   function resetLayout() {
-    winState.status["notepad-window"] = "open";
-    winState.status["explorer-window"] = "open";
-    winState.status["dialup-window"] = "open";
-    winState.status["cmd-window"] = "closed";
-    winState.status["packripper-window"] = "closed";
-    winState.order = [...DEFAULT_ORDER];
-    winState.activeId = "notepad-window";
-    winState.maximizedId = null;
+    winState = defaultWindowState();
     renderDesktop();
     sfx.open();
   }
@@ -695,14 +692,7 @@
   function restoreDefaultDesktop() {
     // Reset every window, tab, search, scroll, session clock, CRT=ON, Sound=Muted, Pipes default
     stopMatrix();
-    winState.status["notepad-window"] = "open";
-    winState.status["explorer-window"] = "open";
-    winState.status["dialup-window"] = "open";
-    winState.status["cmd-window"] = "closed";
-    winState.status["packripper-window"] = "closed";
-    winState.order = [...DEFAULT_ORDER];
-    winState.activeId = "notepad-window";
-    winState.maximizedId = null;
+    winState = defaultWindowState();
     jumpToReadmeSection("overview", true);
     activeCategory = "all";
     filterBtns.forEach((b) => {
@@ -858,6 +848,7 @@
     btn.addEventListener("click", () => {
       closeAllPopups();
       openWindow(btn.dataset.openWindow);
+      if (btn.classList.contains("hero-message")) $("name").focus();
     });
   });
 

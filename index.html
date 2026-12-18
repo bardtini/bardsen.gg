@@ -1251,6 +1251,15 @@
                     <span class="currently-item">NO &harr; US</span>
                   </div>
                   <div class="readme-quick-actions" aria-label="Quick actions">
+                    <button
+                      type="button"
+                      class="hero-cta-btn hero-message"
+                      data-open-window="dialup-window"
+                      aria-controls="dialup-window"
+                    >
+                      <svg class="px-icon-sm" aria-hidden="true"><use href="#px-mail"></use></svg>
+                      Message me
+                    </button>
                     <a
                       class="hero-cta-btn hero-cta-btn--primary"
                       href="https://bardsen.org"
@@ -1282,7 +1291,7 @@
                     </button>
                     <button
                       type="button"
-                      class="hero-cta-btn"
+                      class="hero-cta-btn hero-copy-email"
                       data-copy-btn="daniel@bardsen.gg"
                       data-default-label="Copy Email"
                     >
@@ -2007,9 +2016,9 @@
       </div>
 
       <!-- Column 3 (Widescreen >=1680px) / Stacked with Explorer on <1680px -->
-      <div class="col-far" data-count="1">
+      <div class="col-far is-empty" data-count="0">
         <!-- Dialup Window -->
-        <div id="dialup-window" class="window window-flex dialup-window">
+        <div id="dialup-window" class="window window-flex dialup-window is-hidden">
           <div class="title-bar">
             <div class="title-bar-text">
               <svg class="px-icon title-bar-icon" aria-hidden="true"><use href="#px-modem"></use></svg>
