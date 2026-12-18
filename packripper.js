@@ -1382,19 +1382,26 @@
     if (sessionPromise) await sessionPromise;
     if (!server.online || !server.rewards || !button.isConnected || busy.reward) return;
     const kind = button.dataset.prReward;
-    const { day, binder } = server.rewards;
+    const { day, binder, quiz } = server.rewards;
     const body = { kind, day };
     if (kind === "binder") body.goal = binder.goal;
-    if (kind === "quiz") body.answer = Number(button.dataset.answer);
+    if (kind === "quiz") {
+      body.answer = Number(button.dataset.answer);
+      // Players who already collected today's reward can still play the personal quiz.
+      if (quiz.claimed) {
+        if (body.answer === quiz.answer) showQuizFact(quiz, false);
+        else retryQuiz(button);
+        return;
+      }
+    }
     busy.reward = true;
     for (const b of rootEl.querySelectorAll("[data-pr-reward]")) b.disabled = true;
     const res = await apiRequest("/reward", { body });
     busy.reward = false;
     if (!res.ok || !res.data?.state) {
       if (res.data?.code === "wrong_answer") {
-        for (const b of rootEl.querySelectorAll("[data-pr-reward]")) b.disabled = false;
-        button.focus({ preventScroll: true });
-        showToast("Try another answer.", "info");
+        for (const b of rootEl.querySelectorAll("[data-pr-reward]")) b.disabled = b.classList.contains("pr-missed");
+        retryQuiz(button);
         return;
       }
       await syncSession({ silent: true });
@@ -1405,7 +1412,8 @@
     updateChrome();
     renderView();
     playSfx("coinClink");
-    showToast(`${kind === "quiz" ? "Correct! " : ""}You earned ${res.data.earnedBc} coins.`, "success");
+    if (kind === "quiz") showQuizFact(server.rewards.quiz, true);
+    else showToast(`You earned ${res.data.earnedBc} coins.`, "success");
   }
 
   async function sellExtraDupes() {
@@ -1790,6 +1798,40 @@
     </div>`;
   }
 
+  function toggleQuiz(open) {
+    const button = rootEl.querySelector("[data-pr-quiz]");
+    const panel = rootEl.querySelector("#pr-quiz");
+    panel.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    button.textContent = open ? "Close quiz" : button.dataset.prQuiz;
+    if (open) panel.scrollIntoView({ block: "nearest" });
+  }
+
+  function retryQuiz(button) {
+    const panel = button.closest("#pr-quiz");
+    button.classList.add("pr-missed");
+    button.disabled = true;
+    panel.querySelector("[role=status]").textContent = "Not quite. Try another answer.";
+    panel.querySelector("button:enabled")?.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: "nearest" });
+  }
+
+  function showQuizFact(quiz, paid) {
+    const panel = rootEl.querySelector("#pr-quiz");
+    if (!panel) return;
+    const result = panel.querySelector("[role=status]");
+    panel.querySelector(".pr-task-controls").hidden = true;
+    panel.querySelector(".pr-question span").textContent = "How well do you know me?";
+    result.innerHTML = `<strong>Correct!${paid ? ` +${quiz.coins} coins` : ""}</strong>
+      <p>${esc(quiz.fact)}</p>`;
+    toggleQuiz(true);
+    const close = rootEl.querySelector("[data-pr-quiz]");
+    close.focus({ preventScroll: true });
+    if (panel.offsetHeight + close.parentElement.offsetHeight <= panel.closest(".pr-panel").clientHeight) {
+      close.parentElement.scrollIntoView({ block: "nearest" });
+    }
+  }
+
   function rewardList({ checkin, quiz, binder }) {
     const claimed = '<span class="pr-quest-done">Claimed &#10003;</span>';
     const claim = (kind, coins) => `<button type="button" class="pr-quest-btn pr-action-btn--primary"
@@ -1798,16 +1840,24 @@
       <svg class="px-icon-md" aria-hidden="true"><use href="#${icon}"></use></svg>
       <strong>${title}</strong>${action}
     </div>`;
+    const play = quiz.claimed ? "Play for fun" : `Play for ${quiz.coins} coins`;
     const answers = quiz.choices.map((choice, index) =>
       `<button type="button" class="pr-quest-btn" data-pr-reward="quiz" data-answer="${index}">${esc(choice)}</button>`
     ).join("");
     return `<div class="pr-rewards">
       ${row("px-coins", "Daily check-in", checkin.claimed ? claimed : claim("checkin", checkin.coins))}
-      ${row("px-computer", "Daily quiz", quiz.claimed ? claimed :
-        `<button type="button" class="pr-quest-btn" data-pr-quiz aria-expanded="false" aria-controls="pr-quiz">Play for ${quiz.coins} coins</button>`)}
-      <div id="pr-quiz" hidden>
-        <strong>${esc(quiz.question)}</strong>
+      ${row("px-computer", "Daniel’s daily quiz",
+        `<button type="button" class="pr-quest-btn" data-pr-quiz="${play}" aria-expanded="false" aria-controls="pr-quiz">${play}</button>`)}
+      <div id="pr-quiz" role="group" aria-labelledby="pr-question" hidden>
+        <div class="pr-question">
+          <img src="pfp/1.webp" width="50" height="50" alt="">
+          <div>
+            <span>${quiz.claimed ? "You’ve earned today’s quiz coins" : "How well do you know me?"}</span>
+            <h3 id="pr-question">${esc(quiz.question)}</h3>
+          </div>
+        </div>
         <div class="pr-task-controls">${answers}</div>
+        <div role="status"></div>
       </div>
       ${row("px-folder", binder ? `Collect ${binder.goal} different cards` : "Binder complete", !binder ? claimed
         : binder.progress >= binder.goal ? claim("binder", binder.coins)
@@ -2065,10 +2115,11 @@
     }
     const quiz = t.closest("[data-pr-quiz]");
     if (quiz) {
-      const box = rootEl.querySelector("#pr-quiz");
-      box.hidden = !box.hidden;
-      quiz.setAttribute("aria-expanded", String(!box.hidden));
-      if (!box.hidden) box.scrollIntoView({ block: "nearest" });
+      const opening = quiz.getAttribute("aria-expanded") === "false";
+      if (!opening && server.rewards.quiz.claimed) {
+        renderEarnPanel();
+        rootEl.querySelector("[data-pr-quiz]").focus({ preventScroll: true });
+      } else toggleQuiz(opening);
       return;
     }
     const view = t.closest("[data-pr-view]");
