@@ -6,7 +6,8 @@ The personal homepage and interactive Windows 98 digital desktop of Daniel Baard
 
 ## Features
 
-- **Welcome window** opens first on desktop and mobile. Apps open one at a time by default. Browser Back and Forward work between apps. Start → Full desktop restores the tiled ReadMe and Explorer layout.
+- **Welcome window** introduces Daniel and includes a “Did you know?” box with six personal facts on screens with enough room. Apps open one at a time by default. Each app has a Home button alongside its window controls. Browser Back returns to Welcome and Forward reopens the app. Start → Full desktop restores the tiled ReadMe and Explorer layout.
+- **Compact app windows** open Bardsen-DOS at up to 640 × 360 and PackRipper98 at up to 580 × 500. Maximize and Restore switch between the compact size and the available desktop space.
 - **Classic teal desktop** keeps Home, About me, My links, Contact, Bardsen-DOS and PackRipper98 visible down the left on desktop and across the top on mobile. Choose Home to return to Welcome.
 - **Custom 16-Color VGA Pixel-Art Icon Set**: 37 inline crisp-edge pixel SVG icons across title bars, taskbar, Explorer, Start Menu, and apps
 - **Single-Page `ReadMe.txt` Profile**: Compact high-density overview with bio, English Pokémon TCG, Workstation & Audio specs (`RX 9070 XT`, `27" Odyssey OLED G6 360 Hz` + `24" onn. 180 Hz`, `MOTU M2 + SM7B + FiiO FH3`), Bardsen Hosting (Debian Linux), Gaming, and live Bardsen SMP card on one page

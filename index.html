@@ -76,7 +76,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="98.css" />
-    <link rel="stylesheet" href="desktop.css?v=shortcuts" />
+    <link rel="stylesheet" href="desktop.css?v=profile" />
   </head>
   <body class="crt-mode is-welcome">
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -1037,6 +1037,14 @@
       Bardsen 98 SE<br />Build 2222
     </div>
 
+    <template id="title-home-button">
+      <button class="title-home" type="button" data-open-window="welcome-window"
+              aria-label="Back to Home" title="Back to Home">
+        <svg class="px-icon-sm" aria-hidden="true"><use href="#px-home"></use></svg>
+        Home
+      </button>
+    </template>
+
     <main class="desktop">
       <nav id="desktop-shortcuts" class="desktop-shortcuts" aria-label="Desktop apps">
         <button type="button" class="desktop-shortcut" data-open-window="welcome-window" aria-current="page">
@@ -1115,19 +1123,38 @@
           </div>
           <div class="welcome-body">
             <div class="welcome-intro">
-              <img src="pfp/1.webp" width="140" height="140" alt="Daniel Baardsen" fetchpriority="high" />
-              <div>
+              <img src="pfp/1.webp" width="164" height="164" alt="Daniel Baardsen" fetchpriority="high" />
+              <div class="welcome-copy">
                 <h1 id="welcome-title" tabindex="-1">Hi, I’m Daniel.</h1>
                 <p class="welcome-role">
                   <svg class="px-icon" aria-hidden="true"><use href="#px-globe"></use></svg>
-                  Software architect · Norway &amp; the US
+                  <span>Software architect<span class="welcome-location">Norway &amp; the US</span></span>
                 </p>
                 <p>
-                  I run <a href="https://bardsen.org" target="_blank" rel="noopener noreferrer">Bardsen Hosting</a>,
-                  play Minecraft and open Pokémon packs on
+                  I run <a href="https://bardsen.org" target="_blank" rel="noopener noreferrer">Bardsen Hosting</a>
+                  and a Minecraft server called
+                  <a href="https://bardsen.org/smp" target="_blank" rel="noopener noreferrer">Bardsen SMP</a>.
+                </p>
+                <p>
+                  I’m into thrifting and LEGO, and I open Pokémon packs on
                   <a href="https://www.tiktok.com/@BARDTINI" target="_blank" rel="noopener noreferrer">TikTok</a>.
                 </p>
               </div>
+            </div>
+            <div class="welcome-fact">
+              <svg class="px-icon-lg" viewBox="0 0 16 16" aria-hidden="true">
+                <path fill="#ba6500" d="M7 0h2v2H7zM1 2h2v1H1zM3 3h1v1H3zM13 2h2v1h-2zM12 3h1v1h-1zM0 7h2v1H0zM14 7h2v1h-2zM2 11h2v1H2zM12 11h2v1h-2z"/>
+                <path fill="#171631" d="M6 3h4v1h2v2h1v3h-1v1h-1v2h-1v3H9v1H7v-1H6v-3H5v-2H4V9H3V6h1V4h2z"/>
+                <path fill="#ffb000" d="M6 4h4v1h1v1h1v3h-1v1h-1v1H6v-1H5V9H4V6h1V5h1z"/>
+                <path fill="#ff0" d="M6 4h4v1h1v3h-1v1H9v2H7V9H5V8H4V6h1V5h1z"/>
+                <path fill="#fff" d="M6 5h2v1H6zM5 6h1v2H5zM7 12h2v1H7z"/>
+                <path fill="#999" d="M7 14h2v1H7z"/>
+              </svg>
+              <div>
+                <strong>Did you know?</strong>
+                <p id="welcome-fact" aria-live="polite">I speak English, Norwegian, Swedish and some Danish. I’m learning Spanish.</p>
+              </div>
+              <button type="button" id="next-fact" aria-controls="welcome-fact">Next fact</button>
             </div>
             <nav class="welcome-actions" aria-label="Explore">
               <button type="button" data-open-window="notepad-window">
@@ -2885,6 +2912,6 @@
 
     <script src="screensaver.js" defer></script>
     <script src="packripper.js" defer></script>
-    <script src="app.js?v=shortcuts" defer></script>
+    <script src="app.js?v=profile" defer></script>
   </body>
 </html>

@@ -272,6 +272,22 @@
     if (el) el.textContent = String(age);
   })();
 
+  const welcomeFact = $("welcome-fact");
+  const facts = [
+    welcomeFact.textContent,
+    "I like designing things in CAD and 3D printing them.",
+    "I host my own AI tools, game servers and bots on Debian Linux.",
+    "I collect and sell English Pokémon cards. Try a virtual pack in PackRipper98.",
+    "You can find me in Fortnite Zero Build, Overwatch 2 and Minecraft.",
+    "I’m into poetry, psychology and history as well as tech.",
+  ];
+  let factIndex = 0;
+  $("next-fact").addEventListener("click", () => {
+    factIndex = (factIndex + 1) % facts.length;
+    welcomeFact.textContent = facts[factIndex];
+    sfx.click();
+  });
+
   const pfpEl = $("profile-pic");
   const totalImages = 2;
   let currentPfp = 1;
@@ -866,6 +882,11 @@
     });
     const titleBar = win.querySelector(".title-bar");
     if (titleBar) {
+      if (id !== "welcome-window") {
+        titleBar.querySelector(".title-bar-controls").prepend(
+          $("title-home-button").content.cloneNode(true),
+        );
+      }
       titleBar.addEventListener("dblclick", (e) => {
         if (e.target.closest("button")) return;
         toggleMaximize(id);
