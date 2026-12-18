@@ -798,7 +798,7 @@ body.crt-mode.crt-flash::after {
   gap: 5px;
 }
 
-.readme-hero-main h1 {
+.readme-hero-main h2 {
   margin: 0;
   color: var(--win-navy);
   font-family: var(--font-ui);
@@ -4360,7 +4360,7 @@ button.ss-hud-btn:active {
     line-height: 1.5;
   }
 
-  .readme-hero-main h1 {
+  .readme-hero-main h2 {
     font-size: 17px;
   }
 
@@ -4514,5 +4514,178 @@ button.ss-hud-btn:active {
   .bsod-overlay {
     font-size: 13px;
     padding: 16px;
+  }
+}
+
+/* Welcome uses the classic plain teal desktop, with just one compact window. */
+body.is-welcome {
+  background: var(--win-teal);
+}
+
+.is-welcome .desktop-watermark {
+  display: none;
+}
+
+.is-welcome .col-left {
+  justify-content: center;
+  align-items: center;
+}
+
+#welcome-window {
+  flex: 0 1 auto;
+  width: min(100%, 580px);
+  height: auto;
+  max-height: 100%;
+  padding: 4px;
+  box-shadow: var(--win-bevel-window), 4px 5px 0 rgba(0, 0, 0, 0.18);
+}
+
+#welcome-window .title-bar {
+  min-height: 28px;
+  padding: 4px 5px;
+  font-size: 14px;
+}
+
+.welcome-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+}
+
+.welcome-intro {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 28px;
+  background: var(--win-white);
+  box-shadow: var(--win-bevel-sunken);
+}
+
+.welcome-intro img {
+  flex: none;
+  padding: 3px;
+  background: var(--win-silver);
+  box-shadow: var(--win-bevel-sunken);
+}
+
+.welcome-intro h1 {
+  margin: 0 0 12px;
+  color: var(--win-navy);
+  font: bold 34px/1.15 var(--font-ui);
+  letter-spacing: -1px;
+}
+
+.welcome-intro p {
+  margin: 0;
+  color: #191919;
+  font: 17px/1.55 var(--font-body);
+}
+
+.welcome-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.welcome-actions button {
+  min-width: 0;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  font: bold 14px var(--font-ui);
+  color: #111;
+  text-shadow: none;
+}
+
+.welcome-actions button:hover,
+.welcome-actions button:focus-visible {
+  color: var(--win-navy);
+  background: var(--win-light);
+  outline: 1px dotted var(--win-navy);
+  outline-offset: -5px;
+}
+
+/* An app opened on its own can still be maximized or tiled with other apps. */
+@media (min-width: 961px) {
+  .desktop[data-solo="notepad-window"],
+  .desktop[data-solo="explorer-window"] {
+    max-width: 800px;
+    max-height: 800px;
+  }
+
+  .desktop[data-solo="dialup-window"] {
+    max-width: 580px;
+    max-height: 480px;
+  }
+
+  .desktop[data-solo]:not([data-solo=""]) {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 560px) {
+  .welcome-body {
+    padding: 8px;
+  }
+
+  .welcome-intro {
+    flex-direction: column;
+    text-align: center;
+    gap: 18px;
+    padding: 26px 18px;
+  }
+
+  .welcome-intro img {
+    width: 116px;
+    height: 116px;
+  }
+
+  .welcome-intro h1 {
+    font-size: 28px;
+  }
+
+  .welcome-intro p {
+    font-size: 16px;
+    max-width: 32ch;
+  }
+
+  .welcome-actions {
+    gap: 6px;
+  }
+
+  .welcome-actions button {
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 2px;
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 510px) {
+  .welcome-intro {
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .welcome-intro img {
+    width: 88px;
+    height: 88px;
+  }
+
+  .welcome-intro h1 {
+    margin-bottom: 6px;
+    font-size: 26px;
+  }
+
+  .welcome-intro p {
+    font-size: 15px;
+  }
+
+  .welcome-actions button {
+    min-height: 48px;
   }
 }

@@ -22,6 +22,7 @@
     "dialup-window",
     "cmd-window",
     "packripper-window",
+    "welcome-window",
   ];
   let sessionStart = Date.now();
   const MOBILE_MQ = window.matchMedia("(max-width: 960px)");
@@ -411,17 +412,18 @@
   /* ========================================================================
      6. Window Manager State Machine (Desktop Tiled + Mobile Single-Window Shell)
      ======================================================================== */
-  function defaultWindowState() {
+  function defaultWindowState(fullDesktop = false) {
     return {
       status: {
-        "notepad-window": "open",
-        "explorer-window": "open",
-        "dialup-window": MOBILE_MQ.matches ? "open" : "minimized",
+        "welcome-window": fullDesktop ? "minimized" : "open",
+        "notepad-window": fullDesktop ? "open" : "closed",
+        "explorer-window": fullDesktop ? "open" : "closed",
+        "dialup-window": fullDesktop ? "minimized" : "closed",
         "cmd-window": "closed",
         "packripper-window": "closed",
       },
       order: [...DEFAULT_ORDER],
-      activeId: "notepad-window",
+      activeId: fullDesktop ? "notepad-window" : "welcome-window",
       maximizedId: null,
     };
   }
@@ -486,10 +488,13 @@
     captureVisibleScrolls();
     const isMobile = MOBILE_MQ.matches;
     const isWide = WIDE_MQ.matches && !isMobile;
-    const showRail = RAIL_MQ.matches && !isMobile;
     const openIds = winState.order.filter(
       (id) => winState.status[id] === "open",
     );
+    const showRail = RAIL_MQ.matches && openIds.length > 1;
+    const solo = openIds.length === 1 && !winState.maximizedId ? openIds[0] : "";
+    document.body.classList.toggle("is-welcome", solo === "welcome-window");
+    desktopEl.dataset.solo = solo;
     if (
       winState.maximizedId &&
       winState.status[winState.maximizedId] !== "open"
@@ -599,6 +604,14 @@
   function openWindow(id, { promote = true, silent = false } = {}) {
     if (!(id in winState.status)) return;
     const wasHidden = winState.status[id] !== "open";
+    // Welcome is a launcher, never a tile beside the other windows.
+    if (id === "welcome-window") {
+      for (const app of winState.order) {
+        if (winState.status[app] === "open") winState.status[app] = "minimized";
+      }
+    } else if (winState.status["welcome-window"] === "open") {
+      winState.status["welcome-window"] = "minimized";
+    }
     winState.status[id] = "open";
     if (winState.maximizedId && winState.maximizedId !== id) {
       winState.maximizedId = null;
@@ -637,27 +650,33 @@
     }
   }
 
-  function minimizeWindow(id) {
+  function hideWindow(id, status) {
     if (!(id in winState.status)) return;
     captureVisibleScrolls();
-    winState.status[id] = "minimized";
+    winState.status[id] = status;
     if (winState.maximizedId === id) winState.maximizedId = null;
+    if (
+      id !== "welcome-window" &&
+      winState.status["welcome-window"] === "minimized" &&
+      !winState.order.some((app) => winState.status[app] === "open")
+    ) {
+      winState.status["welcome-window"] = "open";
+    }
     renderDesktop();
     sfx.close();
+  }
+
+  function minimizeWindow(id) {
+    hideWindow(id, "minimized");
   }
 
   function closeWindow(id) {
-    if (!(id in winState.status)) return;
-    captureVisibleScrolls();
     if (id === "cmd-window") stopMatrix();
-    winState.status[id] = "closed";
-    if (winState.maximizedId === id) winState.maximizedId = null;
-    renderDesktop();
-    sfx.close();
+    hideWindow(id, "closed");
   }
 
   function toggleMaximize(id) {
-    if (!(id in winState.status)) return;
+    if (!(id in winState.status) || id === "welcome-window") return;
     winState.status[id] = "open";
     winState.maximizedId = winState.maximizedId === id ? null : id;
     winState.order = [id, ...winState.order.filter((item) => item !== id)];
@@ -666,8 +685,8 @@
     sfx.click();
   }
 
-  function resetLayout() {
-    winState = defaultWindowState();
+  function resetLayout(fullDesktop = false) {
+    winState = defaultWindowState(fullDesktop);
     renderDesktop();
     sfx.open();
   }
@@ -848,7 +867,9 @@
     btn.addEventListener("click", () => {
       closeAllPopups();
       openWindow(btn.dataset.openWindow);
-      if (btn.classList.contains("hero-message")) $("name").focus();
+      if (btn.dataset.openWindow === "dialup-window" && !MOBILE_MQ.matches) {
+        $("name").focus();
+      }
     });
   });
 
@@ -956,6 +977,7 @@
       const act = btn.dataset.startAction;
       closeStartMenu();
       if (act === "reload") rebootDesktop();
+      else if (act === "full-desktop") resetLayout(true);
       else if (act === "toggle-crt") toggleCrt();
       else if (act === "screensaver" && window.BardsenScreensaver) {
         window.BardsenScreensaver.start();

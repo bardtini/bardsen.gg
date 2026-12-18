@@ -76,9 +76,9 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="98.css" />
-    <link rel="stylesheet" href="desktop.css" />
+    <link rel="stylesheet" href="desktop.css?v=welcome" />
   </head>
-  <body data-wallpaper="grid" class="crt-mode">
+  <body data-wallpaper="grid" class="crt-mode is-welcome">
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <symbol id="px-start" viewBox="0 0 16 16" shape-rendering="crispEdges">
 <rect x="4" y="3" width="11" height="9" fill="#000"/>
@@ -1028,13 +1028,20 @@
     </div>
 
     <main class="desktop">
-      <!-- Desktop Shortcuts Rail (always visible on widescreen >=1280px, or when all windows closed) -->
+      <!-- Shortcuts for the full desktop and empty workspace -->
       <div
         id="desktop-shortcuts"
         class="desktop-shortcuts"
         role="region"
         aria-label="Desktop Shortcuts"
+        hidden
       >
+        <button type="button" class="desktop-shortcut" data-open-window="welcome-window">
+          <span class="desktop-shortcut-icon">
+            <svg class="px-icon-lg" aria-hidden="true"><use href="#px-computer"></use></svg>
+          </span>
+          <span class="desktop-shortcut-label">Welcome</span>
+        </button>
         <button
           type="button"
           class="desktop-shortcut"
@@ -1090,9 +1097,47 @@
         </button>
       </div>
 
-      <!-- Column 1: Notepad ReadMe.txt -->
+      <!-- Column 1: Welcome and ReadMe -->
       <div class="col-left">
-        <div id="notepad-window" class="window window-flex">
+        <section id="welcome-window" class="window window-flex" aria-labelledby="welcome-title">
+          <div class="title-bar">
+            <div class="title-bar-text">
+              <svg class="px-icon title-bar-icon" aria-hidden="true"><use href="#px-computer"></use></svg>
+              <span class="title-bar-title">Welcome to bardsen.gg</span>
+            </div>
+            <div class="title-bar-controls">
+              <button type="button" aria-label="Minimize"></button>
+              <button type="button" aria-label="Close"></button>
+            </div>
+          </div>
+          <div class="welcome-body">
+            <div class="welcome-intro">
+              <img src="pfp/1.webp" width="140" height="140" alt="Daniel Baardsen" fetchpriority="high" />
+              <div>
+                <h1 id="welcome-title">Hi, I’m Daniel.</h1>
+                <p>
+                  I run <a href="https://bardsen.org" target="_blank" rel="noopener noreferrer">Bardsen Hosting</a>,
+                  play Minecraft and open Pokémon packs on TikTok.
+                </p>
+              </div>
+            </div>
+            <nav class="welcome-actions" aria-label="Explore">
+              <button type="button" data-open-window="notepad-window">
+                <svg class="px-icon-lg" aria-hidden="true"><use href="#px-notepad"></use></svg>
+                About me
+              </button>
+              <button type="button" data-open-window="explorer-window">
+                <svg class="px-icon-lg" aria-hidden="true"><use href="#px-folder"></use></svg>
+                My links
+              </button>
+              <button type="button" data-open-window="dialup-window">
+                <svg class="px-icon-lg" aria-hidden="true"><use href="#px-mail"></use></svg>
+                Contact
+              </button>
+            </nav>
+          </div>
+        </section>
+        <div id="notepad-window" class="window window-flex is-hidden">
           <div class="title-bar">
             <div class="title-bar-text">
               <svg class="px-icon title-bar-icon" aria-hidden="true"><use href="#px-notepad"></use></svg>
@@ -1234,7 +1279,7 @@
                   style="cursor: pointer"
                 />
                 <div class="readme-hero-main">
-                  <h1>Hi, I'm Daniel.</h1>
+                  <h2>Hi, I'm Daniel.</h2>
                   <div class="about-tagline">
                     Software Architect &middot; Founder, Bardsen Hosting
                     &middot; Linux, Audio &amp; Gaming
@@ -1462,9 +1507,9 @@
       </div>
 
       <!-- Column 2: Explorer -->
-      <div class="col-right" data-count="1">
+      <div class="col-right is-empty" data-count="0">
         <!-- Explorer Window -->
-        <div id="explorer-window" class="window window-flex">
+        <div id="explorer-window" class="window window-flex is-hidden">
           <div class="title-bar">
             <div class="title-bar-text">
               <svg class="px-icon title-bar-icon" aria-hidden="true"><use href="#px-folder"></use></svg>
@@ -2273,6 +2318,13 @@
         <div class="start-sidebar-text">Bardsen <span>98</span></div>
       </div>
       <div class="start-menu-items">
+        <button type="button" class="start-menu-item" role="menuitem" data-open-window="welcome-window">
+          <svg class="px-icon" aria-hidden="true"><use href="#px-computer"></use></svg> Welcome
+        </button>
+        <button type="button" class="start-menu-item" role="menuitem" data-start-action="full-desktop">
+          <svg class="px-icon" aria-hidden="true"><use href="#px-start"></use></svg> Full desktop
+        </button>
+        <div class="menu-divider" role="separator"></div>
         <button
           type="button"
           class="start-menu-item"
@@ -2566,17 +2618,21 @@
           <svg class="px-icon" aria-hidden="true"><use href="#px-start"></use></svg> Start
         </button>
         <div class="vertical-bar" aria-hidden="true"></div>
+        <button class="taskbar-app active" data-window="welcome-window" type="button" aria-pressed="true">
+          <svg class="px-icon" aria-hidden="true"><use href="#px-computer"></use></svg>
+          <span class="taskbar-app-label">Welcome</span>
+        </button>
         <button
-          class="taskbar-app active"
+          class="taskbar-app is-closed"
           data-window="notepad-window"
           type="button"
-          aria-pressed="true"
+          aria-pressed="false"
         >
           <svg class="px-icon" aria-hidden="true"><use href="#px-notepad"></use></svg>
           <span class="taskbar-app-label">ReadMe</span>
         </button>
         <button
-          class="taskbar-app"
+          class="taskbar-app is-closed"
           data-window="explorer-window"
           type="button"
           aria-pressed="false"
@@ -2585,7 +2641,7 @@
           <span class="taskbar-app-label">Explorer</span>
         </button>
         <button
-          class="taskbar-app"
+          class="taskbar-app is-closed"
           data-window="dialup-window"
           type="button"
           aria-pressed="false"
@@ -2827,6 +2883,6 @@
 
     <script src="screensaver.js" defer></script>
     <script src="packripper.js" defer></script>
-    <script src="app.js" defer></script>
+    <script src="app.js?v=welcome" defer></script>
   </body>
 </html>
