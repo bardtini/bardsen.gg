@@ -76,7 +76,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="98.css" />
-    <link rel="stylesheet" href="desktop.css?v=bardsen98" />
+    <link rel="stylesheet" href="desktop.css?v=showcase" />
   </head>
   <body class="crt-mode is-welcome">
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -1357,21 +1357,72 @@
               </header>
 
               <div class="readme-interests">
-                <section>
+                <section id="section-collection">
                   <h3><svg class="px-icon-md" aria-hidden="true"><use href="#px-pack"></use></svg>My Pokémon collection</h3>
-                  <p><strong>Milotic</strong> is my favorite Pokémon. My best pull was a Japanese <strong>Mega&nbsp;Rayquaza</strong>, now in an <strong>ACE&nbsp;10</strong> slab.</p>
-                  <p>I collect graded cards and sealed Pokémon products. I also sell English booster packs and share my pulls on
-                    <a href="https://www.tiktok.com/@BARDTINI" target="_blank" rel="noopener noreferrer">TikTok</a>.</p>
+                  <div class="collection-item">
+                    <img src="rayquaza-slab.svg" width="76" height="92" alt="Pixel art of my graded card" />
+                    <div>
+                      <strong>Japanese Mega&nbsp;Rayquaza</strong>
+                      <p>My best pull and my favorite card. It’s now in an <strong>ACE&nbsp;10</strong> slab.</p>
+                    </div>
+                  </div>
+                  <div class="collection-item">
+                    <img src="sealed-box.svg" width="76" height="76" alt="Pixel art of a sealed box and booster pack" />
+                    <div>
+                      <strong>Sealed collection</strong>
+                      <p>Alongside my graded cards, I keep part of my collection sealed. I sell English booster packs and share my pulls on <a href="https://www.tiktok.com/@BARDTINI" target="_blank" rel="noopener noreferrer">TikTok</a>.</p>
+                    </div>
+                  </div>
                   <button class="readme-link" type="button" data-open-window="packripper-window">Open a virtual pack in PackRipper98</button>
                 </section>
+
                 <section id="section-gaming">
-                  <h3><svg class="px-icon-md" aria-hidden="true"><use href="#px-steam"></use></svg>What I play</h3>
-                  <p>My two go-to games are <strong>Fortnite Zero Build</strong> and <strong>Overwatch&nbsp;2</strong>.</p>
-                  <p>I also play modded Minecraft, GTA&nbsp;V, Roblox and League of Legends.</p>
-                  <div class="gaming-profiles">
-                    <a class="readme-link" href="https://overwatch.blizzard.com/en-us/career/Danyul-11965/" target="_blank" rel="noopener noreferrer">Overwatch stats</a>
-                    <a class="readme-link" href="https://steamcommunity.com/id/BARDTINI" target="_blank" rel="noopener noreferrer">Steam profile</a>
+                  <h3><svg class="px-icon-md" aria-hidden="true"><use href="#px-steam"></use></svg>Currently playing</h3>
+                  <div class="playing-item">
+                    <svg class="px-icon-lg" aria-hidden="true"><use href="#px-fortnite"></use></svg>
+                    <div><strong>Fortnite Zero Build</strong>
+                      <p>I started on PS4 and got back into it in 2026. I play solos, duos and squads.</p>
+                    </div>
                   </div>
+                  <div class="playing-item">
+                    <svg class="px-icon-lg" aria-hidden="true"><use href="#px-overwatch"></use></svg>
+                    <div><strong>Overwatch&nbsp;2</strong>
+                      <p>I usually queue for tank. <a href="https://overwatch.blizzard.com/en-us/career/Danyul-11965/" target="_blank" rel="noopener noreferrer">Overwatch stats</a></p>
+                    </div>
+                  </div>
+                  <div class="playing-item">
+                    <svg class="px-icon-lg" aria-hidden="true"><use href="#px-smp"></use></svg>
+                    <div><strong>Minecraft</strong>
+                      <p>In modded Minecraft, I’m usually automating something in All the Mods 10.</p>
+                    </div>
+                  </div>
+                  <p>I also play GTA&nbsp;V, Roblox and League of Legends.</p>
+                  <a class="readme-link" href="https://steamcommunity.com/id/BARDTINI" target="_blank" rel="noopener noreferrer">Steam profile</a>
+                </section>
+
+                <section id="section-facts">
+                  <h3><svg class="px-icon-md" aria-hidden="true"><use href="#px-star"></use></svg>Random facts</h3>
+                  <div class="profile-facts" aria-live="polite" aria-atomic="true">
+                    <p><b>How I got into Pokémon</b>It all started with Pokémon GO. My favorite Pokémon is <strong>Milotic</strong>.</p>
+                    <p hidden><b>My pizza order</b>Just cheese. That’s my favorite topping.</p>
+                    <p hidden><b>On my headphones</b>I listen to a lot of Zach Bryan. Everything goes into one big Liked Songs playlist on Spotify.</p>
+                    <p hidden><b>Favorite season</b>Fall. I love it when everything turns orange.</p>
+                    <p hidden><b>Favorite Christmas movie</b>Home Alone.</p>
+                    <p hidden><b>Favorite color</b>Green. <span class="favorite-green" aria-hidden="true"></span></p>
+                  </div>
+                  <div class="profile-fact-controls">
+                    <button type="button" id="profile-next-fact">Next fact</button>
+                    <span id="profile-fact-position"></span>
+                  </div>
+                </section>
+
+                <section id="section-history">
+                  <h3><svg class="px-icon-md" aria-hidden="true"><use href="#px-network"></use></svg>My internet history</h3>
+                  <ol class="internet-history">
+                    <li>As a teenager, I met my first group of online friends on Minecraft servers. Now I run two of my own.</li>
+                    <li>In 2026 I started posting Pokémon pack openings on TikTok as <a href="https://www.tiktok.com/@BARDTINI" target="_blank" rel="noopener noreferrer">@BARDTINI</a>.</li>
+                    <li>I uploaded the <a href="https://github.com/BARDTINI/bardsen.gg/tree/84cc499ac8a7394ec1ab42d8da01d113302f9203" target="_blank" rel="noopener noreferrer">first version of this site</a> in August 2026. Back then the title was “Dani // Bardsen.gg”.</li>
+                  </ol>
                 </section>
               </div>
 
@@ -2943,6 +2994,6 @@
 
     <script src="screensaver.js" defer></script>
     <script src="packripper.js?v=contact" defer></script>
-    <script src="app.js?v=bardsen98" defer></script>
+    <script src="app.js?v=showcase" defer></script>
   </body>
 </html>

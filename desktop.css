@@ -894,11 +894,85 @@ button.hero-cta-btn:focus-visible {
   align-items: flex-start;
 }
 
-.gaming-profiles {
+.collection-item,
+.playing-item {
   display: flex;
-  flex-wrap: wrap;
-  column-gap: 14px;
-  margin-top: auto;
+  align-items: center;
+  gap: 10px;
+  margin-block: 2px 7px;
+}
+
+.collection-item img {
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.playing-item .px-icon-lg {
+  margin-inline: 4px;
+}
+
+.profile-facts {
+  width: 100%;
+  flex: 1;
+  min-height: 6em;
+  padding: 10px 12px;
+  background: #ffffdf;
+  box-shadow: var(--win-bevel-cell);
+}
+
+.profile-facts b {
+  display: block;
+  color: var(--win-navy);
+  margin-bottom: 3px;
+}
+
+.favorite-green {
+  display: inline-block;
+  vertical-align: middle;
+  width: 14px;
+  height: 14px;
+  background: green;
+  box-shadow: var(--win-bevel-cell);
+}
+
+.profile-fact-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+#profile-next-fact {
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.internet-history {
+  margin: 0 0 0 5px;
+  padding: 0 0 0 15px;
+  list-style: none;
+  border-left: 1px solid var(--win-grey);
+}
+
+.internet-history li {
+  position: relative;
+}
+
+.internet-history li + li {
+  margin-top: 6px;
+}
+
+.internet-history li::before {
+  content: "";
+  position: absolute;
+  top: 0.4em;
+  left: -20px;
+  width: 9px;
+  height: 9px;
+  background: var(--win-navy);
+  box-shadow: var(--win-bevel-raised);
 }
 
 .readme-link,
@@ -925,10 +999,6 @@ button.readme-link:active {
   border-bottom: 1px solid var(--win-silver);
   margin: 0 0 7px;
   padding-bottom: 5px;
-}
-
-.readme-interests p + p {
-  margin-top: 5px;
 }
 
 .readme-away {
@@ -989,6 +1059,15 @@ button.readme-link:active {
   .readme-interests {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+
+  #profile-next-fact {
+    min-height: 40px;
+  }
+
+  .profile-facts {
+    flex: none;
+    min-height: calc(5.6em + 24px);
   }
 }
 

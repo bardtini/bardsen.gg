@@ -289,6 +289,20 @@
     sfx.click();
   });
 
+  const profileFacts = document.querySelectorAll(".profile-facts p");
+  let profileFactIndex = 0;
+  function showProfileFact(index) {
+    profileFacts[profileFactIndex].hidden = true;
+    profileFactIndex = index;
+    profileFacts[index].hidden = false;
+    $("profile-fact-position").textContent = `${index + 1} of ${profileFacts.length}`;
+  }
+  showProfileFact(0);
+  $("profile-next-fact").addEventListener("click", () => {
+    showProfileFact((profileFactIndex + 1) % profileFacts.length);
+    sfx.click();
+  });
+
   const pfpEl = $("profile-pic");
   const totalImages = 2;
   let currentPfp = 1;
@@ -392,7 +406,10 @@
     homelab: "section-hosting",
     hosting: "section-hosting",
     rig: "section-rig",
+    collection: "section-collection",
     gaming: "section-gaming",
+    facts: "section-facts",
+    history: "section-history",
   };
 
   const APP_ROUTES = {
@@ -774,6 +791,7 @@
     stopMatrix();
     winState = defaultWindowState();
     jumpToReadmeSection("overview");
+    showProfileFact(0);
     syncAppRoute();
     activeCategory = "all";
     filterBtns.forEach((b) => {
