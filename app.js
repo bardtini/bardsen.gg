@@ -1815,7 +1815,6 @@
     trayModemBtn.classList.add("modem-led-tx", "is-blinking");
     sfx.modemHandshake();
 
-    const msgLen = String(msgInput.value || "").trim().length;
     const data = new FormData(form);
     const stepTimer1 = setTimeout(() => {
       if (isDialing) {
@@ -1834,22 +1833,7 @@
       clearTimeout(stepTimer1);
       if (response.ok) {
         setDialProgress(100);
-        let awarded = false;
-        if (window.BardsenPackRipper) {
-          if (typeof window.BardsenPackRipper.creditDialup === "function") {
-            awarded = Boolean(
-              await window.BardsenPackRipper.creditDialup(msgLen),
-            );
-          } else if (
-            msgLen >= 25 &&
-            typeof window.BardsenPackRipper.creditAction === "function"
-          ) {
-            awarded = Boolean(window.BardsenPackRipper.creditAction("dialup"));
-          }
-        }
-        statusLog.textContent = awarded
-          ? "Message sent. +200 PackRipper coins"
-          : "STATUS: PACKET DELIVERED! (200 OK)";
+        statusLog.textContent = "STATUS: PACKET DELIVERED! (200 OK)";
         sfx.copy();
         form.reset();
         msgInput.placeholder = TOPIC_PLACEHOLDERS["General / Say Hi"];

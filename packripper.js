@@ -19,8 +19,6 @@
   const SITE_URL = "https://bardsen.gg";
   const SMP_IP = "connect.bardsen.org";
   const USD_TO_NOK = 10.6;
-  const DIALUP_MIN_CHARS = 25;
-  const DIALUP_REWARD_BC = 200;
   const REFERRAL_DWELL_MS = 6500;
   const REF_CODE_RE = /^[A-Za-z0-9]{4,12}$/;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -205,7 +203,6 @@
     coins: 0,
     packsOpened: 0,
     lastDailyDate: null,
-    quests: {},
     cards: {},
   });
 
@@ -227,9 +224,6 @@
     out.coins = Math.max(0, Math.floor(Number(raw.coins) || 0));
     out.packsOpened = Math.max(0, Math.floor(Number(raw.packsOpened ?? raw.packsRipped) || 0));
     out.lastDailyDate = typeof raw.lastDailyDate === "string" ? raw.lastDailyDate : null;
-    if (raw.quests && typeof raw.quests === "object" && raw.quests.dialup) {
-      out.quests.dialup = Number(raw.quests.dialup) || Date.now();
-    }
     const src = (raw.cards && typeof raw.cards === "object") ? raw.cards
       : (raw.binder && typeof raw.binder === "object") ? raw.binder : null;
     out.cards = sanitizeCardsMap(src);
@@ -290,7 +284,6 @@
       smp:      { verified: false, username: "" },
       hosting:  { accountVerified: false, activeCustomer: false, email: "" },
       referral: { total: 0, today: 0, dailyCap: 5 },
-      dialup:   { verified: false },
     },
   };
 
@@ -435,13 +428,6 @@
         if (Number.isFinite(Number(todayVal))) server.tasks.referral.today = Math.max(0, Math.floor(Number(todayVal)));
         if (Number.isFinite(Number(capVal)) && Number(capVal) > 0) server.tasks.referral.dailyCap = Math.floor(Number(capVal));
       }
-      if (tasks.dialup && typeof tasks.dialup === "object") {
-        const dl = tasks.dialup;
-        if (typeof (dl.verified ?? dl.done ?? dl.claimed) === "boolean") {
-          server.tasks.dialup.verified = Boolean(dl.verified ?? dl.done ?? dl.claimed);
-          if (server.tasks.dialup.verified && !state.quests.dialup) state.quests.dialup = Date.now();
-        }
-      }
     }
 
     // Flat fallbacks & server.py top-level refCount/refToday/refDailyCap fields
@@ -475,10 +461,6 @@
     if (typeof (s.hostingActiveCustomer ?? payload.hostingActiveCustomer) === "boolean") {
       server.tasks.hosting.activeCustomer = Boolean(s.hostingActiveCustomer ?? payload.hostingActiveCustomer);
     }
-    if (typeof (s.dialupVerified ?? payload.dialupVerified ?? s.dialupClaimed ?? payload.dialupClaimed) === "boolean") {
-      server.tasks.dialup.verified = Boolean(s.dialupVerified ?? payload.dialupVerified ?? s.dialupClaimed ?? payload.dialupClaimed);
-      if (server.tasks.dialup.verified && !state.quests.dialup) state.quests.dialup = Date.now();
-    }
     if (Number.isFinite(Number(s.referralsTotal ?? payload.referralsTotal))) {
       server.tasks.referral.total = Math.max(0, Math.floor(Number(s.referralsTotal ?? payload.referralsTotal)));
     }
@@ -511,7 +493,6 @@
   }
 
   const getBalance = () => state.coins;
-  const isDialupDone = () => (server.online ? server.tasks.dialup.verified : Boolean(state.quests.dialup));
 
   function computeCollectionStats() {
     let owned = 0, totalUsd = 0, extraCount = 0, extraBc = 0;
@@ -1464,80 +1445,6 @@
     renderBinderPanel();
   }
 
-  async function creditDialup(messageLength) {
-    const len = Number(messageLength) || 0;
-    if (len < DIALUP_MIN_CHARS) {
-      if (!isDialupDone()) {
-        showToast(`Message sent! Write ${DIALUP_MIN_CHARS}+ characters next time to earn +${DIALUP_REWARD_BC} coins.`, "info");
-      }
-      return false;
-    }
-
-    // Contact can be used before the visitor ever opens Packs.
-    if (!server.online) await syncSession({ silent: true });
-
-    if (isDialupDone()) return false;
-
-    if (server.online) {
-      const res = await apiRequest("/dialup/claim", {
-        method: "POST",
-        body: { messageLength: Math.floor(len) },
-        timeoutMs: 8000,
-      });
-
-      if (!res.networkError) {
-        if (!res.ok) {
-          if (res.data) applyServerPayload(res.data);
-          return false;
-        }
-        applyServerPayload(res.data);
-        const awarded = Math.max(0, Math.floor(Number(res.data.awarded ?? res.data.coinsAdded ?? res.data.reward ?? DIALUP_REWARD_BC) || 0));
-        const credited = res.data.credited !== false && (awarded > 0 || res.data.verified === true);
-        if (!credited) return false;
-
-        server.tasks.dialup.verified = true;
-        state.quests.dialup = Date.now();
-        saveState();
-        playSfx("coinClink");
-        showToast(`Real Dialup message verified! +${awarded || DIALUP_REWARD_BC} coins`, "success");
-        updateChrome();
-        renderViewSafe();
-        return true;
-      }
-
-      markServerOffline();
-    }
-
-    // Offline local fallback (only after Formspree 200 OK with >= 25 chars)
-    if (state.quests.dialup) return false;
-    state.quests.dialup = Date.now();
-    state.coins += DIALUP_REWARD_BC;
-    saveState();
-    playSfx("coinClink");
-    showToast(`Real Dialup message delivered! +${DIALUP_REWARD_BC} coins`, "success");
-    updateChrome();
-    renderViewSafe();
-    return true;
-  }
-
-  // Only accept real verified "dialup"; ignore all old click-only quest IDs!
-  function creditAction(actionId) {
-    if (actionId !== "dialup") return false;
-    if (isDialupDone()) return false;
-    if (server.online) {
-      creditDialup(DIALUP_MIN_CHARS);
-      return true;
-    }
-    state.quests.dialup = Date.now();
-    state.coins += DIALUP_REWARD_BC;
-    saveState();
-    playSfx("coinClink");
-    showToast(`Real Dialup message delivered! +${DIALUP_REWARD_BC} coins`, "success");
-    updateChrome();
-    renderViewSafe();
-    return true;
-  }
-
   // =========================================================================
   // 8. UI Chrome, Tabs, Toast & Visibility-Gated Countdown Timer
   // =========================================================================
@@ -1995,24 +1902,6 @@
       <div class="pr-task-meta">Verified referrals: <strong>${rTask.total}</strong> (${rTask.today}/${rTask.dailyCap} today)</div>
     </div>`;
 
-    // Task 5: Send a Real Message via Dialup Me (+200 coins)
-    const dialDone = isDialupDone();
-    const dialupCard = `<div class="pr-task-card${dialDone ? " is-done" : ""}">
-      <div class="pr-task-head">
-        <div class="pr-quest-left">
-          <svg class="px-icon-md" aria-hidden="true"><use href="#px-modem"></use></svg>
-          <div class="pr-quest-title"><span>Send Daniel a message</span><span class="pr-quest-reward">+200 coins</span></div>
-        </div>
-        ${dialDone ? `<span class="pr-quest-done">Verified &#10003;</span>` : ""}
-      </div>
-      <div class="pr-task-desc">${dialDone
-        ? "Message delivered. You earned 200 coins."
-        : `Send a message of at least ${DIALUP_MIN_CHARS} characters through Contact. You earn coins once, after delivery.`}</div>
-      ${dialDone ? "" : `<div class="pr-task-controls">
-        <button type="button" class="pr-quest-btn pr-action-btn--primary" data-pr-open-dialup>Open Contact</button>
-      </div>`}
-    </div>`;
-
     const available = online ? server.features : {};
     const tasks = [
       available.rewards && server.rewards && rewardList(server.rewards),
@@ -2020,10 +1909,13 @@
       available.smp && smpCard,
       available.hosting && hostingCard,
       available.referrals && hasRef && referralCard,
-      (available.dialup || server.status === "offline") && dialupCard,
     ].filter(Boolean);
     panel.innerHTML = walletHeading("Earn Coins") +
-      `<div class="pr-quest-list">${tasks.join("")}</div>`;
+      (tasks.length ? `<div class="pr-quest-list">${tasks.join("")}</div>`
+        : `<div class="pr-stage">
+            <p>Reconnect to see daily rewards. You can still sell cards in your Binder.</p>
+            <button type="button" class="pr-action-btn" data-pr-view="binder">Open Binder</button>
+          </div>`);
   }
 
   function renderBinderPanel() {
@@ -2062,16 +1954,6 @@
       Estimated collection value: ${esc(fmtUsdNok(stats.totalUsd))}
     </details>
     <div class="pr-binder-grid">${cardsHtml}</div>`;
-  }
-
-  function openDialupWindow() {
-    playSfx("open");
-    if (window.BardsenUI && typeof window.BardsenUI.openWindow === "function") {
-      window.BardsenUI.openWindow("dialup-window");
-    } else {
-      const win = document.getElementById("dialup-window");
-      if (win) win.classList.remove("is-hidden");
-    }
   }
 
   function handlePanelInput(e) {
@@ -2189,10 +2071,6 @@
       showToast("Referral link copied.", "info");
       return;
     }
-    if (t.closest("[data-pr-open-dialup]")) {
-      openDialupWindow();
-      return;
-    }
 
     // Collection
     if (t.closest("[data-pr-sell-dupes]")) {
@@ -2244,8 +2122,6 @@
   window.BardsenPackRipper = {
     init,
     refresh,
-    creditAction,
-    creditDialup,
     isDailyAvailable,
     getBalance,
   };
