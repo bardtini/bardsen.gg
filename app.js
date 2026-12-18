@@ -280,7 +280,7 @@
     "I host my own AI tools, game servers and bots on Debian Linux.",
     "I collect and sell English Pokémon cards. Try a virtual pack in PackRipper98.",
     "You can find me in Fortnite Zero Build, Overwatch 2 and Minecraft.",
-    "I’m into poetry, psychology and history as well as tech.",
+    "I’m into psychology and history as well as tech.",
   ];
   let factIndex = 0;
   $("next-fact").addEventListener("click", () => {
@@ -843,7 +843,7 @@
       "Primary IDE : BARDSEN-OS 98 SE [C:\\BARDSEN] ... OK",
       "Network     : Bardsen Hosting (Debian Linux) / SMP (connect.bardsen.org) ... READY",
       "",
-      "Starting Bardsen Windows 98...",
+      "Starting Bardsen 98...",
     ];
 
     bootTimers.push(

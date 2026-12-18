@@ -894,6 +894,13 @@ button.hero-cta-btn:focus-visible {
   align-items: flex-start;
 }
 
+.gaming-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  margin-top: auto;
+}
+
 .readme-link,
 button.readme-link:active {
   margin-top: auto;
@@ -3334,15 +3341,8 @@ span.modem-led-rx {
   gap: 2px;
 }
 
-.boot-splash-sub {
-  font-size: 18px;
-  font-weight: bold;
-  color: #000080;
-  letter-spacing: 0.5px;
-}
-
 .boot-splash-title {
-  font-size: 46px;
+  font-size: min(46px, 10vw);
   line-height: 1.05;
   font-weight: 400;
   color: #000000;
@@ -3359,6 +3359,30 @@ span.modem-led-rx {
   font-weight: bold;
   color: #203860;
   margin-top: 4px;
+}
+
+@media (max-width: 480px), (max-height: 480px) {
+  .boot-post {
+    padding: 12px;
+    line-height: 1.35;
+  }
+
+  .boot-post,
+  .boot-post-log,
+  .boot-post-foot {
+    font-size: 12px;
+  }
+
+  .boot-post-head {
+    margin-bottom: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .boot-splash-center {
+    flex-direction: column;
+    text-align: center;
+  }
 }
 
 @keyframes win98-boot-bar {
