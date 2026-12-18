@@ -27,7 +27,6 @@
   let sessionStart = Date.now();
   const MOBILE_MQ = window.matchMedia("(max-width: 960px)");
   const WIDE_MQ = window.matchMedia("(min-width: 1680px)");
-  const RAIL_MQ = window.matchMedia("(min-width: 1280px)");
   const FINE_POINTER_MQ = window.matchMedia(
     "(hover: hover) and (pointer: fine)",
   );
@@ -40,7 +39,7 @@
   const leftColumn = document.querySelector(".col-left");
   const rightColumn = document.querySelector(".col-right");
   const farColumn = document.querySelector(".col-far");
-  const shortcutsEl = $("desktop-shortcuts");
+  const appShortcuts = document.querySelectorAll("#desktop-shortcuts [data-open-window]");
   const taskbarApps = Array.from(document.querySelectorAll(".taskbar-app"));
   const desktopWindows = DEFAULT_ORDER.map((id) => $(id)).filter(Boolean);
   const startBtn = $("start-btn");
@@ -446,6 +445,7 @@
      ======================================================================== */
   function defaultWindowState(fullDesktop = false) {
     return {
+      fullDesktop,
       status: {
         "welcome-window": fullDesktop ? "minimized" : "open",
         "notepad-window": fullDesktop ? "open" : "closed",
@@ -495,6 +495,13 @@
   }
 
   function updateActiveChromeOnly() {
+    appShortcuts.forEach((shortcut) => {
+      if (shortcut.dataset.openWindow === winState.activeId) {
+        shortcut.setAttribute("aria-current", "page");
+      } else {
+        shortcut.removeAttribute("aria-current");
+      }
+    });
     desktopWindows.forEach((win) => {
       const bar = win.querySelector(".title-bar");
       if (bar) bar.classList.toggle("inactive", win.id !== winState.activeId);
@@ -523,7 +530,6 @@
     const openIds = winState.order.filter(
       (id) => winState.status[id] === "open",
     );
-    const showRail = RAIL_MQ.matches && openIds.length > 1;
     const solo = openIds.length === 1 && !winState.maximizedId ? openIds[0] : "";
     document.body.classList.toggle("is-welcome", solo === "welcome-window");
     desktopEl.dataset.solo = solo;
@@ -615,8 +621,6 @@
     desktopEl.classList.toggle("is-single", renderedIds.length === 1);
     desktopEl.classList.toggle("is-wide-3col", isWide && farIds.length > 0);
     rightColumn.dataset.count = String(isMobile ? 0 : rightIds.length);
-    shortcutsEl.hidden = !showRail && openIds.length > 0;
-    shortcutsEl.classList.toggle("is-rail", showRail && openIds.length > 0);
 
     taskbarApps.forEach((app) => {
       const id = app.dataset.window;
@@ -636,13 +640,15 @@
   function openWindow(id, { promote = true, silent = false, fromHistory = false } = {}) {
     if (!(id in winState.status)) return;
     const wasHidden = winState.status[id] !== "open";
-    // Welcome is a launcher, never a tile beside the other windows.
-    if (id === "welcome-window") {
+    // Switch apps without stacking windows or discarding unfinished work.
+    // Only Start → Full desktop opts into tiling.
+    if (id === "welcome-window") winState.fullDesktop = false;
+    if (!winState.fullDesktop) {
       for (const app of winState.order) {
-        if (winState.status[app] === "open") winState.status[app] = "minimized";
+        if (app !== id && winState.status[app] === "open") {
+          winState.status[app] = "minimized";
+        }
       }
-    } else if (winState.status["welcome-window"] === "open") {
-      winState.status["welcome-window"] = "minimized";
     }
     winState.status[id] = "open";
     if (winState.maximizedId && winState.maximizedId !== id) {
@@ -695,6 +701,7 @@
       !winState.order.some((app) => winState.status[app] === "open")
     ) {
       winState.status["welcome-window"] = "open";
+      winState.fullDesktop = false;
     }
     renderDesktop();
     syncAppRoute();
@@ -727,7 +734,7 @@
     sfx.open();
   }
 
-  [MOBILE_MQ, WIDE_MQ, RAIL_MQ].forEach((mq) => {
+  [MOBILE_MQ, WIDE_MQ].forEach((mq) => {
     if (mq.addEventListener) {
       mq.addEventListener("change", () => renderDesktop());
     }
@@ -859,9 +866,6 @@
     });
     const titleBar = win.querySelector(".title-bar");
     if (titleBar) {
-      if (id !== "welcome-window") {
-        titleBar.prepend($("home-button").content.cloneNode(true));
-      }
       titleBar.addEventListener("dblclick", (e) => {
         if (e.target.closest("button")) return;
         toggleMaximize(id);
@@ -2079,7 +2083,7 @@
     } else if (cmd === "matrix") {
       startMatrix();
     } else if (cmd === "wallpaper" || cmd === "wp") {
-      cmdPrint("Desktop wallpaper: Norwegian fjord at twilight.");
+      cmdPrint("Classic Windows 98 teal (#008080)");
     } else if (cmd === "reboot" || cmd === "restart") {
       rebootDesktop();
     } else if (cmd === "crt") {

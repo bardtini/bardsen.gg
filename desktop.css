@@ -256,38 +256,17 @@ menu[role="tablist"],
 }
 
 /* ==========================================================================
-   2. Body, Wallpapers & CRT Mode
+   2. Desktop background & CRT Mode
    ========================================================================== */
 
 body {
-  background: #173884 url("fjord.webp") center / cover no-repeat;
+  background: var(--win-teal);
   font-family: var(--font-ui);
   margin: 0;
   padding: 14px 16px 44px;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-}
-
-/* The portrait composition leaves room for the window between the moon and pier. */
-@media (max-aspect-ratio: 4/5) {
-  body {
-    background-image: url("fjord-portrait.webp");
-    background-size: 100% max(100%, 148vw);
-    background-position: center 33%;
-  }
-}
-
-@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 7/5) {
-  body {
-    background-position: 20% center;
-  }
-}
-
-@media (min-aspect-ratio: 2/1) {
-  body {
-    background-position: center 45%;
-  }
 }
 
 /* Subtle Win98 SE Build Watermark behind windows */
@@ -371,6 +350,7 @@ body.crt-mode.crt-flash::after {
    ========================================================================== */
 
 .desktop {
+  --shortcut-width: 102px;
   display: flex;
   gap: 14px;
   width: 100%;
@@ -524,50 +504,12 @@ body.crt-mode.crt-flash::after {
   align-items: center;
 }
 
-.title-bar .window-home {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 4px 10px;
-  margin-right: 5px;
-  min-height: 28px;
-  color: var(--win-navy);
-  background: var(--win-silver);
-  box-shadow: var(--win-bevel-raised);
-  font: bold 12px var(--font-ui);
-  text-shadow: none;
-  cursor: pointer;
-}
-
-.title-bar .window-home:hover,
-.title-bar .window-home:focus-visible {
-  background: var(--win-white);
-  outline-offset: -4px;
-}
-
-.title-bar .window-home:active {
-  box-shadow: var(--win-bevel-pressed);
-}
-
 .window-flex > .title-bar {
   container: title / inline-size;
 }
 
 @container title (max-width: 500px) {
   .title-detail {
-    display: none;
-  }
-}
-
-@container title (max-width: 330px) {
-  .title-bar .window-home {
-    padding-inline: 5px;
-    margin-right: 0;
-  }
-
-  .window-home + .title-bar-text .title-bar-icon {
     display: none;
   }
 }
@@ -1674,6 +1616,28 @@ button.app-icon:active {
       padding-inline: 1px;
     }
   }
+
+  /* Keep all five games and the Discord tooltip inside a narrow tile. */
+  @container explorer (max-width: 430px) {
+    .app-icon .file-extension {
+      display: none;
+    }
+
+    .app-icon[data-tooltip]:nth-last-child(2)::after {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    .np-card {
+      padding-inline: 4px;
+    }
+
+    .np-addr {
+      font-family: var(--font-ui);
+      font-size: 11px;
+    }
+  }
 }
 
 @media (min-width: 961px) and (max-height: 765px) {
@@ -1763,8 +1727,8 @@ button.app-icon:active {
 .dialup-form {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  /* Let the panel scroll when the keyboard or a short screen limits space. */
+  flex: 1 0 auto;
   gap: 5px;
   margin: 0;
 }
@@ -1783,8 +1747,7 @@ button.app-icon:active {
 }
 
 .dialup-field--grow {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
 }
 
 .dialup-field label {
@@ -2556,25 +2519,14 @@ input.cmd-input:focus-visible {
 .desktop-shortcuts {
   display: flex;
   flex-direction: column;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 14px;
-  padding: 6px;
-  width: 100%;
-}
-
-.desktop-shortcuts.is-rail {
-  width: 102px;
-  flex: 0 0 102px;
-  flex-wrap: nowrap;
+  flex: 0 0 var(--shortcut-width);
   align-items: center;
   padding: 2px 0;
-  gap: 10px;
+  gap: clamp(6px, 1.5vh, 16px);
   overflow-y: auto;
-  scrollbar-width: none;
 }
 
-.desktop-shortcuts.is-rail::-webkit-scrollbar {
+.shortcut-short {
   display: none;
 }
 
@@ -2582,7 +2534,8 @@ input.cmd-input:focus-visible {
 .desktop-shortcut:hover,
 .desktop-shortcut:active,
 .desktop-shortcut:focus {
-  width: 98px;
+  flex: none;
+  width: 100%;
   min-width: 0;
   min-height: 0;
   padding: 6px 4px;
@@ -2596,6 +2549,10 @@ input.cmd-input:focus-visible {
   color: var(--win-white);
   text-shadow: none;
   cursor: pointer;
+}
+
+.desktop-shortcut:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .desktop-shortcut-icon {
@@ -2634,11 +2591,28 @@ input.cmd-input:focus-visible {
   hyphens: none;
 }
 
+.desktop-shortcut[aria-current="page"] .desktop-shortcut-label,
 .desktop-shortcut:hover .desktop-shortcut-label,
 .desktop-shortcut:focus-visible .desktop-shortcut-label {
   background: var(--win-navy);
-  outline: 1px dotted #ffff00;
+  outline: 1px dotted var(--win-white);
   text-shadow: none;
+}
+
+@media (min-width: 961px) and (max-height: 520px) {
+  .desktop-shortcuts {
+    gap: 2px;
+  }
+
+  .desktop-shortcuts .desktop-shortcut {
+    padding-block: 3px;
+    gap: 2px;
+  }
+
+  .desktop-shortcut-icon .px-icon-lg {
+    width: 24px;
+    height: 24px;
+  }
 }
 
 /* Start Menu Popup */
@@ -4333,10 +4307,6 @@ button.ss-hud-btn:active {
     padding-right: 4px;
   }
 
-  .title-bar .window-home {
-    min-height: 36px;
-  }
-
   .title-bar-controls button {
     position: relative;
     padding: 0;
@@ -4383,10 +4353,6 @@ button.ss-hud-btn:active {
   .spotlight-copy-btn,
   .spotlight-open-btn {
     min-height: 32px;
-  }
-
-  .dialup-row {
-    grid-template-columns: 1fr;
   }
 
   /* Compact mobile Notepad header & 1-col specs */
@@ -4452,14 +4418,41 @@ button.ss-hud-btn:active {
   }
 
   .desktop-shortcuts {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    overflow-y: auto;
-    height: 100%;
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: min(100%, 580px);
+    align-self: center;
+    gap: 0;
+    padding: 0 0 6px;
+    overflow: visible;
+  }
+
+  .desktop-shortcuts .desktop-shortcut {
+    padding: 4px 0;
+  }
+
+  .desktop-shortcut-label {
+    font-size: clamp(11px, 3.2vw, 12px);
+    padding-inline: 2px;
+  }
+
+  .shortcut-free-pip,
+  .shortcut-detail {
+    display: none;
+  }
+
+  .shortcut-short {
+    display: inline;
   }
 
   /* PackRipper mobile cards */
+  .pr-tabs button.pr-tab {
+    white-space: normal;
+    padding-inline: 3px;
+    min-height: 36px;
+  }
+
   .pr-pull-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
@@ -4515,6 +4508,11 @@ button.ss-hud-btn:active {
     font-size: 11px;
   }
 
+  /* The six shortcuts already provide access to background apps. */
+  .taskbar-app:not(.active) {
+    display: none;
+  }
+
   .tray-group {
     height: 30px;
     padding: 2px 4px;
@@ -4554,6 +4552,10 @@ button.ss-hud-btn:active {
 
 /* Extra-narrow phone adjustments */
 @media (max-width: 560px) {
+  .dialup-row {
+    grid-template-columns: 1fr;
+  }
+
   .title-bar-controls button[aria-label="Maximize"],
   .title-bar-controls button[aria-label="Restore"] {
     display: none;
@@ -4583,23 +4585,7 @@ button.ss-hud-btn:active {
   }
 }
 
-@media (max-width: 360px) {
-  .taskbar-app[data-window="welcome-window"] {
-    min-width: 62px;
-    padding-inline: 3px;
-  }
-
-  .taskbar-app:not([data-window="welcome-window"]) {
-    min-width: 30px;
-  }
-
-  .taskbar-app:not([data-window="welcome-window"]) .taskbar-app-label {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-}
-
-/* Keep the welcome screen clear of desktop shortcuts and version labels. */
+/* Keep the welcome screen clear of version labels. */
 .is-welcome .desktop-watermark {
   display: none;
 }
@@ -4715,20 +4701,35 @@ button.ss-hud-btn:active {
 
 /* An app opened on its own can still be maximized or tiled with other apps. */
 @media (min-width: 961px) {
-  .desktop[data-solo="notepad-window"],
-  .desktop[data-solo="explorer-window"] {
+  .desktop[data-solo="notepad-window"] > .col-left,
+  .desktop[data-solo="explorer-window"] > .col-left {
     max-width: 800px;
     max-height: 800px;
   }
 
-  .desktop[data-solo="dialup-window"] {
+  .desktop[data-solo="dialup-window"] > .col-left {
     max-width: 580px;
     max-height: 480px;
   }
 
-  .desktop[data-solo]:not([data-solo=""]) {
-    top: 50%;
-    transform: translateY(-50%);
+  .desktop[data-solo]:not([data-solo=""]) > .col-left {
+    align-self: center;
+    margin-inline: auto;
+  }
+
+  /* Balance the icon column for centered windows. */
+  .desktop[data-solo="welcome-window"]::after,
+  .desktop[data-solo="dialup-window"]::after {
+    content: "";
+    flex: 0 0 var(--shortcut-width);
+  }
+}
+
+@media (min-width: 1080px) {
+  .desktop[data-solo="notepad-window"]::after,
+  .desktop[data-solo="explorer-window"]::after {
+    content: "";
+    flex: 0 0 var(--shortcut-width);
   }
 }
 
@@ -4776,7 +4777,7 @@ button.ss-hud-btn:active {
   }
 }
 
-@media (max-height: 510px) {
+@media (max-height: 510px), (max-width: 560px) and (max-height: 610px) {
   .welcome-intro {
     gap: 14px;
     padding: 14px;
@@ -4803,5 +4804,42 @@ button.ss-hud-btn:active {
 
   .welcome-actions button {
     min-height: 48px;
+  }
+}
+
+@media (max-height: 540px) and (max-width: 960px) {
+  .desktop-shortcut-icon .px-icon-lg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .desktop-shortcuts .desktop-shortcut {
+    gap: 2px;
+  }
+
+  .welcome-body {
+    padding: 5px;
+  }
+
+  .welcome-intro {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .welcome-actions {
+    margin-top: 6px;
+  }
+
+  .welcome-actions button {
+    min-height: 44px;
+    padding-block: 5px;
+  }
+}
+
+@media (min-width: 561px) and (max-width: 960px) and (max-height: 540px) {
+  .desktop-shortcuts .desktop-shortcut {
+    flex-direction: row;
+    justify-content: center;
+    min-height: 40px;
   }
 }

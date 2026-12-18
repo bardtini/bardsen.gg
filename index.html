@@ -11,7 +11,7 @@
       name="description"
       content="Explore Daniel's interactive Windows 98 digital desktop: social profiles, gaming, homelab & Bardsen Hosting projects, Bardsen-DOS terminal, and direct contact."
     />
-    <meta name="theme-color" content="#173884" />
+    <meta name="theme-color" content="#008080" />
     <link rel="canonical" href="https://bardsen.gg/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Bardsen.gg" />
@@ -76,7 +76,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="98.css" />
-    <link rel="stylesheet" href="desktop.css?v=fjord" />
+    <link rel="stylesheet" href="desktop.css?v=shortcuts" />
   </head>
   <body class="crt-mode is-welcome">
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -1037,23 +1037,9 @@
       Bardsen 98 SE<br />Build 2222
     </div>
 
-    <template id="home-button">
-      <button class="window-home" type="button" data-open-window="welcome-window">
-        <svg class="px-icon" aria-hidden="true"><use href="#px-home"></use></svg>
-        Back to Home
-      </button>
-    </template>
-
     <main class="desktop">
-      <!-- Shortcuts for the full desktop and empty workspace -->
-      <div
-        id="desktop-shortcuts"
-        class="desktop-shortcuts"
-        role="region"
-        aria-label="Desktop Shortcuts"
-        hidden
-      >
-        <button type="button" class="desktop-shortcut" data-open-window="welcome-window">
+      <nav id="desktop-shortcuts" class="desktop-shortcuts" aria-label="Desktop apps">
+        <button type="button" class="desktop-shortcut" data-open-window="welcome-window" aria-current="page">
           <span class="desktop-shortcut-icon">
             <svg class="px-icon-lg" aria-hidden="true"><use href="#px-home"></use></svg>
           </span>
@@ -1067,7 +1053,7 @@
           <span class="desktop-shortcut-icon"
             ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-notepad"></use></svg></span
           >
-          <span class="desktop-shortcut-label">ReadMe.txt</span>
+          <span class="desktop-shortcut-label">About<span class="shortcut-detail"> me</span></span>
         </button>
         <button
           type="button"
@@ -1077,7 +1063,7 @@
           <span class="desktop-shortcut-icon"
             ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-folder"></use></svg></span
           >
-          <span class="desktop-shortcut-label">Explorer</span>
+          <span class="desktop-shortcut-label"><span class="shortcut-detail">My links</span><span class="shortcut-short">Links</span></span>
         </button>
         <button
           type="button"
@@ -1087,7 +1073,7 @@
           <span class="desktop-shortcut-icon"
             ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-modem"></use></svg></span
           >
-          <span class="desktop-shortcut-label">Dialup Me</span>
+          <span class="desktop-shortcut-label">Contact</span>
         </button>
         <button
           type="button"
@@ -1097,7 +1083,7 @@
           <span class="desktop-shortcut-icon"
             ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-cmd"></use></svg></span
           >
-          <span class="desktop-shortcut-label">Bardsen-DOS</span>
+          <span class="desktop-shortcut-label"><span class="shortcut-detail">Bardsen-</span>DOS</span>
         </button>
         <button
           type="button"
@@ -1106,13 +1092,13 @@
         >
           <span class="desktop-shortcut-icon">
             <svg class="px-icon-lg" aria-hidden="true"><use href="#px-pack"></use></svg>
-            <span id="packs-free-pip" class="shortcut-free-pip" hidden
+            <span id="packs-free-pip" class="shortcut-free-pip" hidden aria-hidden="true"
               >FREE</span
             >
           </span>
-          <span class="desktop-shortcut-label">PackRipper98</span>
+          <span class="desktop-shortcut-label"><span class="shortcut-detail">PackRipper98</span><span class="shortcut-short">Packs</span></span>
         </button>
-      </div>
+      </nav>
 
       <!-- Column 1: Welcome and ReadMe -->
       <div class="col-left">
@@ -1991,7 +1977,7 @@
                     <span class="app-icon-graphic"
                       ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-fortnite"></use></svg></span
                     >
-                    <b>Fortnite.exe</b>
+                    <b>Fortnite<span class="file-extension">.exe</span></b>
                   </a>
                   <a
                     id="icon-overwatch"
@@ -2004,7 +1990,7 @@
                     <span class="app-icon-graphic"
                       ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-overwatch"></use></svg></span
                     >
-                    <b>Overwatch.exe</b>
+                    <b>Overwatch<span class="file-extension">.exe</span></b>
                   </a>
                   <a
                     href="https://u.gg/lol/profile/na1/healerwhore-111"
@@ -2016,7 +2002,7 @@
                     <span class="app-icon-graphic"
                       ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-lol"></use></svg></span
                     >
-                    <b>League of Legends.exe</b>
+                    <b>League of Legends<span class="file-extension">.exe</span></b>
                   </a>
                   <a
                     href="https://steamcommunity.com/id/BARDTINI"
@@ -2028,7 +2014,7 @@
                     <span class="app-icon-graphic"
                       ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-steam"></use></svg></span
                     >
-                    <b>Steam.exe</b>
+                    <b>Steam<span class="file-extension">.exe</span></b>
                   </a>
                   <a
                     href="https://www.roblox.com/users/4430616894"
@@ -2040,7 +2026,7 @@
                     <span class="app-icon-graphic"
                       ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-roblox"></use></svg></span
                     >
-                    <b>Roblox.exe</b>
+                    <b>Roblox<span class="file-extension">.exe</span></b>
                   </a>
                 </div>
               </fieldset>
@@ -2899,6 +2885,6 @@
 
     <script src="screensaver.js" defer></script>
     <script src="packripper.js" defer></script>
-    <script src="app.js?v=fjord" defer></script>
+    <script src="app.js?v=shortcuts" defer></script>
   </body>
 </html>
