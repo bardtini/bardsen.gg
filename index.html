@@ -76,7 +76,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="98.css" />
-    <link rel="stylesheet" href="desktop.css?v=about" />
+    <link rel="stylesheet" href="desktop.css?v=servers" />
   </head>
   <body class="crt-mode is-welcome">
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -950,6 +950,15 @@
 <rect x="11" y="6" width="1" height="1" fill="#0f0"/>
 <rect x="11" y="10" width="1" height="1" fill="#0ff"/>
 </symbol>
+<symbol id="px-piffikrydder" viewBox="0 0 16 16" shape-rendering="crispEdges">
+<path fill="#000" d="M0 4h2V3h2V2h2v1h2v1h2V3h2V2h4v11h-2v1h-2v1H9v-1H7v-1H4v1H2v1H0z"/>
+<path fill="#ffffc0" d="M1 5h2V4h2v8H3v1H1zm10 0h2V4h2v8h-2v1h-2z"/>
+<path fill="#c0c080" d="M5 4h2v1h3v9H9v-1H7v-1H5z"/>
+<path fill="#008000" d="M1 6h3v2H3v1H1zm5 3h3v3H7v-1H6zm6-3h3v3h-3z"/>
+<path fill="#0080ff" d="M1 11h2v-1h1V9h2V7h2V6h1v2H7v2H5v1H3v1H1zm10-1h4v1h-2v1h-2z"/>
+<path fill="#000" d="M9 0h6v4h-5v5H9z"/>
+<path fill="#f00" d="M10 1h4v2h-4z"/>
+</symbol>
 <symbol id="px-smp" viewBox="0 0 16 16" shape-rendering="crispEdges">
 <rect x="0" y="4" width="16" height="8" fill="#000"/>
 <rect x="6" y="0" width="4" height="15" fill="#000"/>
@@ -1144,8 +1153,9 @@
                 </p>
                 <p>
                   I run <a href="https://bardsen.org" target="_blank" rel="noopener noreferrer">Bardsen Hosting</a>
-                  and a Minecraft server called
-                  <a href="https://bardsen.org/smp" target="_blank" rel="noopener noreferrer">Bardsen SMP</a>.
+                  and two Minecraft servers,
+                  <a href="https://bardsen.org/smp" target="_blank" rel="noopener noreferrer">Bardsen SMP</a>
+                  and <a href="https://piffikrydder.no/" target="_blank" rel="noopener noreferrer">Piffikrydder</a>.
                 </p>
                 <p>
                   I’m into thrifting and LEGO, and I open Pokémon packs on
@@ -1265,6 +1275,14 @@
                 >
                   Copy SMP IP
                 </button>
+                <button
+                  type="button"
+                  class="menu-dropdown-item"
+                  role="menuitem"
+                  data-menu-action="copy-piffikrydder"
+                >
+                  Copy Piffikrydder IP
+                </button>
               </div>
             </div>
             <div class="menu-item-wrap">
@@ -1320,8 +1338,8 @@
                   <h2>Hi, I’m Daniel.</h2>
                   <p>I’m a <span id="dynamic-age">25</span>-year-old software architect. I split my time between Norway and the US.
                     I founded <a href="https://bardsen.org" target="_blank" rel="noopener noreferrer">Bardsen&nbsp;Hosting</a>
-                    and run <a href="https://bardsen.org/smp" target="_blank" rel="noopener noreferrer">Bardsen&nbsp;SMP</a>,
-                    a Minecraft survival server.</p>
+                    and run two Minecraft servers, <a href="https://bardsen.org/smp" target="_blank" rel="noopener noreferrer">Bardsen&nbsp;SMP</a>
+                    and <a href="https://piffikrydder.no/" target="_blank" rel="noopener noreferrer">Piffikrydder</a>.</p>
                 </div>
                 <div class="readme-quick-actions">
                   <button type="button" class="hero-cta-btn hero-message" data-open-window="dialup-window" aria-controls="dialup-window">
@@ -1350,7 +1368,7 @@
                   <h3><svg class="px-icon-md" aria-hidden="true"><use href="#px-steam"></use></svg>What I play</h3>
                   <p>I play Fortnite <strong>Zero Build</strong> and go by
                     <a href="https://overwatch.blizzard.com/en-us/career/Danyul-11965/" target="_blank" rel="noopener noreferrer">Danyul#11965</a> in Overwatch&nbsp;2.</p>
-                  <p>Beyond my survival server, I’m into modded Minecraft, GTA&nbsp;V, Roblox and League of Legends.</p>
+                  <p>I also play modded Minecraft, GTA&nbsp;V, Roblox and League of Legends.</p>
                   <a class="readme-link" href="https://steamcommunity.com/id/BARDTINI" target="_blank" rel="noopener noreferrer">Find me on Steam</a>
                 </section>
               </div>
@@ -1411,31 +1429,16 @@
                     <svg class="px-icon-sm" aria-hidden="true"><use href="#px-hosting"></use></svg>
                     Hosting &amp; Minecraft
                   </h2>
-                  <dl class="spec-dl">
-                    <div class="spec-dl-row">
-                      <dt>Hosting</dt>
-                      <dd>
-                        <a
-                          href="https://bardsen.org"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-quest="hosting"
-                          >Bardsen Hosting</a
-                        >
-                        runs on bare-metal Debian Linux with Docker and Caddy.
-                      </dd>
-                    </div>
-                    <div class="spec-dl-row">
-                      <dt>Projects</dt>
-                      <dd>I host my own game servers, bots and AI tools.</dd>
-                    </div>
-                  </dl>
+                  <p class="hosting-intro">
+                    I run <a href="https://bardsen.org" target="_blank" rel="noopener noreferrer" data-quest="hosting">Bardsen Hosting</a>
+                    on bare-metal Debian with Docker and Caddy for my game servers, bots and AI tools.
+                  </p>
 
-                  <div class="readme-smp-bar">
+                  <div class="readme-smp-bar" role="group" aria-label="Bardsen SMP">
                     <div class="readme-smp-head">
                       <span class="readme-smp-name">
                         <svg class="px-icon-sm" aria-hidden="true"><use href="#px-smp"></use></svg>
-                        <b>Bardsen SMP</b> &middot;
+                        <a href="https://bardsen.org/smp" target="_blank" rel="noopener noreferrer"><b>Bardsen SMP</b></a> &middot;
                         <code>connect.bardsen.org</code>
                       </span>
                       <span
@@ -1473,6 +1476,23 @@
                         data-quest="discord"
                         >Discord</a
                       >
+                    </div>
+                  </div>
+                  <div class="readme-smp-bar" role="group" aria-label="Piffikrydder">
+                    <div class="readme-smp-head">
+                      <span class="readme-smp-name">
+                        <svg class="px-icon-sm" aria-hidden="true"><use href="#px-piffikrydder"></use></svg>
+                        <a href="https://piffikrydder.no/" target="_blank" rel="noopener noreferrer"><b>Piffikrydder</b></a> &middot;
+                        <code>piffikrydder.no</code>
+                      </span>
+                      <span class="readme-smp-sub">Java Edition</span>
+                    </div>
+                    <div class="spotlight-actions">
+                      <button type="button" class="spotlight-copy-btn" data-copy-btn="piffikrydder.no" data-default-label="Copy IP">
+                        <svg class="px-icon-sm" aria-hidden="true"><use href="#px-copy"></use></svg>
+                        <span class="btn-label">Copy IP</span>
+                      </button>
+                      <a class="spotlight-open-btn" href="https://piffikrydder.no/" target="_blank" rel="noopener noreferrer">World Map</a>
                     </div>
                   </div>
                 </section>
@@ -1671,7 +1691,7 @@
             </div>
 
             <div class="explorer-view">
-              <!-- Network Places (Clean 3-Card Win98 Pinned Strip) -->
+              <!-- Network Places -->
               <fieldset
                 class="network-places"
                 id="explorer-spotlight"
@@ -1745,6 +1765,40 @@
                         target="_blank"
                         rel="noopener noreferrer"
                         >Info</a
+                      >
+                    </div>
+                  </div>
+                  <div class="np-card">
+                    <div class="np-card-head">
+                      <svg class="px-icon-md" aria-hidden="true"><use href="#px-piffikrydder"></use></svg>
+                      <div class="np-card-meta">
+                        <div class="np-title-row">
+                          <a
+                            class="np-name"
+                            href="https://piffikrydder.no/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >Piffikrydder</a
+                          >
+                        </div>
+                        <div class="np-addr">piffikrydder.no</div>
+                      </div>
+                    </div>
+                    <div class="np-card-foot">
+                      <button
+                        type="button"
+                        class="spotlight-copy-btn np-card-btn"
+                        data-copy-btn="piffikrydder.no"
+                        data-default-label="Copy IP"
+                      >
+                        <span class="btn-label">Copy IP</span>
+                      </button>
+                      <a
+                        class="spotlight-open-btn"
+                        href="https://piffikrydder.no/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Map</a
                       >
                     </div>
                   </div>
@@ -1827,6 +1881,19 @@
                       ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-smp"></use></svg></span
                     >
                     <b>Bardsen SMP</b>
+                  </a>
+                  <a
+                    id="icon-piffikrydder"
+                    href="https://piffikrydder.no/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="app-icon"
+                    data-tooltip="piffikrydder.no — Minecraft world map"
+                  >
+                    <span class="app-icon-graphic"
+                      ><svg class="px-icon-lg" aria-hidden="true"><use href="#px-piffikrydder"></use></svg></span
+                    >
+                    <b>Piffikrydder</b>
                   </a>
                   <a
                     href="https://dan.bardsen.org"
@@ -2028,7 +2095,7 @@
                 style="flex: 2"
                 aria-live="polite"
               >
-                15 Object(s)
+                16 Object(s)
               </div>
               <div class="status-cell" style="flex: 1">
                 <svg class="px-icon-sm" aria-hidden="true"><use href="#px-computer"></use></svg> My Computer
@@ -2356,6 +2423,14 @@
           rel="noopener noreferrer"
           ><svg class="px-icon" aria-hidden="true"><use href="#px-smp"></use></svg> Bardsen SMP</a
         >
+        <a
+          class="start-menu-item"
+          role="menuitem"
+          href="https://piffikrydder.no/"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><svg class="px-icon" aria-hidden="true"><use href="#px-piffikrydder"></use></svg> Piffikrydder</a
+        >
         <button
           type="button"
           id="social-toggle"
@@ -2450,6 +2525,16 @@
         >
           <svg class="px-icon" aria-hidden="true"><use href="#px-smp"></use></svg>
           <span class="btn-label">Copy SMP IP</span>
+        </button>
+        <button
+          type="button"
+          class="start-menu-item"
+          role="menuitem"
+          data-start-copy="piffikrydder.no"
+          data-default-label="Copy Piffikrydder IP"
+        >
+          <svg class="px-icon" aria-hidden="true"><use href="#px-piffikrydder"></use></svg>
+          <span class="btn-label">Copy Piffikrydder IP</span>
         </button>
         <button
           type="button"
@@ -2857,6 +2942,6 @@
 
     <script src="screensaver.js" defer></script>
     <script src="packripper.js?v=contact" defer></script>
-    <script src="app.js?v=about" defer></script>
+    <script src="app.js?v=servers" defer></script>
   </body>
 </html>

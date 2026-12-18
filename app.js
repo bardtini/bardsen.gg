@@ -1184,10 +1184,8 @@
         copyText("dunl").then(() => sfx.copy());
       } else if (action === "copy-email") {
         copyText("daniel@bardsen.gg").then(() => sfx.copy());
-      } else if (action === "copy-smp") {
-        copyText("connect.bardsen.org").then(() => {
-          sfx.copy();
-        });
+      } else if (action === "copy-smp" || action === "copy-piffikrydder") {
+        copyText(action === "copy-smp" ? "connect.bardsen.org" : "piffikrydder.no").then(() => sfx.copy());
       }
     });
   });
@@ -2026,6 +2024,7 @@
       cmdPrint("[BARDSEN HOSTING] Debian Linux Infrastructure — ONLINE", "cmd-line--accent");
       cmdPrint("  Portal         : https://bardsen.org");
       cmdPrint("  Minecraft SMP  : connect.bardsen.org (Survival / No P2W)");
+      cmdPrint("  Piffikrydder   : piffikrydder.no (Java Edition / World Map)");
       cmdPrint("  Core Stack     : Debian Linux · Docker · Caddy · Pelican · Tailscale");
       cmdPrint("  AI & Bots      : Self-hosted AI agents & Discord services");
     } else if (cmd === "docker" && arg.startsWith("ps")) {
@@ -2060,9 +2059,9 @@
         cmdPrint("Overwatch 2 — Danyul#11965 | https://overwatch.blizzard.com/en-us/career/Danyul-11965/");
       }
     } else if (cmd === "games") {
-      cmdPrint("Active: Fortnite Zero Build, Overwatch 2 (Danyul#11965), League of Legends (NA1), Minecraft (Bardsen SMP), Roblox, Pokemon GO.");
+      cmdPrint("Active: Fortnite Zero Build, Overwatch 2 (Danyul#11965), League of Legends (NA1), Minecraft (Bardsen SMP and Piffikrydder), Roblox, Pokemon GO.");
     } else if (cmd === "links") {
-      cmdPrint("Projects : bardsen.org | bardsen.org/smp | dan.bardsen.org | github.com/BARDTINI");
+      cmdPrint("Projects : bardsen.org | bardsen.org/smp | piffikrydder.no | dan.bardsen.org | github.com/BARDTINI");
       cmdPrint("Social   : twitch.tv/BARDTINI | youtube.com/@dunl | tiktok.com/@BARDTINI | instagram.com/ivarsoey | discord.gg/d3qaDWXzMu");
     } else if (cmd === "dir" || cmd === "ls") {
       cmdPrint(" Volume in drive C is BARDSEN98");
