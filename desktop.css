@@ -3366,6 +3366,7 @@ span.modem-led-rx {
   min-height: 0;
   gap: 6px;
   overflow: auto;
+  container: packs-app / inline-size;
 }
 
 .pr-toast {
@@ -3419,11 +3420,11 @@ span.modem-led-rx {
   background: var(--win-white);
   box-shadow: var(--win-bevel-sunken);
   padding: 14px;
-  font: 14px/1.4 var(--font-body);
+  font: 15px/1.4 var(--font-body);
 }
 
 .pr-panel h2 {
-  font: bold 23px/1.15 var(--font-ui);
+  font: bold 26px/1.15 var(--font-ui);
   color: var(--win-navy);
   margin: 0;
 }
@@ -3464,14 +3465,58 @@ span.modem-led-rx {
   justify-content: center;
   gap: 7px;
   min-width: 0;
-  min-height: 38px;
+  min-height: 46px;
+  padding: 4px;
   color: #111;
-  font: bold 13px var(--font-ui);
+  font: bold 14px/1.2 var(--font-ui);
   cursor: pointer;
 }
 
-.pr-nav button:hover {
+.pr-nav .px-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.pr-nav button:enabled:not([aria-current]):hover {
   background: var(--win-light);
+}
+
+.pr-nav button[aria-current="page"] {
+  background: var(--win-navy);
+  color: white;
+  box-shadow: var(--win-bevel-pressed);
+  text-shadow: none;
+}
+
+.pr-nav button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -5px;
+}
+
+@container packs-app (max-width: 540px) {
+  .pr-nav {
+    display: grid;
+    grid-template-columns: 1.1fr .82fr 1fr 1.08fr;
+    gap: 3px;
+  }
+
+  .pr-nav button {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 50px;
+    padding: 3px 1px;
+    font-size: clamp(11px, 3.5cqw, 13px);
+  }
+
+  .pr-panel {
+    font-size: 14px;
+  }
+}
+
+@media (max-height: 580px) {
+  .pr-panel {
+    padding: 8px;
+  }
 }
 
 .pr-done-art {
@@ -3504,7 +3549,7 @@ button.pr-open:active {
   color: white;
   font: bold 16px/1.2 var(--font-ui);
   box-shadow: var(--win-bevel-raised);
-  min-width: 198px;
+  min-width: 214px;
   padding: 13px 20px;
   text-shadow: none;
 }
@@ -3529,7 +3574,7 @@ button.pr-open:active {
   flex-direction: column;
   width: 0.74em;
   height: 1em;
-  font-size: clamp(138px, 55cqh, 218px);
+  font-size: clamp(138px, 55cqh, 268px);
   box-shadow: 0 0 0 2px #131321, 5px 6px 0 #0003;
   color: white;
   background: var(--foil);
@@ -3610,7 +3655,7 @@ button.pr-open:active {
 }
 
 .pr-more {
-  max-width: 390px;
+  max-width: 460px;
   margin: auto;
 }
 
@@ -3622,6 +3667,17 @@ button.pr-open:active {
   gap: 12px;
   padding: 12px 0;
   border-bottom: 1px solid var(--win-silver);
+}
+
+.pr-wallet {
+  flex-wrap: wrap;
+  padding-top: 0;
+}
+
+.pr-wallet strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .pr-option {
@@ -3640,11 +3696,21 @@ button.pr-open:active {
 }
 
 .pr-option .pr-wrapper {
-  font-size: 96px;
+  font-size: clamp(96px, 25cqw, 128px);
 }
 
 .pr-option .pr-edition {
   display: none;
+}
+
+.pr-result-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pr-result-actions .pr-action-btn {
+  min-width: 86px;
+  min-height: 42px;
 }
 
 .pr-pull-grid {
@@ -3848,7 +3914,7 @@ button.pr-action-btn:disabled {
 }
 
 /* Coin rewards */
-.pr-panel h2 + .pr-quest-list {
+.pr-wallet + .pr-quest-list {
   margin-top: 12px;
 }
 
@@ -3984,7 +4050,7 @@ button.pr-action-btn:disabled {
   border: 1px solid #003300;
 }
 
-/* My cards */
+/* Binder */
 .pr-binder-bar {
   display: flex;
   align-items: center;
@@ -3996,7 +4062,7 @@ button.pr-action-btn:disabled {
 
 .pr-binder-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
   gap: 7px;
 }
 
@@ -4014,6 +4080,25 @@ button.pr-action-btn:disabled {
 
 .pr-binder-value:not([open]) + .pr-binder-grid .pr-card-val {
   display: none;
+}
+
+@container pack (min-width: 610px) {
+  .pr-card,
+  .pr-binder-card {
+    min-height: 170px;
+  }
+
+  .pr-card-name {
+    display: grid;
+    place-items: center;
+    min-height: 2.4em;
+    font-size: 13px;
+  }
+
+  .pr-card-art svg {
+    width: 48px;
+    height: 48px;
+  }
 }
 
 @container pack (max-width: 475px) {
@@ -4098,7 +4183,7 @@ button.pr-action-btn:disabled {
   }
 
   .pr-open .pr-wrapper {
-    font-size: clamp(80px, 43cqh, 136px);
+    font-size: clamp(72px, 100cqh - 131px, 166px);
   }
 
   .pr-done-art {
@@ -4139,7 +4224,12 @@ button.pr-action-btn:disabled {
   }
 
   .pr-option {
-    padding-block: 10px;
+    padding-block: 7px;
+  }
+
+  .pr-option p {
+    line-height: 1.2;
+    margin-bottom: 5px;
   }
 
   .pr-option .pr-wrapper {
@@ -4489,16 +4579,6 @@ button.ss-hud-btn:active {
     display: inline;
   }
 
-  .pr-nav button {
-    min-height: 42px;
-    padding: 3px;
-  }
-
-  .pr-binder-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
   /* Thumb-friendly Win98 Taskbar with iOS Home Indicator safe-area inset */
   .taskbar {
     height: calc(40px + env(safe-area-inset-bottom, 0px));
@@ -4801,8 +4881,8 @@ button.ss-hud-btn:active {
 }
 
 .desktop[data-solo="packripper-window"] > .col-left {
-  max-width: 580px;
-  max-height: calc(500px + var(--home-space));
+  max-width: 720px;
+  max-height: calc(580px + var(--home-space));
 }
 
 @media (min-width: 961px) {

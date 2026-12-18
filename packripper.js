@@ -835,7 +835,7 @@
       const hasCollectionMap = applyServerPayload(res.data);
 
       if (!slots) {
-        showToast("The pack could not be displayed. Check My cards.", "error");
+        showToast("The pack could not be displayed. Check your Binder.", "error");
         updateChrome();
         renderView();
         return;
@@ -1533,18 +1533,12 @@
     else if (activeView === "earn") renderEarnPanel();
     else renderBinderPanel();
 
-    const actions = {
-      open:   [["binder", "My cards", "px-folder"], ["more", "More packs", "px-star"]],
-      reveal: [["open", "Done"], ["binder", "My cards", "px-folder"]],
-      more:   [["open", "Daily pack", "px-pack"], ["binder", "My cards", "px-folder"]],
-      earn:   [["more", "Back to packs"], ["open", "Daily pack", "px-pack"]],
-      binder: [["open", "Daily pack", "px-pack"], ["more", "More packs", "px-star"]],
-    };
-    const footer = rootEl.querySelector(".pr-nav");
-    footer.innerHTML = actions[activeView].map(([view, label, icon]) =>
-      `<button type="button" data-pr-view="${view}"${busy.open ? " disabled" : ""}>
-        ${icon ? `<svg class="px-icon" aria-hidden="true"><use href="#${icon}"></use></svg>` : ""}${label}
-      </button>`).join("");
+    const current = activeView === "reveal" ? "open" : activeView;
+    for (const button of rootEl.querySelectorAll(".pr-nav button")) {
+      button.disabled = busy.open;
+      if (button.dataset.prView === current) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
   }
 
   function renderViewSafe() {
@@ -1554,13 +1548,18 @@
 
   function buildShell() {
     rootEl.innerHTML = `<div class="pr-app">
+      <nav class="pr-nav" aria-label="PackRipper menus">
+        <button type="button" data-pr-view="open"><svg class="px-icon" aria-hidden="true"><use href="#px-pack"></use></svg>Open Packs</button>
+        <button type="button" data-pr-view="binder"><svg class="px-icon" aria-hidden="true"><use href="#px-folder"></use></svg>Binder</button>
+        <button type="button" data-pr-view="more"><svg class="px-icon" aria-hidden="true"><use href="#px-cart"></use></svg>Buy Packs</button>
+        <button type="button" data-pr-view="earn"><svg class="px-icon" aria-hidden="true"><use href="#px-coins"></use></svg>Earn Coins</button>
+      </nav>
       <div class="pr-toast" data-pr-toast role="status" hidden></div>
       <div class="pr-offline-banner" data-pr-offline hidden>
         <span>Offline play. Cards save on this device.</span>
         <button type="button" class="pr-quest-btn" data-pr-retry-server>Retry</button>
       </div>
       <section class="pr-panel" data-pr-panel tabindex="-1" aria-label="PackRipper"></section>
-      <nav class="pr-nav" aria-label="PackRipper menus"></nav>
     </div>`;
 
     const app = rootEl.querySelector(".pr-app");
@@ -1643,9 +1642,19 @@
       <h2>5 cards saved</h2>
       <p>${summary}</p>
       <div class="pr-pull-grid">${cards}</div>
-      <button type="button" class="pr-action-btn" data-pr-save-png>
-        <svg class="px-icon" aria-hidden="true"><use href="#px-floppy"></use></svg>Save image
-      </button>
+      <div class="pr-result-actions">
+        <button type="button" class="pr-action-btn" data-pr-save-png>
+          <svg class="px-icon" aria-hidden="true"><use href="#px-floppy"></use></svg>Save image
+        </button>
+        <button type="button" class="pr-action-btn pr-action-btn--primary" data-pr-view="open">Done</button>
+      </div>
+    </div>`;
+  }
+
+  function walletHeading(title) {
+    return `<div class="pr-wallet">
+      <h2>${title}</h2>
+      <strong><svg class="px-icon" aria-hidden="true"><use href="#px-coins"></use></svg>${state.coins.toLocaleString("en-US")} coins</strong>
     </div>`;
   }
 
@@ -1662,10 +1671,7 @@
       </div>`;
     }).join("");
     rootEl.querySelector("[data-pr-panel]").innerHTML = `<div class="pr-more">
-      <h2>More packs</h2>
-      <div class="pr-wallet"><strong>${state.coins.toLocaleString("en-US")} coins</strong>
-        <button type="button" class="pr-action-btn" data-pr-view="earn"${busy.open ? " disabled" : ""}>Earn coins</button>
-      </div>
+      ${walletHeading("Buy Packs")}
       ${choices}
     </div>`;
   }
@@ -1826,7 +1832,7 @@
       available.referrals && hasRef && referralCard,
       (available.dialup || server.status === "offline") && dialupCard,
     ].filter(Boolean);
-    panel.innerHTML = `<h2>Earn coins</h2>` +
+    panel.innerHTML = walletHeading("Earn Coins") +
       `<div class="pr-quest-list">${tasks.join("")}</div>`;
   }
 
@@ -1837,15 +1843,16 @@
     if (!stats.owned) {
       panel.innerHTML = `<div class="pr-stage">
         <svg class="pr-done-art" aria-hidden="true"><use href="#px-folder"></use></svg>
-        <h2>My cards</h2>
+        <h2>Binder</h2>
         <p>Open your daily pack to start collecting.</p>
+        <button type="button" class="pr-action-btn" data-pr-view="open">Go to Open Packs</button>
       </div>`;
       return;
     }
     const cardsHtml = CARDS.filter(c => state.cards[c.id]).map(c =>
       `<div class="pr-binder-card pr-rarity-${c.rarity}">${cardFaceHtml(c, { qty: state.cards[c.id] })}</div>`).join("");
     panel.innerHTML = `<div class="pr-binder-bar">
-      <div><h2>My cards</h2><span>${stats.owned} of ${stats.total} collected</span></div>
+      <div><h2>Binder</h2><span>${stats.owned} of ${stats.total} collected</span></div>
       ${stats.extraCount ? `<button type="button" class="pr-sell-dupes-btn" data-pr-sell-dupes${busy.sell ? " disabled" : ""}>
         ${busy.sell ? "Selling…" : `Sell ${stats.extraCount} ${stats.extraCount === 1 ? "duplicate" : "duplicates"} for ${stats.extraBc} coins`}
       </button>` : ""}
